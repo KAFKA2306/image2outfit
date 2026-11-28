@@ -2,43 +2,43 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "reviewMethod": "direct-image-inspection",
-  "reviewedRevision": "v22-sewn-surface-mesh-refinement-20261128",
+  "reviewedRevision": "v23-overskirt-bilateral-thigh-follow-20261128",
   "reviewer": "chatgpt:Codex direct review",
   "status": "REJECTED",
   "decision": "REJECT",
   "inspectedImages": {
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png": "83f4659845d2c4846e0bc9279d6aa1c3c618c4cf5fe3a4133be668769ae5b0da",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png": "6cce422a6b90b296bd0fe38b5f4028ae152e60a6c5f5791b5e263e4f48a00bde",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/left.png": "7f7cb3fb106c77bb73242d4ba38d68ac2e3d09b4c074b2c3a2e9340a07a64a18",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/right.png": "5cdf667be8acecd70d603d5effcda975d876ffca3a8d10b91e14a513ebf25bfd",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png": "30e027878eb69c98ec43a30d7f552d70e74b8469ba76c9aa164270106d986c00",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png": "33a55d9873a4cc2686ceb463c990792b7e53e681371558da2541551e20a570c1",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png": "8a2eb69719414510a4669ad57ae7618260ad0a1fb5375a1ec2db22262a6fc6b3",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png": "7cfa62837efb23e8e43b0791cce69077ec09ee25dcd1f1d351a1712211e533ef",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png": "e83b185897af8320eeb98bd097dd02bb681b0e653fcb820d69e44a0789842c4d",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png": "78750ce5f240965f2d6225839f99ff6f47a91524af4ab939a460b3226569985f",
-    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/prone.png": "c6df7f807c39e7d6ba345b8baaa840e4710a6e7101ca3e9494fa1bb4e5d34264"
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png": "9df8f077c483a5b94caeaaab85c950622e1822b39e5025e02f9c9b45476b272d",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png": "42c281f135a74fa9656746e7d7e65b9f1551164fa70556ea0359af13e2267b50",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/left.png": "f30a6759b7c292b051025dccc765201afda4e8d00774571bede6e97f9d8b58ee",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/right.png": "27acf87d3547b7b4fcaa03ce84d1deb89a26964ff74133d00dd0eb1cbc751a3e",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png": "6a9888eb1746323ff6d23bd85f1dc02d7e165d909e6e589e9a84de43e7ad6f0e",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png": "74066303d75a0661c5c40d57906993fde5aa4325031d62053fd0e0f256affb10",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png": "b04970c91c6dd82ae4ae147eb980b681c5b22d117b9cdce40a4b2b538d2941bf",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png": "52fadff2f697badd993ad68606e48922532d2768aa4152ea2558f428c51eccb2",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png": "5208703d83fb1a205e74053963fbd813f232b15a6ee442aabf3e9094558946b6",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png": "3fc21fd8e7d5d28fbdfb2872b8a54f6f87034568aada9aeb4edc079ecd0028fd",
+    "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/prone.png": "d3c8558789fcebf2e89696dc5f718d5ae835cfe6945cac6b5f8ea796264f3bc4"
   },
   "findings": [
     {
-      "severity": "BLOCKER",
+      "description": "Direct inspection of all five V23 angle views and six poses: seated and crouched views still show long pointed overskirt tails below the seat, while the rear center gathers into an irregular raised mass and side edges kick outward. V23 records nonzero side-thigh weights but does not visibly resolve these shape and coverage defects; no appearance acceptance.",
       "code": "OVERSKIRT_POSE_COLLAPSE",
-      "description": "Direct inspection of the five V22 angle views and six poses: the back-center overskirt remains a raised irregular mass, side views show sharp outward kick-outs, and crouch/sit retain long pointed tails below the seated silhouette. Uniformly splitting sewn edges did not correct the skirt collapse or coverage; no appearance acceptance."
+      "severity": "BLOCKER"
     },
     {
-      "severity": "BLOCKER",
+      "description": "Neutral, arms-up, and arm-cross views retain sharp gathers across both sleeves, shoulders, and underarms, with irregular torso creases. V23 changed only skirt weighting and did not address jacket surface quality. Surface finish remains rejected.",
       "code": "JACKET_SURFACE_WRINKLING_REMAINS",
-      "description": "The V22 denser simulation mesh leaves sharp small-scale gathers across both sleeves, shoulders and underarms; the torso also shows irregular surface creases. Surface finish remains rejected."
+      "severity": "BLOCKER"
     },
     {
-      "severity": "BLOCKER",
+      "description": "The posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement; pointed tails remain visible below the seated silhouette. Fit, deformation, and runtime remain unverified and rejected.",
       "code": "FIT_AND_COVERAGE_UNVERIFIED",
-      "description": "The posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement. Fit, deformation and runtime remain unverified and rejected."
+      "severity": "BLOCKER"
     },
     {
-      "severity": "MAJOR",
+      "description": "Side and arms-up views retain a tall collar profile and pronounced sleeve/underarm gathers. Neck clearance and arm deformation remain unapproved.",
       "code": "COLLAR_AND_ARM_DEFORMATION",
-      "description": "Side and arms-up views retain a tall collar profile and pronounced sleeve/underarm gathers. Neck clearance and arm deformation remain unapproved."
+      "severity": "MAJOR"
     }
   ]
 }

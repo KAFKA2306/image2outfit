@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v20-overskirt-twelve-cycle-folds-20261128",
+  "designRevision": "v23-overskirt-bilateral-thigh-follow-20261128",
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -85,7 +85,7 @@
       "back",
       "right"
     ],
-    "review": "V22 preserves V21 pattern boundaries, body placement, pleat amplitude, materials, weights, and pose inputs. It splits every sewn garment edge once before cloth simulation so the solver receives a denser, more uniform cloth surface rather than large triangulated spans. The trial records vertex, face, and edge-length changes and must be judged from fresh neutral and pose renders; it does not establish fit, coverage, penetration, shape-key deformation, appearance, or runtime acceptance."
+    "review": "V23 preserves the V22 panel geometry, body-envelope placement, pleat amplitude, materials, and poses. V22 direct review still showed the rear skirt mass raised and irregular, sharp side kick-outs, and long pointed seat tails; uniform surface refinement and the prior all-Hips overskirt weighting did not resolve those defects. This single-factor trial applies a waist-anchored bilateral fade of UpperLeg influence to the overskirt only (0 at centerline and waist, rising to a provisional 0.45 at the hem sides) so the side panels can follow the moving thighs while the front/back center remains pelvis-supported. The existing pipeline must record actual weight transfer and fresh neutral/arms-up/crouch/sit renders; fit, shorts coverage, penetration, strain, appearance, shape-key behavior, and runtime remain unverified until separately reviewed."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -164,7 +164,7 @@
       "evidenceBoundary": "Provisional pelvis/leg surface window extended to Z 0.42 m for a revised prototype hem near the measured 0.4144 m knee landmark. The window and nearest-surface weights remain hypotheses; no fit, deformation, penetration or runtime acceptance.",
       "weightProfiles": [
         {
-          "method": "hip-only-pose-isolation-v1",
+          "method": "hip-anchored-bilateral-center-fade-v2",
           "pieceIds": [
             "overskirt-front",
             "overskirt-back"
@@ -173,11 +173,11 @@
           "leftThighBone": "UpperLeg_L",
           "rightThighBone": "UpperLeg_R",
           "waistThighWeight": 0.0,
-          "hemThighWeight": 0.0,
+          "hemThighWeight": 0.45,
           "centerlineHalfWidthM": 0.04,
           "centerlineThighWeightFraction": 0.0,
           "fullSideWeightWidthM": 0.105,
-          "evidenceBoundary": "V17 holds skirt geometry constant and assigns zero UpperLeg influence over all 1,330 vertices. Direct V17 renders retained the raised rest back-center block and seated/crouched pointed tails; V18 keeps this weight map fixed while lowering native cloth bending stiffness from 20 to 8 to test softer settling. It does not claim coverage, penetration, fit, appearance, or runtime acceptance."
+          "evidenceBoundary": "V23-only hypothesis: preserve zero thigh influence across the front/back centerline and at the waist, fading to a provisional 0.45 UpperLeg share at the side hem. This tests whether current seat tails and kick-outs arise partly from the previous all-Hips overskirt map. It is not measured fit or accepted coverage; the skin-export report and fresh sit/crouch renders must show its actual effect."
         },
         {
           "method": "hip-anchored-bilateral-center-fade-v2",
