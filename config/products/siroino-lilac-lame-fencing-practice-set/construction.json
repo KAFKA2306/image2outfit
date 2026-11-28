@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v24-skirt-wrap-depth-align-20261128",
+  "designRevision": "v26-shorts-inner-hem-reduction-20261129",
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -57,7 +57,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V14 changes the paired lower-rise endpoint from local pattern Y -0.160 m to -0.180 m and expands the lower leg-wrap outer bound from 0.220 m to 0.280 m, tapering to the existing 0.252 m thigh bound. The four canonical panel IDs and mirrored front/back rise seam pairs remain. This is a structural coverage trial after V13 hip-anchored weights showed no visible crouch/sit improvement; 2D panel validity, neutral coverage, ease, fit, pose and runtime remain unverified."
+      "reason": "The paired shorts panels place their inner-hem point at local pattern coordinate (0.000, -0.160) m. This limits the rear extension while keeping a 20.73 mm inseam-lower segment to the adjacent vertex (0.005455, -0.140) m. Waist, seat-width boundary and remaining vertices stay fixed; front/back mate lengths remain paired. This is a geometry hypothesis only: coverage, ease, fit, penetration, strain, pose and runtime remain unverified."
     }
   ],
   "separateGeometry": [
@@ -122,7 +122,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "9556471f1792c9f7e2e64f86f8ece495ced10c2c37df99e8d90c4639966d37b7",
+        "evidenceSha256": "09b0c675596b5733bf419152b17f4ddcea367811b2cecb9f669a1221e26bf0dc",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
