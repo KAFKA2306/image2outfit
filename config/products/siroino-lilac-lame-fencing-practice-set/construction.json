@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v26-shorts-inner-hem-reduction-20261129",
+  "designRevision": "v27-shorts-lower-inseam-segment-lift-20261129",
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -57,7 +57,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "The paired shorts panels place their inner-hem point at local pattern coordinate (0.000, -0.160) m. This limits the rear extension while keeping a 20.73 mm inseam-lower segment to the adjacent vertex (0.005455, -0.140) m. Waist, seat-width boundary and remaining vertices stay fixed; front/back mate lengths remain paired. This is a geometry hypothesis only: coverage, ease, fit, penetration, strain, pose and runtime remain unverified."
+      "reason": "Following direct V26 sit/crouch review, lift vertices 0 and 16 on all four shorts panels from (0.000, -0.160)/(0.005455, -0.140) m to (0.000, -0.140)/(0.005455, -0.120) m. This translates the 20.73 mm lower inseam segment without changing its length or direction, while shortening the deep inner-thigh point. Waist, seat-width boundary and other vertices stay fixed; front/back mate lengths remain paired. Geometry hypothesis only: sewn topology, coverage, ease, fit, penetration, strain, pose and runtime remain unverified."
     }
   ],
   "separateGeometry": [
@@ -122,7 +122,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "09b0c675596b5733bf419152b17f4ddcea367811b2cecb9f669a1221e26bf0dc",
+        "evidenceSha256": "555610a53fcfbbbde9a147ffd7545420f8a3312f1b57b368b6060a6ec36d0e65",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

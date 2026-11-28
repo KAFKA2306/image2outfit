@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v26-shorts-inner-hem-reduction-20261129",
+  "revision": "v27-shorts-lower-inseam-segment-lift-20261129",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,29 +19,29 @@
   },
   "blockingFindings": [
     {
-      "code": "SHORTS_REAR_TAILS_REMAIN",
       "severity": "BLOCKER",
-      "description": "V26 seated and crouched full-outfit renders still show pointed shorts-panel tips hanging below the seat. The 20 mm inner-hem reduction did not remove the visible tails; appearance remains rejected."
+      "description": "V27 seated and crouched renders show shorter rear shorts-panel tips, but both still hang below the seat and terminate as narrow diamond-shaped points.",
+      "code": "SHORTS_REAR_TAILS_REMAIN"
     },
     {
-      "code": "HIP_SILHOUETTE_AND_SIDE_PROJECTION",
       "severity": "BLOCKER",
-      "description": "The side and three-quarter views retain abrupt projections around the hip and uneven garment folds. The silhouette remains visibly irregular."
+      "description": "Side views retain angular projections at the front and rear hip; the back view shows an uneven, gathered overskirt hem.",
+      "code": "HIP_SILHOUETTE_AND_SIDE_PROJECTION"
     },
     {
-      "code": "JACKET_SURFACE_WRINKLING_REMAINS",
       "severity": "BLOCKER",
-      "description": "Neutral, arms-up, and arm-cross renders retain dense gathers around shoulders, sleeve caps, sleeves, and underarms, with irregular torso creases."
+      "description": "Neutral and arm-cross show shoulder and sleeve-cap gathering; arms-up shows sharp underarm folds.",
+      "code": "JACKET_SURFACE_WRINKLING_REMAINS"
     },
     {
-      "code": "FIT_COVERAGE_RUNTIME_UNVERIFIED",
       "severity": "BLOCKER",
-      "description": "These renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement. Fit, deformation, and runtime remain unverified and rejected."
+      "description": "Renders do not establish body clearance, strain or shorts coverage at the inner hip and seat through transitions. Fit, deformation and runtime remain unverified.",
+      "code": "FIT_COVERAGE_RUNTIME_UNVERIFIED"
     },
     {
-      "code": "COLLAR_AND_ARM_CLEARANCE_UNAPPROVED",
       "severity": "MAJOR",
-      "description": "Side and arms-up views retain a high collar silhouette and pronounced sleeve/underarm gathering; neck clearance and arm deformation remain unapproved."
+      "description": "Neck clearance and arm deformation remain unapproved.",
+      "code": "COLLAR_AND_ARM_CLEARANCE_UNAPPROVED"
     }
   ],
   "failedGeometryChecks": [
