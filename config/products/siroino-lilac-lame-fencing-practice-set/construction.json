@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v27-shorts-lower-inseam-segment-lift-20261129",
+  "designRevision": "v28-rear-shorts-inseam-corner-blunt-20261129",
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -57,7 +57,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "Following direct V26 sit/crouch review, lift vertices 0 and 16 on all four shorts panels from (0.000, -0.160)/(0.005455, -0.140) m to (0.000, -0.140)/(0.005455, -0.120) m. This translates the 20.73 mm lower inseam segment without changing its length or direction, while shortening the deep inner-thigh point. Waist, seat-width boundary and other vertices stay fixed; front/back mate lengths remain paired. Geometry hypothesis only: sewn topology, coverage, ease, fit, penetration, strain, pose and runtime remain unverified."
+      "reason": "V28 only rotates the lower inner corner on both rear shorts panels: vertex 0 moves from [0,-0.140] m to [0.025000,-0.126910] m while vertex 16 stays [0.005455,-0.120] m. The lower inseam seam remains 20.73 mm; front panels, upper rise, waist, hip, and all other coordinates stay fixed. This is a render hypothesis only; coverage, fit, strain, penetration, motion, and runtime remain unverified."
     }
   ],
   "separateGeometry": [
@@ -85,7 +85,7 @@
       "back",
       "right"
     ],
-    "review": "V23 direct inspection still showed long pointed overskirt tails below the seated outline, an irregular raised rear mass, and side kick-outs despite the provisional bilateral thigh-follow weights. Comparing the canonical inputs found that each 2D overskirt panel ends 65 mm below its waist edge while both 3D skirtWrap width-radius profiles still begin at -95 mm. At the 65 mm panel hem, the quadratic width is narrower than the 235 mm flat panel edge, allowing its mapped angle to exceed the intended quarter-circumference. V24 changes only both profile depth coordinates to -65 mm, keeping width, radius, anchor, pleats, and weights fixed. Rebuild the 3D prototype and inspect seated/crouched panel silhouette and side continuity; this alignment does not prove fit, coverage, penetration, strain, appearance, shape-key behavior, or runtime."
+    "review": "V27 direct sit/crouch review identifies the acute vertex-0 corner of both rear shorts panels as the source candidate for the two tails below the seat. V28 moves only that corner toward the leg opening to [0.025000,-0.126910] m and holds vertex 16 at [0.005455,-0.120] m, preserving a 20.73 mm lower inseam seam. Rebuild the actual weighted candidate, verify seam lengths, and directly review sit/crouch; this does not establish coverage, fit, penetration, strain, shape-key response, or runtime."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -122,7 +122,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "555610a53fcfbbbde9a147ffd7545420f8a3312f1b57b368b6060a6ec36d0e65",
+        "evidenceSha256": "e0f7cfd7598c46c3b96b0daf57fd1da796aa15e8bdea1bf4c519aa490a7144f3",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

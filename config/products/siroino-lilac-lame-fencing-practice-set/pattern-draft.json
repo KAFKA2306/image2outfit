@@ -2043,8 +2043,8 @@
       "partId": "fitted-short",
       "boundary": [
         [
-          0,
-          -0.14
+          0.025,
+          -0.12691013748054267
         ],
         [
           0.05,
@@ -2228,8 +2228,8 @@
       "partId": "fitted-short",
       "boundary": [
         [
-          0,
-          -0.14
+          0.025,
+          -0.12691013748054267
         ],
         [
           0.05,
@@ -2630,8 +2630,8 @@
     },
     {
       "item": "shorts rise, crotch, thigh sections, and shape-key response",
-      "status": "v27-inner-inseam-segment-lift-trial",
-      "decision": "After the V26 seated and crouched renders retained pointed rear shorts-panel tips below the seat, lift vertices 0 and 16 on all four shorts panels by 20 mm to [0,-0.140] m and [0.005455,-0.120] m. Preserve their 20.73 mm lower-edge length and direction while reducing the drop from vertex 1; front/back and mirrored pieces receive identical edits. This is a topology hypothesis only, not fit, coverage, clearance, strain, pose or runtime acceptance."
+      "status": "v28-rear-corner-blunt-trial",
+      "decision": "After direct V27 sit/crouch review, shift vertex 0 on only shorts-back-left/right from [0,-0.140] m to [0.025000,-0.126910] m, keeping vertex 16 at [0.005455,-0.120] m. This moves the corner toward the leg opening and preserves the 20.73 mm lower-inseam seam to floating-point tolerance; front panels and all other vertices stay fixed. Appearance, coverage, fit, clearance, strain, pose response, and runtime remain unverified."
     },
     {
       "item": "jacket plastron, elbow quilting, piping, and back tab",
@@ -2639,5 +2639,5 @@
       "decision": "The two front contours include the diagonal overlap silhouette; elbow quilting, lavender trim, and back adjustment tab remain separate surface/edge details outside this panel graph."
     }
   ],
-  "rationale": "V27 translates the two-point lower inseam segment on all four shorts panels upward by 20 mm without changing its length or direction, then verifies panel topology before inspecting whether the rear tips still extend below the seat. This is a reversible geometry hypothesis; fit, ease, coverage, clearance, strain and pose response remain unverified."
+  "rationale": "V28 blunts the acute lower inner corner on mirrored rear shorts panels while holding the lower inseam edge length at 20.73 mm and leaving the front panels and all other edges fixed. This targets the narrow points still visible below the seat in V27; a new weighted 3D render and direct pose review must establish whether they disappear without losing coverage."
 }
