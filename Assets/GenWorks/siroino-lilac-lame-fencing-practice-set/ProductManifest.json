@@ -46,7 +46,7 @@
     "nextAction": "Correct the actual rendered defects recorded in currentVisualReview, starting with panel assembly and target-body fit; then regenerate the weighted candidate and directly inspect its new renders.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-11-28T12:52:27Z",
+      "checkedAt": "2026-11-28T13:12:13Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -101,42 +101,42 @@
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "933f616daf4b899540469fab7dfc1fec97c3eedb9447f78ccadac57be70f54bf",
+      "reportSha256": "571871a21f0693ba65f8c023e5966dcdc8c3ffca7f872333a894887270b640b8",
       "metrics": {
-        "vertices": 28158,
-        "triangles": 55060,
-        "unweightedVertices": 28158,
+        "vertices": 28138,
+        "triangles": 55028,
+        "unweightedVertices": 28138,
         "degenerateTriangles": 0
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "909b7e236affe77f62a122c3792d0433204be7631e598f16ae89c07b3c93de5f"
+      "sourceSha256": "056ae035d37ea68db8d70e88231c7d2c6d0b1c3acdfca163035c59e670574fa0"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "112cbfb217dab533358102413a102450f9a3f511c312410e1b905c786793c521",
+      "sha256": "0ee2012daba4f879a5a60fd7f69253c3912064cd20ba7e10ed4b66dd6ba83855",
       "findings": [
         {
-          "description": "Direct inspection of all five V23 angle views and six poses: seated and crouched views still show long pointed overskirt tails below the seat, while the rear center gathers into an irregular raised mass and side edges kick outward. V23 records nonzero side-thigh weights but does not visibly resolve these shape and coverage defects; no appearance acceptance.",
           "code": "OVERSKIRT_POSE_COLLAPSE",
-          "severity": "BLOCKER"
+          "severity": "BLOCKER",
+          "description": "Direct inspection of all five V24 angle views and six poses: seated and crouched renders still show pointed overskirt tails below the seat and an uneven raised rear gather; side views retain abrupt projections. Aligning the 3D wrap profile to the 65 mm panel depth did not visibly resolve the skirt silhouette. Geometry remains rejected."
         },
         {
-          "description": "Neutral, arms-up, and arm-cross views retain sharp gathers across both sleeves, shoulders, and underarms, with irregular torso creases. V23 changed only skirt weighting and did not address jacket surface quality. Surface finish remains rejected.",
           "code": "JACKET_SURFACE_WRINKLING_REMAINS",
-          "severity": "BLOCKER"
+          "severity": "BLOCKER",
+          "description": "Neutral, arms-up, and arm-cross renders retain dense sharp gathers at both shoulders, sleeves, and underarms, with irregular torso creases. V24 changed only the skirt wrap profile and did not address jacket surface quality."
         },
         {
-          "description": "The posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement; pointed tails remain visible below the seated silhouette. Fit, deformation, and runtime remain unverified and rejected.",
           "code": "FIT_AND_COVERAGE_UNVERIFIED",
-          "severity": "BLOCKER"
+          "severity": "BLOCKER",
+          "description": "These posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement; the seat tails remain visible beneath the seated silhouette. Fit, deformation, and runtime remain unverified and rejected."
         },
         {
-          "description": "Side and arms-up views retain a tall collar profile and pronounced sleeve/underarm gathers. Neck clearance and arm deformation remain unapproved.",
           "code": "COLLAR_AND_ARM_DEFORMATION",
-          "severity": "MAJOR"
+          "severity": "MAJOR",
+          "description": "Side and arms-up views retain the high collar silhouette and pronounced sleeve/underarm gathers; neck clearance and arm deformation remain unapproved."
         }
       ],
       "grantsQualityAcceptance": false
@@ -223,7 +223,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-11-28T12:54:28.810473+00:00"
+    "generatedAt": "2026-11-28T13:12:38.223896+00:00"
   },
   "blockers": [],
   "outputs": {

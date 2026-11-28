@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v23-overskirt-bilateral-thigh-follow-20261128",
+  "revision": "v24-skirt-wrap-depth-align-20261128",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,24 +19,24 @@
   },
   "blockingFindings": [
     {
-      "description": "Direct inspection of all five V23 angle views and six poses: seated and crouched views still show long pointed overskirt tails below the seat, while the rear center gathers into an irregular raised mass and side edges kick outward. V23 records nonzero side-thigh weights but does not visibly resolve these shape and coverage defects; no appearance acceptance.",
       "code": "OVERSKIRT_POSE_COLLAPSE",
-      "severity": "BLOCKER"
+      "severity": "BLOCKER",
+      "description": "Direct inspection of all five V24 angle views and six poses: seated and crouched renders still show pointed overskirt tails below the seat and an uneven raised rear gather; side views retain abrupt projections. Aligning the 3D wrap profile to the 65 mm panel depth did not visibly resolve the skirt silhouette. Geometry remains rejected."
     },
     {
-      "description": "Neutral, arms-up, and arm-cross views retain sharp gathers across both sleeves, shoulders, and underarms, with irregular torso creases. V23 changed only skirt weighting and did not address jacket surface quality. Surface finish remains rejected.",
       "code": "JACKET_SURFACE_WRINKLING_REMAINS",
-      "severity": "BLOCKER"
+      "severity": "BLOCKER",
+      "description": "Neutral, arms-up, and arm-cross renders retain dense sharp gathers at both shoulders, sleeves, and underarms, with irregular torso creases. V24 changed only the skirt wrap profile and did not address jacket surface quality."
     },
     {
-      "description": "The posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement; pointed tails remain visible below the seated silhouette. Fit, deformation, and runtime remain unverified and rejected.",
       "code": "FIT_AND_COVERAGE_UNVERIFIED",
-      "severity": "BLOCKER"
+      "severity": "BLOCKER",
+      "description": "These posed renders do not establish continuous body clearance, strain, or shorts coverage at inner hip and seat through movement; the seat tails remain visible beneath the seated silhouette. Fit, deformation, and runtime remain unverified and rejected."
     },
     {
-      "description": "Side and arms-up views retain a tall collar profile and pronounced sleeve/underarm gathers. Neck clearance and arm deformation remain unapproved.",
       "code": "COLLAR_AND_ARM_DEFORMATION",
-      "severity": "MAJOR"
+      "severity": "MAJOR",
+      "description": "Side and arms-up views retain the high collar silhouette and pronounced sleeve/underarm gathers; neck clearance and arm deformation remain unapproved."
     }
   ],
   "failedGeometryChecks": [
