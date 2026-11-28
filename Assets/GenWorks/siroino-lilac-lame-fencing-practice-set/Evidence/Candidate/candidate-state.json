@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v29-rear-shorts-inseam-hem-shortening-20261129",
+  "revision": "v34-v29-shorts-with-shorter-overskirt-20261129",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,24 +19,24 @@
   },
   "blockingFindings": [
     {
+      "description": "Direct V34 front/rear and pose renders show the central tapered tail still below the shorts. In sit and crouch it opens into a long forked flap between the thighs; shortening the overskirt improved overall length but did not resolve the dominant silhouette defect.",
       "code": "REAR_TAIL_SILHOUETTE_PERSISTS",
-      "severity": "BLOCKER",
-      "description": "Direct V29 rear and pose renders still show a central rear shorts/skirt tail below the shorts hem; in sit and crouch it becomes a conspicuous split, jagged multi-prong flap. Raising the rear shorts lower corner and correcting inseam direction did not clear this silhouette blocker."
+      "severity": "BLOCKER"
     },
     {
-      "code": "DYNAMIC_SEAT_INNER_HIP_COVERAGE_UNCLEAR",
-      "severity": "BLOCKER",
-      "description": "The static back view appears closed, but sit/crouch skirt lift and tail overlap prevent a clear view of continuous seat and inner-hip coverage. Coverage remains UNVERIFIED."
+      "description": "The supplied sit and crouch images are front/three-quarter views. The lifted overskirt and tail obscure the seat/inner-hip boundary, so continuous coverage cannot be confirmed; rear-facing sit and crouch views are required.",
+      "code": "DYNAMIC_SEAT_INNER_HIP_COVERAGE_UNVERIFIED",
+      "severity": "BLOCKER"
     },
     {
-      "code": "CLOTH_SURFACE_ARTIFACTS",
-      "severity": "BLOCKER",
-      "description": "Current front/back and pose renders show crumpled, faceted gathering at the front waist/seat and sleeve/shoulder seams; the surface is not visually resolved."
+      "description": "Sharp hip-side points and triangular gaps remain visible, with crumpled/faceted cloth around waist/seat and sleeve surfaces.",
+      "code": "HIP_POINTS_AND_CLOTH_ARTIFACTS",
+      "severity": "BLOCKER"
     },
     {
+      "description": "Rendered poses do not establish measured fit, clearance, penetration, strain, motion acceptance, shape-key behavior, Unity integration, or VRChat runtime.",
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
-      "severity": "BLOCKER",
-      "description": "These renders do not establish measured fit, clearance, penetration, strain, motion acceptance, avatar Shape Key behavior, Unity integration, or VRChat runtime."
+      "severity": "BLOCKER"
     }
   ],
   "failedGeometryChecks": [

@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v29-rear-shorts-inseam-hem-shortening-20261129",
+  "designRevision": "v34-v29-shorts-with-shorter-overskirt-20261129",
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -46,7 +46,7 @@
         "waistband-front",
         "waistband-back"
       ],
-      "reason": "V24 aligns the skirt wrap profile with the existing 65 mm panel depth while preserving its 235 mm flat half-width and waist edge; prior seated/crouched renders retained seat tails and side kick-outs. The aligned profile is a panel-placement hypothesis; coverage, fit, seam behavior, and motion remain unverified."
+      "reason": "V31 keeps the V30 45 mm lower edge on both overskirt panels, preserving the waist edge and 235 mm half-width. This is a shorter-drape hypothesis after V29 pose renders showed a hanging rear tail; the new weighted pose review must establish whether the exposed shorts create a cleaner silhouette. Coverage, fit and motion remain unverified."
     },
     {
       "componentId": "fitted-under-shorts",
@@ -57,7 +57,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V28 only rotates the lower inner corner on both rear shorts panels: vertex 0 moves from [0,-0.140] m to [0.025000,-0.126910] m while vertex 16 stays [0.005455,-0.120] m. The lower inseam seam remains 20.73 mm; front panels, upper rise, waist, hip, and all other coordinates stay fixed. This is a render hypothesis only; coverage, fit, strain, penetration, motion, and runtime remain unverified."
+      "reason": "V31 restores distinct V29 front/rear lower-inseam vectors after V30 produced 10 non-manifold edges from coincident panels. It raises only rear vertex 0 along the 20.7306 mm edge arc to [0.005455,-0.0992694181] m, preserving seam length and reversed direction. This tests a modest rear crotch bridge change without co-planar panel overlap; seat/inner-hip coverage, fit, strain, motion and runtime remain unverified."
     }
   ],
   "separateGeometry": [
@@ -85,7 +85,7 @@
       "back",
       "right"
     ],
-    "review": "V27 direct sit/crouch review identifies the acute vertex-0 corner of both rear shorts panels as the source candidate for the two tails below the seat. V28 moves only that corner toward the leg opening to [0.025000,-0.126910] m and holds vertex 16 at [0.005455,-0.120] m, preserving a 20.73 mm lower inseam seam. Rebuild the actual weighted candidate, verify seam lengths, and directly review sit/crouch; this does not establish coverage, fit, penetration, strain, shape-key response, or runtime."
+    "review": "V32/V33 were blocked before a valid build: V32 failed the measured stitch-direction contract after changing rear corners; V33 kept unverified [0,-0.12] m rear corners and returned two planar self-intersections. V34 restores the exact V29 shorts corners and lower-inseam direction declarations while retaining the V31 20 mm overskirt shortening. Rebuild fresh and review; no acceptance is claimed."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -117,12 +117,12 @@
     "prototypeFrameEnd": 16,
     "remeasureBendingComponentOnInputChange": "pleated-overskirt",
     "evidence": "Bounded neutral cloth experiment on canonical sewn panels; fit and motion acceptance remain unverified.",
-    "reason": "V20 keeps V19 panel depth, waist, 235 mm half-width, Hips-only weights, stiffness 8, and 6 mm fold amplitude; it increases supported alternating radial fold cycles from 8 to 12 and recalculates phase from pi/8 to pi/12 so front/back center seams remain valleys. V19 still showed a hard central mass and paired pointed tails after shortening to 65 mm. This trial tests narrower pleat spacing while preserving all other declared skirt parameters; no pose, fit, coverage, fabric, or visual acceptance is claimed.",
+    "reason": "V31 retains the 45 mm overskirt panel depth; the previous V30 trial did not reach cloth simulation because of shorts topology. Recompute current-input native cloth bending on the valid, differentiated V31 shorts geometry and shorter drape. This does not establish fit, coverage, garment appearance, motion, or runtime.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "5436e3cce51db48fa70189da0e313607630b4b43b2843dc3cd595a3122779e92",
+        "evidenceSha256": "226d614e8aaf3cdaa644a388e91aa09663aa53bbaf7b2867fa2cb73649fa8932",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

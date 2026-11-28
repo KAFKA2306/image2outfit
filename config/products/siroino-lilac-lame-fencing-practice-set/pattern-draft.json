@@ -1536,11 +1536,11 @@
         ],
         [
           0.235,
-          -0.065
+          -0.045
         ],
         [
           -0.235,
-          -0.065
+          -0.045
         ]
       ],
       "cutCount": 1,
@@ -1609,11 +1609,11 @@
         ],
         [
           0.235,
-          -0.065
+          -0.045
         ],
         [
           -0.235,
-          -0.065
+          -0.045
         ]
       ],
       "cutCount": 1,
@@ -2615,7 +2615,7 @@
   "method": {
     "name": "avatar-profile-anchored 2D topology candidate",
     "status": "TRIAL",
-    "rationale": "V19 retains the 235 mm flat half-width and waist seam, reducing front/back overskirt panel depth from 95 mm to 65 mm after V18's stiffness-only trial retained the raised back-center block and pointed crouch/sit tails. The changed depth tests whether less free-hanging panel length improves settling. Shorts remain unchanged. This pattern is a prototype hypothesis; fit, ease, coverage, motion and acceptance are unverified."
+    "rationale": "V31 follows V30 BoxMesh evidence: shared front/back crotch coordinates create 10 coincident non-manifold shorts edges. Retain distinct front/rear shapes; rotate the rear lower-inseam edge upward at constant length, and keep both overskirt panels 20 mm shorter. Validate sewn topology, the weighted mesh, cloth bending and direct pose appearance; no acceptance is claimed."
   },
   "unresolved": [
     {
@@ -2639,5 +2639,5 @@
       "decision": "The two front contours include the diagonal overlap silhouette; elbow quilting, lavender trim, and back adjustment tab remain separate surface/edge details outside this panel graph."
     }
   ],
-  "rationale": "V29 changes only the two rear lower-inseam corners after V28 identified those rear panels as the tail source. The front and rear lower-inseam edges retain matching 20.7306 mm lengths and start-to-start endpoint pairing, while their measured flat-pattern vectors are now explicitly reversed. This isolates the rear-tail hypothesis and records direction separately from endpoint mapping; it does not alter the front coverage boundary. A fresh BoxMesh topology audit and directly reviewed weighted renders must establish that the reversed-direction start-to-start seam is mechanically valid and shortens the tail without creating an inner-hip or seat gap."
+  "rationale": "V32/V33 substituted an unverified rear shorts corner [0,-0.12] m and yielded two planar self-intersections. V34 restores the exact V29 shorts vertex-0 coordinates ([0,-0.14] m front; [0.0197643334925146,-0.105] m rear) and its reversed lower-inseam declaration, both read from the previously built candidate revision. The sole geometry change relative to V29 is retaining V31 overskirt hems at -45 mm rather than -65 mm. This is a new pattern input; rebuild and directly inspect all views and poses. Fit, appearance, and runtime remain unapproved."
 }
