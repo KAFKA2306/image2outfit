@@ -2043,8 +2043,8 @@
       "partId": "fitted-short",
       "boundary": [
         [
-          0.025,
-          -0.12691013748054267
+          0.0197643334925146,
+          -0.105
         ],
         [
           0.05,
@@ -2228,8 +2228,8 @@
       "partId": "fitted-short",
       "boundary": [
         [
-          0.025,
-          -0.12691013748054267
+          0.0197643334925146,
+          -0.105
         ],
         [
           0.05,
@@ -2630,8 +2630,8 @@
     },
     {
       "item": "shorts rise, crotch, thigh sections, and shape-key response",
-      "status": "v28-rear-corner-blunt-trial",
-      "decision": "After direct V27 sit/crouch review, shift vertex 0 on only shorts-back-left/right from [0,-0.140] m to [0.025000,-0.126910] m, keeping vertex 16 at [0.005455,-0.120] m. This moves the corner toward the leg opening and preserves the 20.73 mm lower-inseam seam to floating-point tolerance; front panels and all other vertices stay fixed. Appearance, coverage, fit, clearance, strain, pose response, and runtime remain unverified."
+      "status": "v29-rear-inseam-tail-shortening-trial",
+      "decision": "V28 direct sit/crouch renders isolated central tails to the lower inner corners of both rear shorts panels; their tips exist in neutral and are 100% Hips weighted. A rear-only 21.91 mm raise keeps the matching front boundary and seam endpoints fixed but reverses the measured lower-inseam vector relation. V29 sets only rear vertex 0 on both rear panels to [0.019764333,-0.105000] m; all four vertex-16 coordinates and both front panels remain at their current values, including front vertex 0 [0,-0.140000] m. The rear and front lower-inseam edge lengths remain 20.7306 mm; boundary orientation is now explicitly `reversed` while endpointMapping remains `start-to-start`, so vertex 16 maps to vertex 16 and vertex 0 maps to vertex 0. This changes stitch-direction metadata to match measured geometry without changing the endpoint correspondence or suppressing the direction check. New BoxMesh topology and weighted pose renders must verify that this pattern/assembly interpretation is valid and that the rear tail shortens while seat and inner-hip coverage remain continuous. Fit and runtime remain unverified."
     },
     {
       "item": "jacket plastron, elbow quilting, piping, and back tab",
@@ -2639,5 +2639,5 @@
       "decision": "The two front contours include the diagonal overlap silhouette; elbow quilting, lavender trim, and back adjustment tab remain separate surface/edge details outside this panel graph."
     }
   ],
-  "rationale": "V28 blunts the acute lower inner corner on mirrored rear shorts panels while holding the lower inseam edge length at 20.73 mm and leaving the front panels and all other edges fixed. This targets the narrow points still visible below the seat in V27; a new weighted 3D render and direct pose review must establish whether they disappear without losing coverage."
+  "rationale": "V29 changes only the two rear lower-inseam corners after V28 identified those rear panels as the tail source. The front and rear lower-inseam edges retain matching 20.7306 mm lengths and start-to-start endpoint pairing, while their measured flat-pattern vectors are now explicitly reversed. This isolates the rear-tail hypothesis and records direction separately from endpoint mapping; it does not alter the front coverage boundary. A fresh BoxMesh topology audit and directly reviewed weighted renders must establish that the reversed-direction start-to-start seam is mechanically valid and shortens the tail without creating an inner-hip or seat gap."
 }

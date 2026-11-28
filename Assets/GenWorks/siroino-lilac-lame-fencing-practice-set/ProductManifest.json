@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Render V28 sit and crouch with shorts panels and overskirt in distinct colors, add a rear-underside view, then identify the tail-forming faces and verify continuous seat and inner-hip coverage before changing geometry or weights.",
+    "nextAction": "Redesign the rear seat transition as a coordinated overskirt-and-shorts panel boundary that ends flush above the shorts hem in neutral, sit, and crouch while preserving an inspectable seat/inner-hip bridge; regenerate the actual weighted prototype and all current views/poses, then directly review before any visual acceptance. Treat the repeated tails as unresolved geometry and keep coverage, fit, deformation, Shape Keys, and runtime unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-11-28T19:01:04Z",
+      "checkedAt": "2026-11-28T21:36:44Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,49 +94,49 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Render V28 sit and crouch with shorts panels and overskirt in distinct colors, add a rear-underside view, then identify the tail-forming faces and verify continuous seat and inner-hip coverage before changing geometry or weights."
+      "nextAction": "Redesign the rear seat transition as a coordinated overskirt-and-shorts panel boundary that ends flush above the shorts hem in neutral, sit, and crouch while preserving an inspectable seat/inner-hip bridge; regenerate the actual weighted prototype and all current views/poses, then directly review before any visual acceptance. Treat the repeated tails as unresolved geometry and keep coverage, fit, deformation, Shape Keys, and runtime unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "d09d7942e9aa475ee7e06542700a9788cbc48eb88b513d2762ebfe7d29300237",
+      "reportSha256": "98777a74f5ba5537cd9b82f17e5c549ac3c8808b35cd4b15e98ff698f1944905",
       "metrics": {
-        "vertices": 27980,
-        "triangles": 54748,
-        "unweightedVertices": 27980,
+        "vertices": 27966,
+        "triangles": 54724,
+        "unweightedVertices": 27966,
         "degenerateTriangles": 0
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "0df94ffc9c36104c8fc93a5bf0bbb8336743c9280b841d9003b252f747f381ba"
+      "sourceSha256": "447ffaceb41b84b417c6d892abd3f937adbb49fad6bf3cef0aa061e97d836a06"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "2890a508f802008a1aec4af303df297b0f63576f21a29909931d59cbbbd8a98b",
+      "sha256": "1543bfb927cfad4f082ca35ee55d55630c477de28e8b1aed0349a0671533ea06",
       "findings": [
         {
+          "code": "REAR_TAIL_SILHOUETTE_PERSISTS",
           "severity": "BLOCKER",
-          "description": "After the rear inner-corner shift, tapered shorts strips still hang below the seat in both sit and crouch; standing front/back and neutral also show a central strip below the shorts hem. Tail-forming faces and continuous coverage are not established.",
-          "code": "SHORTS_REAR_TAILS_AND_COVERAGE_REMAIN"
+          "description": "Direct V29 rear and pose renders still show a central rear shorts/skirt tail below the shorts hem; in sit and crouch it becomes a conspicuous split, jagged multi-prong flap. Raising the rear shorts lower corner and correcting inseam direction did not clear this silhouette blocker."
         },
         {
+          "code": "DYNAMIC_SEAT_INNER_HIP_COVERAGE_UNCLEAR",
           "severity": "BLOCKER",
-          "description": "Side renders retain angular front/rear hip projections and the back view retains an uneven gathered overskirt hem.",
-          "code": "HIP_SILHOUETTE_AND_SKIRT_HEM_REMAINS"
+          "description": "The static back view appears closed, but sit/crouch skirt lift and tail overlap prevent a clear view of continuous seat and inner-hip coverage. Coverage remains UNVERIFIED."
         },
         {
+          "code": "CLOTH_SURFACE_ARTIFACTS",
           "severity": "BLOCKER",
-          "description": "Neutral and arm-cross show shoulder/sleeve-cap gathering; arms-up still shows sharp underarm folds.",
-          "code": "JACKET_SURFACE_WRINKLING_REMAINS"
+          "description": "Current front/back and pose renders show crumpled, faceted gathering at the front waist/seat and sleeve/shoulder seams; the surface is not visually resolved."
         },
         {
+          "code": "FIT_AND_RUNTIME_UNVERIFIED",
           "severity": "BLOCKER",
-          "description": "Current camera views do not establish continuous seat/inner-hip coverage, clearance, strain, or motion fit. Fit, deformation, shape-key behavior, Unity/VRChat runtime remain unverified.",
-          "code": "FIT_COVERAGE_RUNTIME_UNVERIFIED"
+          "description": "These renders do not establish measured fit, clearance, penetration, strain, motion acceptance, avatar Shape Key behavior, Unity integration, or VRChat runtime."
         }
       ],
       "grantsQualityAcceptance": false
@@ -223,7 +223,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-11-28T19:01:14.988020+00:00"
+    "generatedAt": "2026-11-28T21:38:49.973782+00:00"
   },
   "blockers": [],
   "outputs": {

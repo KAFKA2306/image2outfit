@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v28-rear-shorts-inseam-corner-blunt-20261129",
+  "revision": "v29-rear-shorts-inseam-hem-shortening-20261129",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,24 +19,24 @@
   },
   "blockingFindings": [
     {
+      "code": "REAR_TAIL_SILHOUETTE_PERSISTS",
       "severity": "BLOCKER",
-      "description": "After the rear inner-corner shift, tapered shorts strips still hang below the seat in both sit and crouch; standing front/back and neutral also show a central strip below the shorts hem. Tail-forming faces and continuous coverage are not established.",
-      "code": "SHORTS_REAR_TAILS_AND_COVERAGE_REMAIN"
+      "description": "Direct V29 rear and pose renders still show a central rear shorts/skirt tail below the shorts hem; in sit and crouch it becomes a conspicuous split, jagged multi-prong flap. Raising the rear shorts lower corner and correcting inseam direction did not clear this silhouette blocker."
     },
     {
+      "code": "DYNAMIC_SEAT_INNER_HIP_COVERAGE_UNCLEAR",
       "severity": "BLOCKER",
-      "description": "Side renders retain angular front/rear hip projections and the back view retains an uneven gathered overskirt hem.",
-      "code": "HIP_SILHOUETTE_AND_SKIRT_HEM_REMAINS"
+      "description": "The static back view appears closed, but sit/crouch skirt lift and tail overlap prevent a clear view of continuous seat and inner-hip coverage. Coverage remains UNVERIFIED."
     },
     {
+      "code": "CLOTH_SURFACE_ARTIFACTS",
       "severity": "BLOCKER",
-      "description": "Neutral and arm-cross show shoulder/sleeve-cap gathering; arms-up still shows sharp underarm folds.",
-      "code": "JACKET_SURFACE_WRINKLING_REMAINS"
+      "description": "Current front/back and pose renders show crumpled, faceted gathering at the front waist/seat and sleeve/shoulder seams; the surface is not visually resolved."
     },
     {
+      "code": "FIT_AND_RUNTIME_UNVERIFIED",
       "severity": "BLOCKER",
-      "description": "Current camera views do not establish continuous seat/inner-hip coverage, clearance, strain, or motion fit. Fit, deformation, shape-key behavior, Unity/VRChat runtime remain unverified.",
-      "code": "FIT_COVERAGE_RUNTIME_UNVERIFIED"
+      "description": "These renders do not establish measured fit, clearance, penetration, strain, motion acceptance, avatar Shape Key behavior, Unity integration, or VRChat runtime."
     }
   ],
   "failedGeometryChecks": [
