@@ -1674,7 +1674,7 @@
       "boundary": [
         [
           0,
-          -0.14
+          -0.11809
         ],
         [
           0.05,
@@ -1734,11 +1734,11 @@
         ],
         [
           0.012727,
-          -0.1
+          -0.07809
         ],
         [
           0.005455,
-          -0.12
+          -0.09809
         ]
       ],
       "cutCount": 1,
@@ -1859,7 +1859,7 @@
       "boundary": [
         [
           0,
-          -0.14
+          -0.11809
         ],
         [
           0.05,
@@ -1919,11 +1919,11 @@
         ],
         [
           0.012727,
-          -0.1
+          -0.07809
         ],
         [
           0.005455,
-          -0.12
+          -0.09809
         ]
       ],
       "cutCount": 1,
@@ -2044,7 +2044,7 @@
       "boundary": [
         [
           0.0197643334925146,
-          -0.105
+          -0.08309
         ],
         [
           0.05,
@@ -2104,11 +2104,11 @@
         ],
         [
           0.012727,
-          -0.1
+          -0.07809
         ],
         [
           0.005455,
-          -0.12
+          -0.09809
         ]
       ],
       "cutCount": 1,
@@ -2229,7 +2229,7 @@
       "boundary": [
         [
           0.0197643334925146,
-          -0.105
+          -0.08309
         ],
         [
           0.05,
@@ -2289,11 +2289,11 @@
         ],
         [
           0.012727,
-          -0.1
+          -0.07809
         ],
         [
           0.005455,
-          -0.12
+          -0.09809
         ]
       ],
       "cutCount": 1,
@@ -2630,8 +2630,8 @@
     },
     {
       "item": "shorts rise, crotch, thigh sections, and shape-key response",
-      "status": "v29-rear-inseam-tail-shortening-trial",
-      "decision": "V28 direct sit/crouch renders isolated central tails to the lower inner corners of both rear shorts panels; their tips exist in neutral and are 100% Hips weighted. A rear-only 21.91 mm raise keeps the matching front boundary and seam endpoints fixed but reverses the measured lower-inseam vector relation. V29 sets only rear vertex 0 on both rear panels to [0.019764333,-0.105000] m; all four vertex-16 coordinates and both front panels remain at their current values, including front vertex 0 [0,-0.140000] m. The rear and front lower-inseam edge lengths remain 20.7306 mm; boundary orientation is now explicitly `reversed` while endpointMapping remains `start-to-start`, so vertex 16 maps to vertex 16 and vertex 0 maps to vertex 0. This changes stitch-direction metadata to match measured geometry without changing the endpoint correspondence or suppressing the direction check. New BoxMesh topology and weighted pose renders must verify that this pattern/assembly interpretation is valid and that the rear tail shortens while seat and inner-hip coverage remain continuous. Fit and runtime remain unverified."
+      "status": "v36-coordinated-crotch-rise-prototype",
+      "decision": "Raise vertices 0, 15, and 16 by 21.91 mm on each of the four shorts panels, translating the complete shared inner-crotch boundary rather than moving a rear endpoint alone. This preserves every lower-inseam edge vector and matching front/back endpoint while testing whether a shorter center transition removes the rear flap. The source remains a provisional geometry hypothesis; require fresh topology, weighted poses, and direct rear-view review. Seat/inner-hip coverage, measured fit, shape keys, penetration, and runtime remain unverified."
     },
     {
       "item": "jacket plastron, elbow quilting, piping, and back tab",

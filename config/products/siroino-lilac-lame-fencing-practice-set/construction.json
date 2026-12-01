@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v35-rear-facing-sit-crouch-20261129",
+  "designRevision": "v36-coordinated-crotch-rise-20261201",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -61,7 +61,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V31 restores distinct V29 front/rear lower-inseam vectors after V30 produced 10 non-manifold edges from coincident panels. It raises only rear vertex 0 along the 20.7306 mm edge arc to [0.005455,-0.0992694181] m, preserving seam length and reversed direction. This tests a modest rear crotch bridge change without co-planar panel overlap; seat/inner-hip coverage, fit, strain, motion and runtime remain unverified."
+      "reason": "V36 raises vertices 0, 15, and 16 by 21.91 mm together on all four shorts panels. Translating the complete shared inner-crotch boundary preserves lower-inseam edge lengths, front/back endpoint correspondence, and the established stitch direction while shortening the rear center transition; this tests a coordinated boundary change instead of moving one rear endpoint. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     }
   ],
   "separateGeometry": [
@@ -126,7 +126,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "226d614e8aaf3cdaa644a388e91aa09663aa53bbaf7b2867fa2cb73649fa8932",
+        "evidenceSha256": "80f8f7889c12c73044f53683ae78253385374fdbc91ba0b8be181b86c3269101",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
