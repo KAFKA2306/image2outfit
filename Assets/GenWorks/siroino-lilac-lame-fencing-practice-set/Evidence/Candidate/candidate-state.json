@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v34-v29-shorts-with-shorter-overskirt-20261129",
+  "revision": "v38-shorts-center-crotch-pose-weight-20261201",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,29 +19,33 @@
   },
   "blockingFindings": [
     {
-      "description": "Direct V34 front/rear and pose renders show the central tapered tail still below the shorts. In sit and crouch it opens into a long forked flap between the thighs; shortening the overskirt improved overall length but did not resolve the dominant silhouette defect.",
-      "code": "REAR_TAIL_SILHOUETTE_PERSISTS",
+      "code": "FRONT_CLOSURE_UNFASTENED",
+      "description": "V38 front and three-quarter views still show the upper overlap without an accepted fastening/retention result. Collar height and neckline junction remain unapproved.",
       "severity": "BLOCKER"
     },
     {
-      "description": "The supplied sit and crouch images are front/three-quarter views. The lifted overskirt and tail obscure the seat/inner-hip boundary, so continuous coverage cannot be confirmed; rear-facing sit and crouch views are required.",
-      "code": "DYNAMIC_SEAT_INNER_HIP_COVERAGE_UNVERIFIED",
+      "code": "REAR_SHORTS_TIPS_STILL_BELOW_HEM",
+      "description": "Direct current sit and crouch rear views still show a small central shorts tab below the overskirt hem. The V38 centerline weight change has not cleared this visible protrusion.",
       "severity": "BLOCKER"
     },
     {
-      "description": "Sharp hip-side points and triangular gaps remain visible, with crumpled/faceted cloth around waist/seat and sleeve surfaces.",
-      "code": "HIP_POINTS_AND_CLOTH_ARTIFACTS",
+      "code": "SEAT_AND_HIP_CONTOURS_UNRESOLVED",
+      "description": "Back, side and posed views retain irregular central seat folds, bulky uneven hip contours and gaps at the inner hip/shorts boundary. The V38 change did not resolve this appearance.",
       "severity": "BLOCKER"
     },
     {
-      "description": "Rendered poses do not establish measured fit, clearance, penetration, strain, motion acceptance, shape-key behavior, Unity integration, or VRChat runtime.",
+      "code": "CLOTH_SURFACE_ARTIFACTS",
+      "description": "All five views and relevant poses still show severe sleeve/underarm wrinkling, faceted waist gathering and irregular overskirt folds with a visibly uneven hem.",
+      "severity": "BLOCKER"
+    },
+    {
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
+      "description": "Rendered prototypes do not establish measured fit, clearance, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or a releasable package.",
       "severity": "BLOCKER"
     }
   ],
   "failedGeometryChecks": [
-    "avatarFitVerified",
-    "buildReportPassed"
+    "avatarFitVerified"
   ],
   "outOfScope": [
     "Unity import/save/reload",
