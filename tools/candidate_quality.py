@@ -42,11 +42,22 @@ def geometry_quality(report: Mapping[str, Any]) -> dict[str, Any]:
                 str(name) for name, passed in checks.items() if passed is not True
             )
 
+    # A structured gate is the authoritative current-stage result.  In the
+    # reference garment pipeline, the public build report is intentionally
+    # emitted before skin transfer, so its top-level `passed` can remain false
+    # after the post-skin weight check has replaced the pre-skin weight check.
+    # Re-adding that stale aggregate as a fallback creates a duplicate failure
+    # (and obscures the still-failing fit check).  Keep the legacy summary
+    # fallback only for reports that have no structured checks.
+    has_structured_checks = isinstance(gate, Mapping) and isinstance(
+        gate.get("checks"), Mapping
+    )
     fallback_checks = {
-        "buildReportPassed": report.get("passed") is True,
         "unweightedVertices==0": metrics.get("unweightedVertices") == 0,
         "degenerateTriangles==0": metrics.get("degenerateTriangles") == 0,
     }
+    if not has_structured_checks:
+        fallback_checks["buildReportPassed"] = report.get("passed") is True
     failed_checks.extend(name for name, passed in fallback_checks.items() if not passed)
     failed_checks = sorted(set(failed_checks))
     passed = not failed_checks
