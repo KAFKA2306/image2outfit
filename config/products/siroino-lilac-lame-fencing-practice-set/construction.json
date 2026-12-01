@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v39-shorts-rear-inseam-contour-relief-20261201",
+  "designRevision": "v40-shorts-welded-seam-surface-relief-20261201",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -61,7 +61,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V39 raises vertex 14 by 4 mm and vertices 15 and 16 by 8 mm on both mirrored back shorts panels, shortening the abrupt rear lower-inseam taper while preserving paired left/right rise and inseam edge vectors. This tests the shorts-owned rear seat/crotch contour implicated by V38 face-isolation renders. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "reason": "V40 uses the measured V39 shorts-surface placement record: 7,231 selected vertices, including 3,637 rear-panel vertices; vertices within the 50 mm internal-seam fade remained at zero or reduced placement weight, while rear seam samples were up to 46.24 mm from the nearest neutral body surface. V40 disables only the fade on shared internal shorts seams; each seam remains represented by shared vertices and paired boundaries. This tests whether seam restraint caused the visible inner-hip gap and rear seat bulk. Fit, clearance, strain, triangle quality, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     }
   ],
   "separateGeometry": [
@@ -89,7 +89,7 @@
       "back",
       "right"
     ],
-    "review": "V38 pose views isolated the rounded rear seat/crotch mass and central lower tab to faces owned by the four shorts panels after all overskirt faces were removed. V39 changes only the mirrored back-panel lower-inseam contour (vertex 14 +4 mm; vertices 15 and 16 +8 mm). Rebuild from the changed pattern input, then inspect the existing five views and six poses; this is a prototype appearance review only, not fit, motion, penetration, or runtime acceptance."
+    "review": "V39 pose renders retained shorts-owned rear seat bulk and a central tab. Its measurement report shows vertices on or near shared internal shorts seams with limited placement due to the 50 mm fade, and some rear samples remain up to 46.24 mm from the nearest measured Neutral surface. V40 disables internal-seam displacement fading while retaining shared welded vertices and existing body-surface clearance and blend bounds. Rebuild from the existing pattern checkpoint and inspect all five views and six poses; this is a prototype appearance review only, not fit, motion, penetration, or runtime acceptance."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -126,7 +126,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "1eca0237274c54245a1407a5bed7f9d4581d249b528a41729c2e76324f6caa47",
+        "evidenceSha256": "5faa7ee1270f43e336da60255435885f2dc7d1567512048ad1a5f27718410586",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

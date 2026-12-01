@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep the visual review rejected. The V39 matched 4/8 mm shorts point offsets completed the build but still visibly leave the oversized rear seat mass, inner-hip gap, and central tab in the current direct renders. Next investigate the shorts mesh construction and surface-placement trajectory with current vertex evidence; change the actual mesh hypothesis rather than changing skirt or broad weight settings. Resume the failed checkpoint at visual-review after the geometry revision, then inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package, and release remain unverified.",
+    "nextAction": "Keep the visual review rejected. V40 removed the internal shared-seam surface-placement fade, and the freshly built mesh still directly shows the rounded rear shorts mass and central corrugated tab. This rules out seam freeze as the sole cause. Next reshape the actual four shorts panel seat/crotch volume and lower center profile against current measured body-surface coordinates, preserving equal sewn edges; do not change skirts or broad weights. Resume the current checkpoint after the geometry change and inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package and release remain unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-01T19:50:23Z",
+      "checkedAt": "2026-12-01T21:37:58Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,14 +94,14 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Keep the visual review rejected. The V39 matched 4/8 mm shorts point offsets completed the build but still visibly leave the oversized rear seat mass, inner-hip gap, and central tab in the current direct renders. Next investigate the shorts mesh construction and surface-placement trajectory with current vertex evidence; change the actual mesh hypothesis rather than changing skirt or broad weight settings. Resume the failed checkpoint at visual-review after the geometry revision, then inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package, and release remain unverified."
+      "nextAction": "Keep the visual review rejected. V40 removed the internal shared-seam surface-placement fade, and the freshly built mesh still directly shows the rounded rear shorts mass and central corrugated tab. This rules out seam freeze as the sole cause. Next reshape the actual four shorts panel seat/crotch volume and lower center profile against current measured body-surface coordinates, preserving equal sewn edges; do not change skirts or broad weights. Resume the current checkpoint after the geometry change and inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package and release remain unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "9f4c145b18190211a0b01e4809ac3418ce2175849f2c918ffa3cb069ad58d9e6",
+      "reportSha256": "6faf62fd5f3a69a0dd45e8ff5adea3a0dc8c08fc77bdfcab53a2ecb551bfcbce",
       "metrics": {
         "vertices": 27202,
         "triangles": 53220,
@@ -110,37 +110,42 @@
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "e46f613d4f75573b3daf4d4addf7f078935a7ef29cbd16c9344937bb0f36d307"
+      "sourceSha256": "1278cb49dd052019faeb378977fe552fe44d2196797fcbba3bba7042752a0faa"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "53f2c92be30c801e5ae7518f026eed742d31661dc7a67314525aba7de08515ee",
+      "sha256": "7edd6d77d75175ed8fe6d3d7b4d9ab6d1979218336165c1ba0ebbdaf4e6ae86d",
       "findings": [
         {
           "code": "SHORTS_REAR_SEAT_BULK_REMAINS",
-          "description": "Direct V39 back, side, sit and crouch views still show an oversized rounded rear seat/hip mass. The 4/8 mm matched lower-rise contour relief did not visibly normalize the shorts silhouette; appearance remains rejected.",
+          "description": "Direct V40 back, side, neutral, sit and crouch renders still show a large rounded seat/hip shell. Removing the internal-seam fade raised selected shared shorts vertices to the configured 0.95 blend, but the visible rear bulk remains; appearance is rejected.",
           "severity": "BLOCKER"
         },
         {
-          "code": "SHORTS_CENTER_TAB_AND_INNER_HIP_GAP",
-          "description": "The V39 rear pose views still show a central lower tab and uneven inner-hip boundary. The matched point offsets preserved sewn edge correspondence but did not resolve the visible opening/protrusion.",
+          "code": "SHORTS_CENTER_CROTCH_STRIP_REMAINS",
+          "description": "The front and rear views still show a broad corrugated central strip/tab extending down from the skirt/shorts junction. It remains after V40 shared-seam surface placement and requires a shorts panel profile/crotch volume correction.",
+          "severity": "BLOCKER"
+        },
+        {
+          "code": "SHORTS_INNER_THIGH_AND_POSE_CLEARANCE",
+          "description": "Crouch and sit views still show exposed, uneven inner-thigh transitions and strong shorts/skirt intersections. No continuous clearance, strain, or coverage acceptance is established.",
           "severity": "BLOCKER"
         },
         {
           "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
-          "description": "Front and three-quarter renders still show an unretained upper overlap and tall collar/neck junction. Fastening, head clearance, collar strain, and front fit remain unapproved.",
+          "description": "Front and three-quarter renders retain an unfastened diagonal upper overlap and unresolved tall collar/neck junction. Head clearance and garment retention remain unapproved.",
           "severity": "BLOCKER"
         },
         {
-          "code": "SLEEVE_AND_CLOTH_ARTIFACTS",
-          "description": "All five views retain strong sleeve/underarm wrinkling and irregular waist/skirt folds; crouch and sit show additional deformation and intersections. No cloth/strain acceptance is established.",
+          "code": "SLEEVE_AND_SKIRT_ARTIFACTS",
+          "description": "All five views still show severe sleeve/underarm folds and irregular gathered skirt/waist surfaces; posed views retain pronounced deformation artifacts.",
           "severity": "BLOCKER"
         },
         {
           "code": "FIT_AND_RUNTIME_UNVERIFIED",
-          "description": "These rendered prototypes do not establish measured avatar fit, clearance, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
+          "description": "Rendered prototypes do not establish measured fit, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
           "severity": "BLOCKER"
         }
       ],
@@ -228,7 +233,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-12-01T19:52:58.271634+00:00"
+    "generatedAt": "2026-12-01T21:38:17.608044+00:00"
   },
   "blockers": [],
   "outputs": {
