@@ -205,6 +205,13 @@
       "type": "string",
       "minLength": 1
     },
+    "poseCameraViews": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["front", "back", "left", "right", "three-quarter"]
+      }
+    },
     "panels": {
       "type": "array",
       "uniqueItems": true,

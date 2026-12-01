@@ -3,7 +3,11 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v34-v29-shorts-with-shorter-overskirt-20261129",
+  "designRevision": "v35-rear-facing-sit-crouch-20261129",
+  "poseCameraViews": {
+    "crouch": "back",
+    "sit": "back"
+  },
   "panels": [
     "jacket-front-left",
     "jacket-overlap-front",
@@ -85,7 +89,7 @@
       "back",
       "right"
     ],
-    "review": "V32/V33 were blocked before a valid build: V32 failed the measured stitch-direction contract after changing rear corners; V33 kept unverified [0,-0.12] m rear corners and returned two planar self-intersections. V34 restores the exact V29 shorts corners and lower-inseam direction declarations while retaining the V31 20 mm overskirt shortening. Rebuild fresh and review; no acceptance is claimed."
+    "review": "V35 holds the V34 pattern, weights and garment geometry unchanged. It renders the existing canonical sit and crouch poses from the rear camera to identify whether the hanging fork is overskirt or shorts geometry and to inspect seat/inner-hip coverage. This adds evidence only; no appearance, fit, motion, penetration, or release acceptance is claimed."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",

@@ -45,6 +45,9 @@ def main():
     job = read_json(repo_path(args.job))
     runtime = ROOT / ".image2outfit/products" / job["id"]
     skin = read_json(runtime / "skin/skin-export-report.json")
+    construction = read_json(
+        ROOT / "config/products" / job["id"] / "construction.json"
+    )
     source = repo_path(skin["weightedBlendPath"])
     if digest(source) != skin["weightedBlendSha256"]:
         raise ValueError("weighted render source is stale")
@@ -63,6 +66,14 @@ def main():
     floor.hide_render = True
     views = {"front": (0, -1, 0), "back": (0, 1, 0), "left": (1, 0, 0),
              "right": (-1, 0, 0), "three-quarter": (0.7, -0.7, 0)}
+    pose_camera_views = construction.get("poseCameraViews", {})
+    if not isinstance(pose_camera_views, dict):
+        raise ValueError("construction.poseCameraViews must map poses to canonical views")
+    for pose_name, view_name in pose_camera_views.items():
+        if pose_name not in job.get("posePaths", {}):
+            raise ValueError(f"poseCameraViews references undeclared pose {pose_name!r}")
+        if view_name not in views:
+            raise ValueError(f"poseCameraViews has unknown view {view_name!r} for {pose_name!r}")
     records = []
     for kind, outputs in (("view", job["previewPaths"]), ("pose", job["posePaths"])):
         for name, value in outputs.items():
@@ -87,13 +98,19 @@ def main():
             centre = (lower + upper) / 2
             span = (upper - lower).length
             camera.data.ortho_scale = span * 1.12
-            direction = Vector(views[name] if kind == "view" else (0.7, -0.7, 0.12))
+            camera_view = pose_camera_views.get(name) if kind == "pose" else name
+            direction = Vector(
+                views[camera_view]
+                if camera_view
+                else (0.7, -0.7, 0.12)
+            )
             point_camera(camera, tuple(centre + direction * 3), tuple(centre))
             output = repo_path(value)
             output.parent.mkdir(parents=True, exist_ok=True)
             bpy.context.scene.render.filepath = str(output)
             bpy.ops.render.render(write_still=True)
             records.append({"kind": kind, "name": name, "path": value, "sha256": digest(output),
+                            "cameraView": camera_view or "three-quarter",
                             "poseMeasurements": pose_measurements,
                             "boneRotationsQuaternion": {b.name: list(b.rotation_quaternion)
                                                         for b in armature.pose.bones if b.rotation_mode == "QUATERNION"},

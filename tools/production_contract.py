@@ -145,6 +145,7 @@ def validate_job(job: dict[str, Any], policy: dict[str, Any], root: Path) -> lis
             if error:
                 errors.append(error)
 
+
         manufacturing_blend = job.get("manufacturingBlendPath")
         if manufacturing_blend is not None:
             error = _owned_path_error(
@@ -207,6 +208,21 @@ def validate_construction(
     profiles = policy.get("commercialMethodPolicy", {}).get("profiles", {})
     if not isinstance(profile, str) or profile not in profiles:
         errors.append(f"unknown construction.profile: {profile!r}")
+    camera_views = value.get("poseCameraViews", {})
+    if not isinstance(camera_views, dict):
+        errors.append("construction.poseCameraViews must be an object")
+    else:
+        valid_poses = set(policy.get("requiredPoses", []))
+        valid_views = set(policy.get("minimumPreview", {}).get("requiredViews", []))
+        for pose, view in camera_views.items():
+            if pose not in valid_poses:
+                errors.append(
+                    f"construction.poseCameraViews.{pose} must name a canonical pose"
+                )
+            if view not in valid_views:
+                errors.append(
+                    f"construction.poseCameraViews.{pose} must name a canonical view"
+                )
     if "requiredPoses" in value:
         if value.get("requiredPoses") != policy.get("requiredPoses"):
             errors.append(
