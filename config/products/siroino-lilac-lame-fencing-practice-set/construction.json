@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v38-shorts-center-crotch-pose-weight-20261201",
+  "designRevision": "v39-shorts-rear-inseam-contour-relief-20261201",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -61,7 +61,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V37 raises vertices 0, 15, and 16 by an additional 40 mm on all four shorts panels, for a total 61.91 mm rise relative to the V29 baseline. A uniform shared-boundary translation preserves both inseam edge vectors and stitched endpoint correspondence while bringing the rear vertex-16 tip from 45.09 mm below the neighboring hem point to 5.09 mm below it. This tests whether the pointed rear flaps clear without changing their sewn edge lengths. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "reason": "V39 raises vertex 14 by 4 mm and vertices 15 and 16 by 8 mm on both mirrored back shorts panels, shortening the abrupt rear lower-inseam taper while preserving paired left/right rise and inseam edge vectors. This tests the shorts-owned rear seat/crotch contour implicated by V38 face-isolation renders. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     }
   ],
   "separateGeometry": [
@@ -89,7 +89,7 @@
       "back",
       "right"
     ],
-    "review": "V35 holds the V34 pattern, weights and garment geometry unchanged. It renders the existing canonical sit and crouch poses from the rear camera to identify whether the hanging fork is overskirt or shorts geometry and to inspect seat/inner-hip coverage. This adds evidence only; no appearance, fit, motion, penetration, or release acceptance is claimed."
+    "review": "V38 pose views isolated the rounded rear seat/crotch mass and central lower tab to faces owned by the four shorts panels after all overskirt faces were removed. V39 changes only the mirrored back-panel lower-inseam contour (vertex 14 +4 mm; vertices 15 and 16 +8 mm). Rebuild from the changed pattern input, then inspect the existing five views and six poses; this is a prototype appearance review only, not fit, motion, penetration, or runtime acceptance."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -126,7 +126,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "eca61caa0b75222ec188915b06da920db3fd0abbca9de778865b490e1fb8565d",
+        "evidenceSha256": "1eca0237274c54245a1407a5bed7f9d4581d249b528a41729c2e76324f6caa47",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep visual review rejected. Correct the four shorts panels' rear seat and crotch geometry: exact canonical-face isolation retained the rounded bulk and central tab with all 5,632 overskirt faces removed. Preserve sewn boundary correspondence, then resume this checkpoint and directly inspect all five views and six poses. Keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured.",
+    "nextAction": "Keep the visual review rejected. The V39 matched 4/8 mm shorts point offsets completed the build but still visibly leave the oversized rear seat mass, inner-hip gap, and central tab in the current direct renders. Next investigate the shorts mesh construction and surface-placement trajectory with current vertex evidence; change the actual mesh hypothesis rather than changing skirt or broad weight settings. Resume the failed checkpoint at visual-review after the geometry revision, then inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package, and release remain unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-01T17:48:48Z",
+      "checkedAt": "2026-12-01T19:50:23Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,72 +94,53 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Keep visual review rejected. Correct the four shorts panels' rear seat and crotch geometry: exact canonical-face isolation retained the rounded bulk and central tab with all 5,632 overskirt faces removed. Preserve sewn boundary correspondence, then resume this checkpoint and directly inspect all five views and six poses. Keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured."
+      "nextAction": "Keep the visual review rejected. The V39 matched 4/8 mm shorts point offsets completed the build but still visibly leave the oversized rear seat mass, inner-hip gap, and central tab in the current direct renders. Next investigate the shorts mesh construction and surface-placement trajectory with current vertex evidence; change the actual mesh hypothesis rather than changing skirt or broad weight settings. Resume the failed checkpoint at visual-review after the geometry revision, then inspect all five views and six poses. Fit, Shape-Key, Unity/VRChat runtime, package, and release remain unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "44be52b8ef683b1a651472a623199a41f0a2336ed3cfacddc7f9c9700560a54e",
+      "reportSha256": "9f4c145b18190211a0b01e4809ac3418ce2175849f2c918ffa3cb069ad58d9e6",
       "metrics": {
-        "vertices": 27098,
-        "triangles": 53012,
-        "unweightedVertices": 27098,
+        "vertices": 27202,
+        "triangles": 53220,
+        "unweightedVertices": 27202,
         "degenerateTriangles": 0
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "6f749f49d8046b91c03df293514db7006d66b3583f0cb53bdafb02fb29a5d066"
+      "sourceSha256": "e46f613d4f75573b3daf4d4addf7f078935a7ef29cbd16c9344937bb0f36d307"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "0cb0fa34bf893b025b703e0a1b2a534390d20283503391962a57990f60724636",
+      "sha256": "53f2c92be30c801e5ae7518f026eed742d31661dc7a67314525aba7de08515ee",
       "findings": [
         {
-          "code": "FRONT_CLOSURE_UNFASTENED",
-          "description": "V38 front and three-quarter views still show the upper overlap without an accepted fastening/retention result. Collar height and neckline junction remain unapproved.",
+          "code": "SHORTS_REAR_SEAT_BULK_REMAINS",
+          "description": "Direct V39 back, side, sit and crouch views still show an oversized rounded rear seat/hip mass. The 4/8 mm matched lower-rise contour relief did not visibly normalize the shorts silhouette; appearance remains rejected.",
           "severity": "BLOCKER"
         },
         {
-          "code": "REAR_SHORTS_TIPS_STILL_BELOW_HEM",
-          "description": "Direct current sit and crouch rear views still show a small central shorts tab below the overskirt hem. The V38 centerline weight change has not cleared this visible protrusion.",
+          "code": "SHORTS_CENTER_TAB_AND_INNER_HIP_GAP",
+          "description": "The V39 rear pose views still show a central lower tab and uneven inner-hip boundary. The matched point offsets preserved sewn edge correspondence but did not resolve the visible opening/protrusion.",
           "severity": "BLOCKER"
         },
         {
-          "code": "SEAT_AND_HIP_CONTOURS_UNRESOLVED",
-          "description": "Back, side and posed views retain irregular central seat folds, bulky uneven hip contours and gaps at the inner hip/shorts boundary. The V38 change did not resolve this appearance.",
+          "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
+          "description": "Front and three-quarter renders still show an unretained upper overlap and tall collar/neck junction. Fastening, head clearance, collar strain, and front fit remain unapproved.",
           "severity": "BLOCKER"
         },
         {
-          "code": "SHORTS_COMPONENT_ISOLATION_RETAINS_BULK",
-          "description": "Current weighted V38 source was rendered in the same rear sit and crouch poses with only faces owned by the four canonical shorts panels retained; all overskirt faces were removed by canonical face ownership. The rounded seat/hip mass and central lower tab remain in both views, locating these forms in the shorts geometry. Correct the shorts panel and crotch-seat shape/volume before another weight experiment. This isolation does not establish fit or runtime acceptance.",
-          "severity": "BLOCKER",
-          "evidence": {
-            "sourceSha256": "4aeb62bf5603557ecd8e2c844f8b091e0c2a89fa516ef10a4bf3229dbfc34594",
-            "blenderVersion": "4.4.3",
-            "renderer": "BLENDER_EEVEE_NEXT",
-            "retainedCanonicalPieceIds": [
-              "shorts-front-left",
-              "shorts-front-right",
-              "shorts-back-left",
-              "shorts-back-right"
-            ],
-            "removedOverskirtFaces": 5632,
-            "sitBackImageSha256": "d6b478bd728112c5f9421039b359e099fa6621a4a63d575bab09e8b37881f4fa",
-            "crouchBackImageSha256": "fd8efea5835f1614fe44ffe3706f47a1b485bb66ee43abe2b6b5d349aadc80ef"
-          }
-        },
-        {
-          "code": "CLOTH_SURFACE_ARTIFACTS",
-          "description": "All five views and relevant poses still show severe sleeve/underarm wrinkling, faceted waist gathering and irregular overskirt folds with a visibly uneven hem.",
+          "code": "SLEEVE_AND_CLOTH_ARTIFACTS",
+          "description": "All five views retain strong sleeve/underarm wrinkling and irregular waist/skirt folds; crouch and sit show additional deformation and intersections. No cloth/strain acceptance is established.",
           "severity": "BLOCKER"
         },
         {
           "code": "FIT_AND_RUNTIME_UNVERIFIED",
-          "description": "Rendered prototypes do not establish measured fit, clearance, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or a releasable package.",
+          "description": "These rendered prototypes do not establish measured avatar fit, clearance, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
           "severity": "BLOCKER"
         }
       ],

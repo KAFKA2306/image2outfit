@@ -1674,7 +1674,7 @@
       "boundary": [
         [
           0,
-          -0.07809
+          -0.07009
         ],
         [
           0.05,
@@ -1730,15 +1730,15 @@
         ],
         [
           0.08,
-          0.09
+          0.094
         ],
         [
           0.012727,
-          -0.03809
+          -0.03009
         ],
         [
           0.005455,
-          -0.05809
+          -0.05009
         ]
       ],
       "cutCount": 1,
@@ -1859,7 +1859,7 @@
       "boundary": [
         [
           0,
-          -0.07809
+          -0.07009
         ],
         [
           0.05,
@@ -1915,15 +1915,15 @@
         ],
         [
           0.08,
-          0.09
+          0.094
         ],
         [
           0.012727,
-          -0.03809
+          -0.03009
         ],
         [
           0.005455,
-          -0.05809
+          -0.05009
         ]
       ],
       "cutCount": 1,
@@ -2044,7 +2044,7 @@
       "boundary": [
         [
           0.0197643334925146,
-          -0.04309
+          -0.03509
         ],
         [
           0.05,
@@ -2100,15 +2100,15 @@
         ],
         [
           0.08,
-          0.09
+          0.094
         ],
         [
           0.012727,
-          -0.03809
+          -0.03009
         ],
         [
           0.005455,
-          -0.05809
+          -0.05009
         ]
       ],
       "cutCount": 1,
@@ -2229,7 +2229,7 @@
       "boundary": [
         [
           0.0197643334925146,
-          -0.04309
+          -0.03509
         ],
         [
           0.05,
@@ -2285,15 +2285,15 @@
         ],
         [
           0.08,
-          0.09
+          0.094
         ],
         [
           0.012727,
-          -0.03809
+          -0.03009
         ],
         [
           0.005455,
-          -0.05809
+          -0.05009
         ]
       ],
       "cutCount": 1,
@@ -2615,7 +2615,7 @@
   "method": {
     "name": "avatar-profile-anchored 2D topology candidate",
     "status": "TRIAL",
-    "rationale": "V31 follows V30 BoxMesh evidence: shared front/back crotch coordinates create 10 coincident non-manifold shorts edges. Retain distinct front/rear shapes; rotate the rear lower-inseam edge upward at constant length, and keep both overskirt panels 20 mm shorter. Validate sewn topology, the weighted mesh, cloth bending and direct pose appearance; no acceptance is claimed."
+    "rationale": "V39 raises vertex 14 by 4 mm and vertices 15 and 16 by 8 mm, plus vertex 0 by 8 mm, on all four shorts panels. Applying matched offsets across the sewn front/back inseams and mirrored center seams preserves corresponding edge vectors while shortening the abrupt lower crotch taper. This tests the shorts geometry implicated by V38 face-isolation renders. Fit, coverage, motion, shape-key response, and runtime remain unverified."
   },
   "unresolved": [
     {
@@ -2630,8 +2630,8 @@
     },
     {
       "item": "shorts rise, crotch, thigh sections, and shape-key response",
-      "status": "v37-shorts-crotch-rise-total-61-91mm-prototype",
-      "decision": "V37 raises vertices 0, 15, and 16 by an additional 40 mm on all four shorts panels, for a total 61.91 mm rise relative to the V29 baseline. A uniform shared-boundary translation preserves both inseam edge vectors and stitched endpoint correspondence while bringing the rear vertex-16 tip from 45.09 mm below the neighboring hem point to 5.09 mm below it. This tests whether the pointed rear flaps clear without changing their sewn edge lengths. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "status": "v39-shorts-rear-inseam-contour-relief-prototype",
+      "decision": "V39 raises vertex 14 by 4 mm and vertices 15 and 16 by 8 mm, and raises vertex 0 by 8 mm on all four shorts panels. Matching offsets across left/right and front/back sewn edges preserve their corresponding vectors while testing a shorter lower crotch taper implicated by the V38 shorts-only renders. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     },
     {
       "item": "jacket plastron, elbow quilting, piping, and back tab",
@@ -2639,5 +2639,5 @@
       "decision": "The two front contours include the diagonal overlap silhouette; elbow quilting, lavender trim, and back adjustment tab remain separate surface/edge details outside this panel graph."
     }
   ],
-  "rationale": "V32/V33 substituted an unverified rear shorts corner [0,-0.12] m and yielded two planar self-intersections. V34 restores the exact V29 shorts vertex-0 coordinates ([0,-0.14] m front; [0.0197643334925146,-0.105] m rear) and its reversed lower-inseam declaration, both read from the previously built candidate revision. The sole geometry change relative to V29 is retaining V31 overskirt hems at -45 mm rather than -65 mm. This is a new pattern input; rebuild and directly inspect all views and poses. Fit, appearance, and runtime remain unapproved."
+  "rationale": "V39 applies a matched 4/8 mm rise relief to vertices 14/15/16 and an 8 mm lift to vertex 0 across all four shorts panels after V38 renders isolated the seat/crotch mass and central tab to shorts-owned faces. Matching the front/back inseam endpoints and left/right center edges retains sewn boundary correspondence. Rebuild the changed pattern input and inspect all five views and six poses. Fit, appearance, and runtime remain unapproved."
 }
