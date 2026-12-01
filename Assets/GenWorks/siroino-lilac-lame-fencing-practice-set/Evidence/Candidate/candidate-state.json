@@ -34,6 +34,25 @@
       "severity": "BLOCKER"
     },
     {
+      "code": "SHORTS_COMPONENT_ISOLATION_RETAINS_BULK",
+      "description": "Current weighted V38 source was rendered in the same rear sit and crouch poses with only faces owned by the four canonical shorts panels retained; all overskirt faces were removed by canonical face ownership. The rounded seat/hip mass and central lower tab remain in both views, locating these forms in the shorts geometry. Correct the shorts panel and crotch-seat shape/volume before another weight experiment. This isolation does not establish fit or runtime acceptance.",
+      "severity": "BLOCKER",
+      "evidence": {
+        "sourceSha256": "4aeb62bf5603557ecd8e2c844f8b091e0c2a89fa516ef10a4bf3229dbfc34594",
+        "blenderVersion": "4.4.3",
+        "renderer": "BLENDER_EEVEE_NEXT",
+        "retainedCanonicalPieceIds": [
+          "shorts-front-left",
+          "shorts-front-right",
+          "shorts-back-left",
+          "shorts-back-right"
+        ],
+        "removedOverskirtFaces": 5632,
+        "sitBackImageSha256": "d6b478bd728112c5f9421039b359e099fa6621a4a63d575bab09e8b37881f4fa",
+        "crouchBackImageSha256": "fd8efea5835f1614fe44ffe3706f47a1b485bb66ee43abe2b6b5d349aadc80ef"
+      }
+    },
+    {
       "code": "CLOTH_SURFACE_ARTIFACTS",
       "description": "All five views and relevant poses still show severe sleeve/underarm wrinkling, faceted waist gathering and irregular overskirt folds with a visibly uneven hem.",
       "severity": "BLOCKER"

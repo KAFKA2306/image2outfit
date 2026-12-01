@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep visual review rejected. Diagnose the remaining central lower-front shorts tab and seat/hip gaps separately; do not use global hem translations. Rebuild from current evidence and directly inspect all five views and six poses; keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured.",
+    "nextAction": "Keep visual review rejected. Correct the four shorts panels' rear seat and crotch geometry: exact canonical-face isolation retained the rounded bulk and central tab with all 5,632 overskirt faces removed. Preserve sewn boundary correspondence, then resume this checkpoint and directly inspect all five views and six poses. Keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-01T15:55:32Z",
+      "checkedAt": "2026-12-01T17:48:48Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,7 +94,7 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Keep visual review rejected. Diagnose the remaining central lower-front shorts tab and seat/hip gaps separately; do not use global hem translations. Rebuild from current evidence and directly inspect all five views and six poses; keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured."
+      "nextAction": "Keep visual review rejected. Correct the four shorts panels' rear seat and crotch geometry: exact canonical-face isolation retained the rounded bulk and central tab with all 5,632 overskirt faces removed. Preserve sewn boundary correspondence, then resume this checkpoint and directly inspect all five views and six poses. Keep fit, Shape-Key, Unity/VRChat runtime and release unverified until separately measured."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
@@ -116,7 +116,7 @@
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "b29005534c1f36b9900127e67a0c5dd88bac49e06576498914800d099fe2811b",
+      "sha256": "0cb0fa34bf893b025b703e0a1b2a534390d20283503391962a57990f60724636",
       "findings": [
         {
           "code": "FRONT_CLOSURE_UNFASTENED",
@@ -132,6 +132,25 @@
           "code": "SEAT_AND_HIP_CONTOURS_UNRESOLVED",
           "description": "Back, side and posed views retain irregular central seat folds, bulky uneven hip contours and gaps at the inner hip/shorts boundary. The V38 change did not resolve this appearance.",
           "severity": "BLOCKER"
+        },
+        {
+          "code": "SHORTS_COMPONENT_ISOLATION_RETAINS_BULK",
+          "description": "Current weighted V38 source was rendered in the same rear sit and crouch poses with only faces owned by the four canonical shorts panels retained; all overskirt faces were removed by canonical face ownership. The rounded seat/hip mass and central lower tab remain in both views, locating these forms in the shorts geometry. Correct the shorts panel and crotch-seat shape/volume before another weight experiment. This isolation does not establish fit or runtime acceptance.",
+          "severity": "BLOCKER",
+          "evidence": {
+            "sourceSha256": "4aeb62bf5603557ecd8e2c844f8b091e0c2a89fa516ef10a4bf3229dbfc34594",
+            "blenderVersion": "4.4.3",
+            "renderer": "BLENDER_EEVEE_NEXT",
+            "retainedCanonicalPieceIds": [
+              "shorts-front-left",
+              "shorts-front-right",
+              "shorts-back-left",
+              "shorts-back-right"
+            ],
+            "removedOverskirtFaces": 5632,
+            "sitBackImageSha256": "d6b478bd728112c5f9421039b359e099fa6621a4a63d575bab09e8b37881f4fa",
+            "crouchBackImageSha256": "fd8efea5835f1614fe44ffe3706f47a1b485bb66ee43abe2b6b5d349aadc80ef"
+          }
         },
         {
           "code": "CLOTH_SURFACE_ARTIFACTS",
