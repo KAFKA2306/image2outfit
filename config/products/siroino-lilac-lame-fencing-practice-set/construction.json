@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v36-coordinated-crotch-rise-20261201",
+  "designRevision": "v37-shorts-crotch-rise-total-61-91mm-20261201",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -61,7 +61,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V36 raises vertices 0, 15, and 16 by 21.91 mm together on all four shorts panels. Translating the complete shared inner-crotch boundary preserves lower-inseam edge lengths, front/back endpoint correspondence, and the established stitch direction while shortening the rear center transition; this tests a coordinated boundary change instead of moving one rear endpoint. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "reason": "V37 raises vertices 0, 15, and 16 by an additional 40 mm on all four shorts panels, for a total 61.91 mm rise relative to the V29 baseline. A uniform shared-boundary translation preserves both inseam edge vectors and stitched endpoint correspondence while bringing the rear vertex-16 tip from 45.09 mm below the neighboring hem point to 5.09 mm below it. This tests whether the pointed rear flaps clear without changing their sewn edge lengths. Coverage, fit, strain, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     }
   ],
   "separateGeometry": [
@@ -126,7 +126,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "80f8f7889c12c73044f53683ae78253385374fdbc91ba0b8be181b86c3269101",
+        "evidenceSha256": "eca61caa0b75222ec188915b06da920db3fd0abbca9de778865b490e1fb8565d",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
