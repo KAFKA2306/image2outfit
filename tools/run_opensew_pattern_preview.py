@@ -339,6 +339,33 @@ def bmesh_boundary_chain(
     return chain
 
 
+def ordered_piece_edges(piece: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return named edges in the boundary walk order required by OpenSew."""
+    vertex_count = len(piece["_parsedBoundary"])
+    by_start: dict[int, dict[str, Any]] = {}
+    for edge in piece["edges"]:
+        start = int(edge["startVertex"])
+        if start in by_start:
+            raise ValueError(f"pattern piece {piece['pieceId']} has duplicate outgoing boundary edge at vertex {start}")
+        by_start[start] = edge
+    expected_vertices = set(range(vertex_count))
+    if set(by_start) != expected_vertices:
+        missing = sorted(expected_vertices - set(by_start))
+        extra = sorted(set(by_start) - expected_vertices)
+        raise ValueError(
+            f"pattern piece {piece['pieceId']} boundary-edge coverage mismatch: missing={missing}, extra={extra}"
+        )
+    ordered = [by_start[index] for index in range(vertex_count)]
+    for index, edge in enumerate(ordered):
+        expected_end = (index + 1) % vertex_count
+        if int(edge["endVertex"]) != expected_end:
+            raise ValueError(
+                f"pattern piece {piece['pieceId']} boundary order breaks at vertex {index}: "
+                f"edge {edge['edgeId']} ends at {edge['endVertex']}, expected {expected_end}"
+            )
+    return ordered
+
+
 def subdivide_boundary_chain_to_count(
     panel_bmesh: bmesh.types.BMesh,
     chain: list[bmesh.types.BMVert],
@@ -647,7 +674,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         piece_id = str(piece["pieceId"])
         boundary = [Vector(point) for point in piece["_parsedBoundary"]]
         segments = []
-        for edge in piece["edges"]:
+        for edge in ordered_piece_edges(piece):
             edge_id = str(edge["edgeId"])
             name = f"{piece_id}__{edge_id}"
             sampled_edge_path = edge_geometry[(piece_id, edge_id)]["samplingPlan"]["sampledPath"]
