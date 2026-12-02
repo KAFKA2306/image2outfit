@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v41-shorts-lower-seat-crotch-profile-20261202",
+  "designRevision": "v42-inserted-crotch-gusset-20261202",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -24,7 +24,8 @@
     "shorts-back-right",
     "jacket-elbow-quilt-overlay",
     "waistband-front",
-    "waistband-back"
+    "waistband-back",
+    "shorts-crotch-gusset"
   ],
   "requiredPatternComponents": [
     {
@@ -61,7 +62,15 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V40 local isolation renders kept the rounded rear-seat form and center strip when the overskirt and other garment panels were hidden, localizing the visible issue to the shorts-and-waistband lower assembly without proving fit. V41 changes only the four actual shorts panel boundaries: vertices 0–8 rise 10 mm, vertex 9 rises 5 mm, and vertices 15–16 rise 10 mm to lift the leg arc and shorten the lower crotch drop. The same offsets on front/back and left/right pieces preserve each corresponding paired seam vector. This is a new pattern prototype hypothesis; fit, coverage, clearance, strain, triangle quality, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "reason": "V42 retains the V41 four shorts panel boundaries and inserts a dedicated gusset across the last quarter of each matched lower-crotch edge; the remaining lower-rise center seams and front/back inseams stay explicit. This tests whether separating the four-way crotch convergence removes the center strip while preserving seat coverage. Rear fullness, seam strain, fit, clearance, motion and all acceptance remain unverified."
+    },
+    {
+      "componentId": "inserted-crotch-gusset",
+      "partId": "crotch-gusset",
+      "requiredPieceIds": [
+        "shorts-crotch-gusset"
+      ],
+      "reason": "Four explicit 33 mm gusset edges stitch to the terminal quarter of each front/back left/right shorts lower-crotch edge. Edge lengths are computed from the current V41 source pattern; this is a disposable construction prototype, not evidence of fit or acceptance."
     }
   ],
   "separateGeometry": [
@@ -89,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V40 shorts-and-waistband isolation still showed rear seat bulk and a central strip with the overskirt and other garment panels hidden. V41 alters the actual sewn shorts pattern: raise boundary vertices 0–8 by 10 mm, vertex 9 by 5 mm, and vertices 15–16 by 10 mm on all four pieces. Mirrored offsets retain paired sewn-edge vectors while lifting the leg arc and reducing the lower crotch drop. Rebuild from the changed pattern checkpoint and directly inspect all five views and six poses. Prototype appearance only; fit, coverage, penetration, strain, motion, shape keys, and runtime are not accepted."
+    "review": "V42 splits each four shorts lower-crotch edge at a matched 75% point and adds one quadrilateral gusset with four explicit stitches. The test changes topology rather than repeating the prior 2D boundary-offset experiment. Build from draft-patterns and inspect five views/six poses; seat contour, coverage, fit, strain, shape keys, motion and runtime remain unaccepted."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -152,7 +161,8 @@
         "shorts-back-left",
         "shorts-back-right",
         "waistband-front",
-        "waistband-back"
+        "waistband-back",
+        "shorts-crotch-gusset"
       ],
       "bodyTriangleZM": [
         0.42,
@@ -189,7 +199,8 @@
             "shorts-front-left",
             "shorts-front-right",
             "shorts-back-left",
-            "shorts-back-right"
+            "shorts-back-right",
+            "shorts-crotch-gusset"
           ],
           "hipBone": "Hips",
           "leftThighBone": "UpperLeg_L",

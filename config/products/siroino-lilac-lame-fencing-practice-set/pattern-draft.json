@@ -1733,6 +1733,10 @@
           0.094
         ],
         [
+          0.029545250000000002,
+          0.00843250000000001
+        ],
+        [
           0.012727,
           -0.020089999999999997
         ],
@@ -1831,21 +1835,27 @@
           "role": "seam"
         },
         {
-          "edgeId": "crotch-rise-lower",
+          "edgeId": "crotch-rise-lower-long",
           "startVertex": 14,
           "endVertex": 15,
           "role": "seam"
         },
         {
           "edgeId": "inseam-upper",
-          "startVertex": 15,
-          "endVertex": 16,
+          "startVertex": 16,
+          "endVertex": 17,
           "role": "seam"
         },
         {
           "edgeId": "inseam-lower",
-          "startVertex": 16,
+          "startVertex": 17,
           "endVertex": 0,
+          "role": "seam"
+        },
+        {
+          "edgeId": "crotch-gusset-insert",
+          "startVertex": 15,
+          "endVertex": 16,
           "role": "seam"
         }
       ],
@@ -1918,6 +1928,10 @@
           0.094
         ],
         [
+          0.029545250000000002,
+          0.00843250000000001
+        ],
+        [
           0.012727,
           -0.020089999999999997
         ],
@@ -2016,21 +2030,27 @@
           "role": "seam"
         },
         {
-          "edgeId": "crotch-rise-lower",
+          "edgeId": "crotch-rise-lower-long",
           "startVertex": 14,
           "endVertex": 15,
           "role": "seam"
         },
         {
           "edgeId": "inseam-upper",
-          "startVertex": 15,
-          "endVertex": 16,
+          "startVertex": 16,
+          "endVertex": 17,
           "role": "seam"
         },
         {
           "edgeId": "inseam-lower",
-          "startVertex": 16,
+          "startVertex": 17,
           "endVertex": 0,
+          "role": "seam"
+        },
+        {
+          "edgeId": "crotch-gusset-insert",
+          "startVertex": 15,
+          "endVertex": 16,
           "role": "seam"
         }
       ],
@@ -2103,6 +2123,10 @@
           0.094
         ],
         [
+          0.029545250000000002,
+          0.00843250000000001
+        ],
+        [
           0.012727,
           -0.020089999999999997
         ],
@@ -2201,21 +2225,27 @@
           "role": "seam"
         },
         {
-          "edgeId": "crotch-rise-lower",
+          "edgeId": "crotch-rise-lower-long",
           "startVertex": 14,
           "endVertex": 15,
           "role": "seam"
         },
         {
           "edgeId": "inseam-upper",
-          "startVertex": 15,
-          "endVertex": 16,
+          "startVertex": 16,
+          "endVertex": 17,
           "role": "seam"
         },
         {
           "edgeId": "inseam-lower",
-          "startVertex": 16,
+          "startVertex": 17,
           "endVertex": 0,
+          "role": "seam"
+        },
+        {
+          "edgeId": "crotch-gusset-insert",
+          "startVertex": 15,
+          "endVertex": 16,
           "role": "seam"
         }
       ],
@@ -2288,6 +2318,10 @@
           0.094
         ],
         [
+          0.029545250000000002,
+          0.00843250000000001
+        ],
+        [
           0.012727,
           -0.020089999999999997
         ],
@@ -2386,21 +2420,27 @@
           "role": "seam"
         },
         {
-          "edgeId": "crotch-rise-lower",
+          "edgeId": "crotch-rise-lower-long",
           "startVertex": 14,
           "endVertex": 15,
           "role": "seam"
         },
         {
           "edgeId": "inseam-upper",
-          "startVertex": 15,
-          "endVertex": 16,
+          "startVertex": 16,
+          "endVertex": 17,
           "role": "seam"
         },
         {
           "edgeId": "inseam-lower",
-          "startVertex": 16,
+          "startVertex": 17,
           "endVertex": 0,
+          "role": "seam"
+        },
+        {
+          "edgeId": "crotch-gusset-insert",
+          "startVertex": 15,
+          "endVertex": 16,
           "role": "seam"
         }
       ],
@@ -2610,6 +2650,59 @@
       "garmentSide": "back",
       "pleatConstructionStatus": "NOT_REPRESENTED_IN_PANEL_BOUNDARIES",
       "constructionStatus": "PROVISIONAL_MEASURED_NEUTRAL_WAISTBAND"
+    },
+    {
+      "pieceId": "shorts-crotch-gusset",
+      "partId": "crotch-gusset",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          -0.0003037817471976407,
+          -0.03311033457944165
+        ],
+        [
+          0.03280655283224401,
+          -0.03341411632663929
+        ],
+        [
+          0.03311033457944165,
+          -0.00030378174719764277
+        ]
+      ],
+      "cutCount": 1,
+      "onFold": false,
+      "grainAngleDegrees": 0,
+      "seamAllowanceM": 0,
+      "edges": [
+        {
+          "edgeId": "front-left",
+          "startVertex": 0,
+          "endVertex": 1,
+          "role": "seam"
+        },
+        {
+          "edgeId": "back-left",
+          "startVertex": 1,
+          "endVertex": 2,
+          "role": "seam"
+        },
+        {
+          "edgeId": "back-right",
+          "startVertex": 2,
+          "endVertex": 3,
+          "role": "seam"
+        },
+        {
+          "edgeId": "front-right",
+          "startVertex": 3,
+          "endVertex": 0,
+          "role": "seam"
+        }
+      ],
+      "constructionStatus": "V42_INSERTED_CROTCH_GUSSET_PROTOTYPE"
     }
   ],
   "method": {
@@ -2637,7 +2730,8 @@
       "item": "jacket plastron, elbow quilting, piping, and back tab",
       "status": "partially-represented",
       "decision": "The two front contours include the diagonal overlap silhouette; elbow quilting, lavender trim, and back adjustment tab remain separate surface/edge details outside this panel graph."
-    }
+    },
+    "V42 gusset panel/edge sewing is a topology hypothesis; inspect for non-manifold seams, crotch coverage, seat fullness, strain and motion before any acceptance."
   ],
-  "rationale": "V41 changes the actual shorts lower-seat/crotch pattern after V40 isolation narrowed the visible defect to the lower assembly. Matched 10/5/10 mm offsets at vertices 0–8, 9, and 15–16 across all four panels raise the leg arc and reduce the lower crotch drop without altering corresponding paired seam vectors. Rebuild the changed input and directly inspect all five views and six poses. Fit, visual acceptance, and runtime remain unapproved."
+  "rationale": "V42 splits the final quarter of each four matched shorts lower-crotch edges into a 33.11 mm four-sided inserted gusset while retaining the equal long front/back center seams and inseams. Rear seat contour remains a prototype hypothesis to inspect against the measured body sections; no fit or visual acceptance is claimed."
 }

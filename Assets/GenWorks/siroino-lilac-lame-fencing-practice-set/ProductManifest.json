@@ -43,12 +43,12 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep V41 rejected and unreleased. Current-source, per-piece sit/crouch isolation showed each back shorts panel carries a rounded seat lobe and each front panel carries part of the center strip; isolated waistband panels are clean and the overskirt was hidden. The next prototype should change shorts construction, not retune waistband or repeat the same 2D check: add a dedicated crotch gusset with explicit matched seam edges, and reshape back seat fullness against the measured avatar cross-sections. Preserve the current V41 source as last-good for comparison, run the normal checkpoint pipeline on the new geometry, then directly inspect all five views and six poses. This diagnostic does not establish fit or acceptance. Clearance, strain, Shape-Key behavior, Unity/VRChat runtime, package and release remain unverified.",
+    "nextAction": "Resolve the recorded draft-patterns blocker, then resume the existing workflow.",
     "lastAttempt": {
-      "status": "EXECUTED",
-      "checkedAt": "2026-12-02T03:44:55Z",
+      "status": "PARTIAL",
+      "checkedAt": "2026-12-02T05:53:56Z",
       "visualAppearanceReview": "FAIL",
-      "lastPassedStage": "finalize-candidate",
+      "lastPassedStage": "decompose-garment",
       "completedStages": {
         "ingest-reference": {
           "status": "REUSED"
@@ -58,43 +58,13 @@
         },
         "decompose-garment": {
           "status": "REUSED"
-        },
-        "draft-patterns": {
-          "status": "REUSED"
-        },
-        "infer-stitches": {
-          "status": "REUSED"
-        },
-        "initialize-3d": {
-          "status": "REUSED"
-        },
-        "build-blender": {
-          "status": "REUSED"
-        },
-        "simulate-cloth": {
-          "status": "REUSED"
-        },
-        "skin-and-export": {
-          "status": "REUSED"
-        },
-        "render-evidence": {
-          "status": "REUSED"
-        },
-        "audit-geometry": {
-          "status": "REUSED"
-        },
-        "visual-review": {
-          "status": "PASS"
-        },
-        "finalize-candidate": {
-          "status": "PASS"
         }
       },
-      "contractResult": "Workflow EXECUTED; completed 13 stage(s).",
-      "failedAttemptEvidenceAvailable": false,
-      "blockedStage": null,
-      "failureCode": null,
-      "nextAction": "Keep V41 rejected and unreleased. Current-source, per-piece sit/crouch isolation showed each back shorts panel carries a rounded seat lobe and each front panel carries part of the center strip; isolated waistband panels are clean and the overskirt was hidden. The next prototype should change shorts construction, not retune waistband or repeat the same 2D check: add a dedicated crotch gusset with explicit matched seam edges, and reshape back seat fullness against the measured avatar cross-sections. Preserve the current V41 source as last-good for comparison, run the normal checkpoint pipeline on the new geometry, then directly inspect all five views and six poses. This diagnostic does not establish fit or acceptance. Clearance, strain, Shape-Key behavior, Unity/VRChat runtime, package and release remain unverified."
+      "contractResult": "Workflow FAILED; completed 3 stage(s).",
+      "failedAttemptEvidenceAvailable": true,
+      "blockedStage": "draft-patterns",
+      "failureCode": "RuntimeError",
+      "nextAction": "Resolve the recorded draft-patterns blocker, then resume the existing workflow."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
