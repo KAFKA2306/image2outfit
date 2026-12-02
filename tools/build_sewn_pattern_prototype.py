@@ -1127,6 +1127,138 @@ def place_declared_skirt_folds(mesh, pose, native_vertices):
             "grantsFitAcceptance": False, "grantsVisualAcceptance": False}
 
 
+def reconstruct_sewn_panel_interiors(mesh, pose):
+    """Harmonically place exclusive panel vertices inside their sewn boundary."""
+    import hashlib
+    import json
+    import math
+    from collections import defaultdict, deque
+    from mathutils import Vector
+
+    spec = pose.get("panelInteriorReconstruction")
+    if spec is None:
+        return {"applied": False}
+    if spec.get("method") != "harmonic-sewn-boundary-interpolation-v1":
+        raise ValueError("Unknown sewn-panel interior reconstruction method")
+    piece_ids = spec.get("pieceIds")
+    iterations = spec.get("maxIterations")
+    tolerance = spec.get("toleranceM")
+    max_displacement = spec.get("maximumDisplacementM")
+    if (
+        not isinstance(piece_ids, list)
+        or not piece_ids
+        or len(set(piece_ids)) != len(piece_ids)
+        or not isinstance(iterations, int)
+        or isinstance(iterations, bool)
+        or not 1 <= iterations <= 10000
+        or not isinstance(tolerance, (int, float))
+        or isinstance(tolerance, bool)
+        or not math.isfinite(tolerance)
+        or tolerance <= 0
+        or not isinstance(max_displacement, (int, float))
+        or isinstance(max_displacement, bool)
+        or not math.isfinite(max_displacement)
+        or max_displacement <= 0
+    ):
+        raise ValueError("Invalid sewn-panel interior reconstruction bounds")
+
+    owners = defaultdict(set)
+    adjacency = defaultdict(set)
+    selected_faces = []
+    for face, piece_id in zip(mesh["faces"], mesh["facePieceIds"]):
+        for vertex in face:
+            owners[vertex].add(piece_id)
+        if piece_id in piece_ids:
+            selected_faces.append(face)
+            for first, second in zip(face, face[1:] + face[:1]):
+                adjacency[first].add(second)
+                adjacency[second].add(first)
+    if not selected_faces:
+        raise ValueError("Sewn-panel interior reconstruction found no selected faces")
+
+    original = [Vector(point) for point in mesh["vertices"]]
+    before = json.dumps(mesh["vertices"], separators=(",", ":"))
+    moved_records = []
+    total_iterations = 0
+    for piece_id in piece_ids:
+        piece_vertices = {
+            vertex
+            for face, owner in zip(mesh["faces"], mesh["facePieceIds"])
+            if owner == piece_id
+            for vertex in face
+        }
+        boundary = {vertex for vertex in piece_vertices if len(owners[vertex]) > 1}
+        interior = sorted(vertex for vertex in piece_vertices if owners[vertex] == {piece_id})
+        if not boundary or not interior:
+            raise ValueError(
+                f"{piece_id} requires both sewn boundary and exclusive interior vertices"
+            )
+        reachable = set(boundary)
+        queue = deque(sorted(boundary))
+        while queue:
+            current = queue.popleft()
+            for neighbor in adjacency[current]:
+                if neighbor in piece_vertices and neighbor not in reachable:
+                    reachable.add(neighbor)
+                    queue.append(neighbor)
+        if reachable != piece_vertices:
+            raise ValueError(
+                f"{piece_id} has an interior component disconnected from its sewn boundary"
+            )
+
+        positions = {vertex: original[vertex].copy() for vertex in piece_vertices}
+        converged = False
+        for iteration in range(1, iterations + 1):
+            maximum_delta = 0.0
+            for vertex in interior:
+                neighbors = [index for index in adjacency[vertex] if index in piece_vertices]
+                if not neighbors:
+                    raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
+                target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
+                maximum_delta = max(maximum_delta, (target - positions[vertex]).length)
+                positions[vertex] = target
+            if maximum_delta <= tolerance:
+                converged = True
+                total_iterations += iteration
+                break
+        if not converged:
+            raise ValueError(f"{piece_id} harmonic interpolation did not converge")
+        for vertex in interior:
+            displacement = (positions[vertex] - original[vertex]).length
+            if displacement > max_displacement:
+                raise ValueError(
+                    f"{piece_id} interior vertex {vertex} displacement {displacement:.6f} m exceeds {max_displacement:.6f} m"
+                )
+            mesh["vertices"][vertex] = list(positions[vertex])
+            moved_records.append(
+                {"pieceId": piece_id, "vertexIndex": vertex, "displacementM": displacement}
+            )
+
+    minimum_area = math.inf
+    for face in selected_faces:
+        first, second, third = [Vector(mesh["vertices"][index]) for index in face[:3]]
+        area = (second - first).cross(third - first).length / 2
+        if area <= 1e-12:
+            raise ValueError("Sewn-panel interior reconstruction collapsed a triangle")
+        minimum_area = min(minimum_area, area)
+    after = json.dumps(mesh["vertices"], separators=(",", ":"))
+    return {
+        "applied": True,
+        "method": spec["method"],
+        "pieceIds": piece_ids,
+        "movedExclusiveVertexCount": len(moved_records),
+        "iterations": total_iterations,
+        "maximumDisplacementM": max(record["displacementM"] for record in moved_records),
+        "minimumTriangleAreaM2": minimum_area,
+        "sewnBoundaryVerticesMoved": 0,
+        "beforeVerticesSha256": hashlib.sha256(before.encode()).hexdigest(),
+        "afterVerticesSha256": hashlib.sha256(after.encode()).hexdigest(),
+        "records": moved_records,
+        "grantsFitOrAppearanceAcceptance": False,
+        "evidenceBoundary": spec["evidenceBoundary"],
+    }
+
+
 def main():
     raw = sys.argv[sys.argv.index("--") + 1:]
     parser = argparse.ArgumentParser()
@@ -1181,6 +1313,7 @@ def main():
         placement_key="upperSurfacePlacement.shortsSurfacePlacement",
     )
     trace_stage("shorts-surface")
+    panel_interior_evidence = reconstruct_sewn_panel_interiors(mesh, pose)
     skirt_envelope_evidence = {"applied": False}
     native_angular_vertices = [list(point) for point in mesh["vertices"]]
     if "skirtEnvelopePlacement" in pose:
@@ -1247,6 +1380,7 @@ def main():
         "measuredContourPlacement": contour_evidence,
         "measuredUpperSurfacePlacement": upper_surface_evidence,
         "measuredShortsSurfacePlacement": shorts_surface_evidence,
+        "sewnPanelInteriorReconstruction": panel_interior_evidence,
         "measuredSkirtEnvelopePlacement": skirt_envelope_evidence,
         "measuredCollarPlacement": collar_evidence,
         "necklinePlacementTrace": {"coordinateSystem": "blender-z-up", "selection": {"nativeMinimumZM": .98, "nativeMaximumAbsXM": .12}, "records": list(neck_trace.values()), "evidenceBoundary": "Original sewn vertex IDs/face ownership and per-stage coordinates; diagnostic only, not fit or appearance acceptance."},

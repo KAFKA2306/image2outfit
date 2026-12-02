@@ -9072,6 +9072,16 @@
       "evidenceBoundary": "V39 measured 7,231 selected shorts vertices (3,637 rear-owned records); the largest rear nearest-surface distance was 46.24 mm, and internal shared-seam vertices were held at zero placement weight by the 50 mm fade. V40 disables this fade for internal shared shorts seams. The center-left/right and front/back boundaries remain welded shared vertices in the sewn mesh, with existing 4 mm normal clearance, 95 percent maximum blend, projection distance and triangle-collapse rejection unchanged. This is a placement prototype hypothesis only; no avatar geometry is copied and no fit, clearance, coverage or motion acceptance is claimed."
     }
   },
+  "panelInteriorReconstruction": {
+    "method": "harmonic-sewn-boundary-interpolation-v1",
+    "pieceIds": [
+      "shorts-crotch-gusset"
+    ],
+    "maxIterations": 2000,
+    "toleranceM": 0.0000001,
+    "maximumDisplacementM": 0.4,
+    "evidenceBoundary": "Only exclusive interior vertices of the gusset panel are harmonically interpolated from its already-stitched 3D boundary. Shared sewing vertices remain fixed; this corrects the unplaced interior patch seen near the world origin. Triangle collapse, disconnected interiors, non-convergence and displacement beyond 0.4 m fail closed. This is a geometry prototype hypothesis and grants no fit or appearance acceptance."
+  },
   "shortsOrientationEvidence": {
     "frontAxis": "GarmentCode +Z = Blender -Y",
     "leftAxis": "GarmentCode +X = Blender +X",

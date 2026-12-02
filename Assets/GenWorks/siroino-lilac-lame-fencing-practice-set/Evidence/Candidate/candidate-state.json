@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v41-shorts-lower-seat-crotch-profile-20261202",
+  "revision": "v42-inserted-crotch-gusset-20261202",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,34 +19,24 @@
   },
   "blockingFindings": [
     {
-      "code": "SHORTS_REAR_SEAT_BULK_REMAINS",
-      "description": "V41 source-bound sit/crouch isolation renders of the back-left and back-right shorts panels independently retain a rounded rear-seat lobe. The separately isolated waistband has no such lobe, and the overskirt was hidden; the defect is carried by the shorts panels.",
-      "severity": "BLOCKER"
+      "code": "CROTCH_TO_ANKLE_MESH_PROTRUSION",
+      "severity": "BLOCKER",
+      "description": "The harmonic boundary interpolation shortens the front dangling gusset patch, but the current back, neutral, arm-cross, arms-up, crouch and sit renders still show a narrow pale strip from the crotch down the inner legs toward the ankles. It remains a conspicuous construction artifact."
     },
     {
-      "code": "SHORTS_CENTER_CROTCH_STRIP_REMAINS",
-      "description": "With overskirt and waistband hidden, each front shorts panel independently retains part of the corrugated center strip in sit/crouch; isolated back panels also retain the adjacent center strip edge. The waistband-only render is a smooth band. This attributes the artifact to shorts panel construction rather than the waistband or overskirt.",
-      "severity": "BLOCKER"
+      "code": "SLEEVE_SHOULDER_AND_UNDERARM_WRINKLING",
+      "severity": "BLOCKER",
+      "description": "All five current views and the arms-up and arm-cross renders continue to show dense sleeve folds and bunching around the upper arm, shoulder and underarm; the surface remains visibly uneven."
     },
     {
-      "code": "SHORTS_INNER_THIGH_AND_POSE_CLEARANCE",
-      "description": "Crouch and sit show uneven inner-thigh transitions and strong lower-garment intersections; rendered poses do not establish continuous clearance, coverage, or strain acceptance.",
-      "severity": "BLOCKER"
-    },
-    {
-      "code": "SLEEVE_AND_SKIRT_ARTIFACTS",
-      "description": "All five views retain severe sleeve/underarm wrinkling and irregular gathered overskirt/waist surfaces; pose images retain deformation artifacts.",
-      "severity": "BLOCKER"
-    },
-    {
-      "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
-      "description": "Front and three-quarter views retain an unfastened diagonal overlap and unresolved collar/neck junction; head clearance and garment retention remain unapproved.",
-      "severity": "BLOCKER"
+      "code": "WAIST_SKIRT_SHORTS_INTERSECTION",
+      "severity": "BLOCKER",
+      "description": "The current back, crouch and sit renders still show gathered, corrugated geometry at the waist, crotch and seat, with strong inner-thigh/body intersections."
     },
     {
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
-      "description": "The V41 prototype render does not establish measured avatar fit, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
-      "severity": "BLOCKER"
+      "severity": "BLOCKER",
+      "description": "These prototype renders do not establish measured avatar fit, continuous penetration or strain clearance, Shape-Key behavior, Unity integration, VRChat runtime, or releasable package status."
     }
   ],
   "failedGeometryChecks": [

@@ -43,12 +43,12 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Resolve the recorded draft-patterns blocker, then resume the existing workflow.",
+    "nextAction": "Keep the candidate rejected. Trace and remove the remaining gusset/inner-leg strip without disturbing sewn boundaries, then address sleeve surface deformation and waist/seat intersections. Rebuild from the earliest affected 3D stage and directly review the new current-source renders; measured fit, Unity/VRChat runtime and release remain unverified.",
     "lastAttempt": {
-      "status": "PARTIAL",
-      "checkedAt": "2026-12-02T05:53:56Z",
+      "status": "EXECUTED",
+      "checkedAt": "2026-12-02T14:16:33Z",
       "visualAppearanceReview": "FAIL",
-      "lastPassedStage": "decompose-garment",
+      "lastPassedStage": "finalize-candidate",
       "completedStages": {
         "ingest-reference": {
           "status": "REUSED"
@@ -58,65 +58,85 @@
         },
         "decompose-garment": {
           "status": "REUSED"
+        },
+        "draft-patterns": {
+          "status": "REUSED"
+        },
+        "infer-stitches": {
+          "status": "REUSED"
+        },
+        "initialize-3d": {
+          "status": "REUSED"
+        },
+        "build-blender": {
+          "status": "REUSED"
+        },
+        "simulate-cloth": {
+          "status": "REUSED"
+        },
+        "skin-and-export": {
+          "status": "REUSED"
+        },
+        "render-evidence": {
+          "status": "REUSED"
+        },
+        "audit-geometry": {
+          "status": "REUSED"
+        },
+        "visual-review": {
+          "status": "PASS"
+        },
+        "finalize-candidate": {
+          "status": "PASS"
         }
       },
-      "contractResult": "Workflow FAILED; completed 3 stage(s).",
-      "failedAttemptEvidenceAvailable": true,
-      "blockedStage": "draft-patterns",
-      "failureCode": "RuntimeError",
-      "nextAction": "Resolve the recorded draft-patterns blocker, then resume the existing workflow."
+      "contractResult": "Workflow EXECUTED; completed 13 stage(s).",
+      "failedAttemptEvidenceAvailable": false,
+      "blockedStage": null,
+      "failureCode": null,
+      "nextAction": "Keep the candidate rejected. Trace and remove the remaining gusset/inner-leg strip without disturbing sewn boundaries, then address sleeve surface deformation and waist/seat intersections. Rebuild from the earliest affected 3D stage and directly review the new current-source renders; measured fit, Unity/VRChat runtime and release remain unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "da8ada7253eba8b9dc5e321989a838ed97f2d0d95f5df29d879f7475c4cb7397",
+      "reportSha256": "a07ef195bad270a39c573916a6c3d601aa35c3638199690f08bb8d59d6a792f9",
       "metrics": {
-        "vertices": 26882,
-        "triangles": 52580,
-        "unweightedVertices": 26882,
+        "vertices": 26958,
+        "triangles": 52732,
+        "unweightedVertices": 26958,
         "degenerateTriangles": 0
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "c354c619f7e2618218c28564dde689022b114f32fe63d7c2806c00549048a073"
+      "sourceSha256": "158e8caa4a79cb93689d5275de6aa71ae170d474dc7ce233f7c96e324b984bdb"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "69266e18dcb3eadbdc409999d600d17665781ce7cee7f9e7605ec260084f8344",
+      "sha256": "dd45e23920beae83f83b750dec01cf7919d4a87cc54848a499af2f98612affa7",
       "findings": [
         {
-          "code": "SHORTS_REAR_SEAT_BULK_REMAINS",
-          "description": "V41 source-bound sit/crouch isolation renders of the back-left and back-right shorts panels independently retain a rounded rear-seat lobe. The separately isolated waistband has no such lobe, and the overskirt was hidden; the defect is carried by the shorts panels.",
-          "severity": "BLOCKER"
+          "code": "CROTCH_TO_ANKLE_MESH_PROTRUSION",
+          "severity": "BLOCKER",
+          "description": "The harmonic boundary interpolation shortens the front dangling gusset patch, but the current back, neutral, arm-cross, arms-up, crouch and sit renders still show a narrow pale strip from the crotch down the inner legs toward the ankles. It remains a conspicuous construction artifact."
         },
         {
-          "code": "SHORTS_CENTER_CROTCH_STRIP_REMAINS",
-          "description": "With overskirt and waistband hidden, each front shorts panel independently retains part of the corrugated center strip in sit/crouch; isolated back panels also retain the adjacent center strip edge. The waistband-only render is a smooth band. This attributes the artifact to shorts panel construction rather than the waistband or overskirt.",
-          "severity": "BLOCKER"
+          "code": "SLEEVE_SHOULDER_AND_UNDERARM_WRINKLING",
+          "severity": "BLOCKER",
+          "description": "All five current views and the arms-up and arm-cross renders continue to show dense sleeve folds and bunching around the upper arm, shoulder and underarm; the surface remains visibly uneven."
         },
         {
-          "code": "SHORTS_INNER_THIGH_AND_POSE_CLEARANCE",
-          "description": "Crouch and sit show uneven inner-thigh transitions and strong lower-garment intersections; rendered poses do not establish continuous clearance, coverage, or strain acceptance.",
-          "severity": "BLOCKER"
-        },
-        {
-          "code": "SLEEVE_AND_SKIRT_ARTIFACTS",
-          "description": "All five views retain severe sleeve/underarm wrinkling and irregular gathered overskirt/waist surfaces; pose images retain deformation artifacts.",
-          "severity": "BLOCKER"
-        },
-        {
-          "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
-          "description": "Front and three-quarter views retain an unfastened diagonal overlap and unresolved collar/neck junction; head clearance and garment retention remain unapproved.",
-          "severity": "BLOCKER"
+          "code": "WAIST_SKIRT_SHORTS_INTERSECTION",
+          "severity": "BLOCKER",
+          "description": "The current back, crouch and sit renders still show gathered, corrugated geometry at the waist, crotch and seat, with strong inner-thigh/body intersections."
         },
         {
           "code": "FIT_AND_RUNTIME_UNVERIFIED",
-          "description": "The V41 prototype render does not establish measured avatar fit, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
-          "severity": "BLOCKER"
+          "severity": "BLOCKER",
+          "description": "These prototype renders do not establish measured avatar fit, continuous penetration or strain clearance, Shape-Key behavior, Unity integration, VRChat runtime, or releasable package status."
         }
       ],
       "grantsQualityAcceptance": false
@@ -203,7 +223,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-12-02T01:52:22.469059+00:00"
+    "generatedAt": "2026-12-02T14:18:09.957811+00:00"
   },
   "blockers": [],
   "outputs": {
