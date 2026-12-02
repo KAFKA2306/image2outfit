@@ -46,7 +46,7 @@
     "nextAction": "Keep the candidate rejected. Trace and remove the remaining gusset/inner-leg strip without disturbing sewn boundaries, then address sleeve surface deformation and waist/seat intersections. Rebuild from the earliest affected 3D stage and directly review the new current-source renders; measured fit, Unity/VRChat runtime and release remain unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-02T14:16:33Z",
+      "checkedAt": "2026-12-02T16:00:44Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -101,7 +101,7 @@
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "a07ef195bad270a39c573916a6c3d601aa35c3638199690f08bb8d59d6a792f9",
+      "reportSha256": "5d7e782d9d6ad006af7ebf2e8bc1b6b68a7bcff5a40fcea2fc6b29eb8848651c",
       "metrics": {
         "vertices": 26958,
         "triangles": 52732,
@@ -110,33 +110,33 @@
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "158e8caa4a79cb93689d5275de6aa71ae170d474dc7ce233f7c96e324b984bdb"
+      "sourceSha256": "504345a6bcb1733a3a23d0f294a0d42206dce142b14e40ca28a56549999dde33"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "dd45e23920beae83f83b750dec01cf7919d4a87cc54848a499af2f98612affa7",
+      "sha256": "3c6a5d2850b12092cd3115b55df26076d7cc712011db49bcfd4dd1b48d8cb64a",
       "findings": [
         {
+          "severity": "BLOCKER",
           "code": "CROTCH_TO_ANKLE_MESH_PROTRUSION",
-          "severity": "BLOCKER",
-          "description": "The harmonic boundary interpolation shortens the front dangling gusset patch, but the current back, neutral, arm-cross, arms-up, crouch and sit renders still show a narrow pale strip from the crotch down the inner legs toward the ankles. It remains a conspicuous construction artifact."
+          "description": "Directly inspected current five views and six poses after lowering the shorts projection band to 250-290 mm. The central pale panel/strip still extends from the crotch down between the legs to below the knees in front, back, neutral, arms-up, arm-cross, crouch and sit. The height cutoff was not the only source; keep appearance rejected."
         },
         {
+          "severity": "BLOCKER",
           "code": "SLEEVE_SHOULDER_AND_UNDERARM_WRINKLING",
-          "severity": "BLOCKER",
-          "description": "All five current views and the arms-up and arm-cross renders continue to show dense sleeve folds and bunching around the upper arm, shoulder and underarm; the surface remains visibly uneven."
+          "description": "Direct current views and poses still show dense sleeve bunching around shoulder and underarm, especially side, arms-up and arm-cross; surface remains visibly uneven."
         },
         {
+          "severity": "BLOCKER",
           "code": "WAIST_SKIRT_SHORTS_INTERSECTION",
-          "severity": "BLOCKER",
-          "description": "The current back, crouch and sit renders still show gathered, corrugated geometry at the waist, crotch and seat, with strong inner-thigh/body intersections."
+          "description": "Back, crouch and sit still show corrugation and intersections across waistband, seat and inner-thigh junctions. The shorts projection adjustment did not clear this region."
         },
         {
-          "code": "FIT_AND_RUNTIME_UNVERIFIED",
           "severity": "BLOCKER",
-          "description": "These prototype renders do not establish measured avatar fit, continuous penetration or strain clearance, Shape-Key behavior, Unity integration, VRChat runtime, or releasable package status."
+          "code": "FIT_AND_RUNTIME_UNVERIFIED",
+          "description": "The rendered prototype does not establish measured fit, continuous clearance or penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or releasable package status."
         }
       ],
       "grantsQualityAcceptance": false
@@ -223,7 +223,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-12-02T14:18:09.957811+00:00"
+    "generatedAt": "2026-12-02T16:01:43.813772+00:00"
   },
   "blockers": [],
   "outputs": {
