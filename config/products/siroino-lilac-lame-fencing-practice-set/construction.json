@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v42-inserted-crotch-gusset-20261202",
+  "designRevision": "v51-small-leg-opening-lift-20261202",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -62,7 +62,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V42 retains the V41 four shorts panel boundaries and inserts a dedicated gusset across the last quarter of each matched lower-crotch edge; the remaining lower-rise center seams and front/back inseams stay explicit. This tests whether separating the four-way crotch convergence removes the center strip while preserving seat coverage. Rear fullness, seam strain, fit, clearance, motion and all acceptance remain unverified."
+      "reason": "V51 tests a 10 mm leg-opening lift preserving V42 crotch and inseam after V50 left two non-manifold shorts edges. Fit, coverage, appearance, strain, clearance and motion remain unverified."
     },
     {
       "componentId": "inserted-crotch-gusset",
@@ -70,7 +70,7 @@
       "requiredPieceIds": [
         "shorts-crotch-gusset"
       ],
-      "reason": "Four explicit 33 mm gusset edges stitch to the terminal quarter of each front/back left/right shorts lower-crotch edge. Edge lengths are computed from the current V41 source pattern; this is a disposable construction prototype, not evidence of fit or acceptance."
+      "reason": "Four gusset edges match the preserved 33.112 mm V42 shorts insert edge after V49 restores the lower-rise geometry. Fit and 3D seam remain unverified."
     }
   ],
   "separateGeometry": [
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V42 splits each four shorts lower-crotch edge at a matched 75% point and adds one quadrilateral gusset with four explicit stitches. The test changes topology rather than repeating the prior 2D boundary-offset experiment. Build from draft-patterns and inspect five views/six poses; seat contour, coverage, fit, strain, shape keys, motion and runtime remain unaccepted."
+    "review": "V51 reduces the V50 leg-opening lift to 10 mm at vertices 1–8, tapering the outer seam back to the unchanged waist and preserving V42 crotch/inseam geometry. V50 improved the sewn preflight from eight non-manifold shorts edges to two; V51 tests whether a smaller cut change resolves them. Gusset remains matched to 33.112 mm. Fit, appearance, coverage and motion remain unverified."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -130,12 +130,12 @@
     "prototypeFrameEnd": 16,
     "remeasureBendingComponentOnInputChange": "pleated-overskirt",
     "evidence": "Bounded neutral cloth experiment on canonical sewn panels; fit and motion acceptance remain unverified.",
-    "reason": "V31 retains the 45 mm overskirt panel depth; the previous V30 trial did not reach cloth simulation because of shorts topology. Recompute current-input native cloth bending on the valid, differentiated V31 shorts geometry and shorter drape. This does not establish fit, coverage, garment appearance, motion, or runtime.",
+    "reason": "Recompute current-input native cloth bending on the V51 small shorts leg-opening change and existing shorter overskirt; no fit or appearance is inferred.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "57c881b09aed22c2969af01d71509841e2d6b9b9b22b71657c06da667c6e75dd",
+        "evidenceSha256": "c1e8813d5c8b49a9795e4ed15e3c772df043e5268f6e2bfccff076305f9fe42b",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
@@ -175,7 +175,7 @@
         "Finger",
         "Shoulder"
       ],
-      "evidenceBoundary": "Provisional pelvis/leg surface window extended to Z 0.42 m for a revised prototype hem near the measured 0.4144 m knee landmark. The window and nearest-surface weights remain hypotheses; no fit, deformation, penetration or runtime acceptance.",
+      "evidenceBoundary": "V49 retains the prior pelvis/leg weight hypothesis and shifts only the outer shorts cut; body-triangle bounds and nearest-surface weights are not fit, deformation, penetration or runtime acceptance.",
       "weightProfiles": [
         {
           "method": "hip-anchored-bilateral-center-fade-v2",

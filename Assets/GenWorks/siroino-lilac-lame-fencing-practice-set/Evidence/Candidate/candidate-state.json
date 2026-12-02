@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v42-inserted-crotch-gusset-20261202",
+  "revision": "v51-small-leg-opening-lift-20261202",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -20,28 +20,29 @@
   "blockingFindings": [
     {
       "severity": "BLOCKER",
-      "code": "CROTCH_TO_ANKLE_MESH_PROTRUSION",
-      "description": "Directly inspected current five views and six poses after lowering the shorts projection band to 250-290 mm. The central pale panel/strip still extends from the crotch down between the legs to below the knees in front, back, neutral, arms-up, arm-cross, crouch and sit. The height cutoff was not the only source; keep appearance rejected."
+      "code": "CROTCH_TO_SHIN_HANGING_PANEL",
+      "description": "Direct inspection of current front/back plus neutral, crouch, and sit renders shows a narrow pale panel dropping from the crotch below knees/shins. Read-only V51 native sewn-mesh tracing confirms the fault is present before avatar projection: gusset-to-shorts boundary fragments reach 0.141–0.164 m per panel while intended 2D insertion edges are 0.033112 m; see the hash-bound trace. Inspect GarmentCode panel/vertex correspondence at sewn-mesh assembly; do not alter projection thresholds to mask this defect.",
+      "evidence": {
+        "path": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/reports/v51-native-gusset-seam-trace.json",
+        "sha256": "27a461c2c9dcb97b7e62d38b7641ff9bde62524d19ad12842a6b6845d1df2d56",
+        "sourceMeshSha256": "cb802c13280ef563c37343f65ba0f64ebc43755684f2e6012b1c01da6e288e89",
+        "scope": "Native sewn mesh before avatar surface placement/cloth/skin. Edge-owner fragments are not a fit or visual acceptance result."
+      }
     },
     {
       "severity": "BLOCKER",
-      "code": "SLEEVE_SHOULDER_AND_UNDERARM_WRINKLING",
-      "description": "Direct current views and poses still show dense sleeve bunching around shoulder and underarm, especially side, arms-up and arm-cross; surface remains visibly uneven."
+      "code": "JACKET_SLEEVE_SURFACE_WRINKLING",
+      "description": "Current front and back views show pronounced bunching and irregular folds around the shoulder and upper sleeves; the rendered sleeve surface is visibly uneven. Recheck panel seam lengths, cloth setup, and deformation before claiming acceptable appearance."
     },
     {
       "severity": "BLOCKER",
-      "code": "WAIST_SKIRT_SHORTS_INTERSECTION",
-      "description": "Back, crouch and sit still show corrugation and intersections across waistband, seat and inner-thigh junctions. The shorts projection adjustment did not clear this region."
+      "code": "WAIST_SEAT_AND_SHORTS_CORRUGATION",
+      "description": "Current rear view and sit/crouch poses show bulky horizontal corrugation and irregular transitions across the waist, seat, and inner-thigh junction. This remains visually unresolved in V51."
     },
     {
       "severity": "BLOCKER",
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
-      "description": "The rendered prototype does not establish measured fit, continuous clearance or penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or releasable package status."
-    },
-    {
-      "severity": "BLOCKER",
-      "code": "GUSSET_SEWN_BOUNDARY_EXPANSION",
-      "description": "Read-only Blender trace of the hash-bound unfitted sewn mesh measures each intended 33.112 mm gusset insert edge against 32 shared gusset/shorts boundary fragments ranging from 1.242 mm to 89.228 mm (median 70.246 mm); the gusset spans Z 0.278482–0.457948 m. This is source-geometry evidence, not appearance or fit acceptance. Correct the gusset-to-panel boundary correspondence at initialize-3d input; do not relax the surface-placement gate to conceal it."
+      "description": "These prototype renders do not establish measured avatar fit, continuous body clearance, penetration/strain, shape-key compatibility, Unity integration, VRChat runtime, or customer-release package readiness."
     }
   ],
   "failedGeometryChecks": [
