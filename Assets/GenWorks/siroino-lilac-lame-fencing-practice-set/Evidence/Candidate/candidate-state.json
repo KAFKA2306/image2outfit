@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v40-shorts-welded-seam-surface-relief-20261201",
+  "revision": "v41-shorts-lower-seat-crotch-profile-20261202",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -20,32 +20,32 @@
   "blockingFindings": [
     {
       "code": "SHORTS_REAR_SEAT_BULK_REMAINS",
-      "description": "Direct V40 back, side, neutral, sit and crouch renders still show a large rounded seat/hip shell. Removing the internal-seam fade raised selected shared shorts vertices to the configured 0.95 blend, but the visible rear bulk remains; appearance is rejected.",
+      "description": "The V41 back, three-quarter, neutral, sit, and crouch views still show an oversized rounded rear seat/hip shell. The 10 mm matched lower-profile rise did not remove the visible bulk; appearance remains rejected.",
       "severity": "BLOCKER"
     },
     {
       "code": "SHORTS_CENTER_CROTCH_STRIP_REMAINS",
-      "description": "The front and rear views still show a broad corrugated central strip/tab extending down from the skirt/shorts junction. It remains after V40 shared-seam surface placement and requires a shorts panel profile/crotch volume correction.",
+      "description": "Front, back, sit, and crouch views still show a broad corrugated central strip at the skirt/shorts junction. The actual shorts boundary revision did not resolve this artifact.",
       "severity": "BLOCKER"
     },
     {
       "code": "SHORTS_INNER_THIGH_AND_POSE_CLEARANCE",
-      "description": "Crouch and sit views still show exposed, uneven inner-thigh transitions and strong shorts/skirt intersections. No continuous clearance, strain, or coverage acceptance is established.",
-      "severity": "BLOCKER"
-    },
-    {
-      "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
-      "description": "Front and three-quarter renders retain an unfastened diagonal upper overlap and unresolved tall collar/neck junction. Head clearance and garment retention remain unapproved.",
+      "description": "Crouch and sit show uneven inner-thigh transitions and strong lower-garment intersections; rendered poses do not establish continuous clearance, coverage, or strain acceptance.",
       "severity": "BLOCKER"
     },
     {
       "code": "SLEEVE_AND_SKIRT_ARTIFACTS",
-      "description": "All five views still show severe sleeve/underarm folds and irregular gathered skirt/waist surfaces; posed views retain pronounced deformation artifacts.",
+      "description": "All five views retain severe sleeve/underarm wrinkling and irregular gathered overskirt/waist surfaces; pose images retain deformation artifacts.",
+      "severity": "BLOCKER"
+    },
+    {
+      "code": "FRONT_CLOSURE_AND_COLLAR_UNRESOLVED",
+      "description": "Front and three-quarter views retain an unfastened diagonal overlap and unresolved collar/neck junction; head clearance and garment retention remain unapproved.",
       "severity": "BLOCKER"
     },
     {
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
-      "description": "Rendered prototypes do not establish measured fit, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
+      "description": "The V41 prototype render does not establish measured avatar fit, penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime, or a releasable package.",
       "severity": "BLOCKER"
     }
   ],

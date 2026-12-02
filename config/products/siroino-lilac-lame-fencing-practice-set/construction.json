@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v40-shorts-welded-seam-surface-relief-20261201",
+  "designRevision": "v41-shorts-lower-seat-crotch-profile-20261202",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -61,7 +61,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V40 uses the measured V39 shorts-surface placement record: 7,231 selected vertices, including 3,637 rear-panel vertices; vertices within the 50 mm internal-seam fade remained at zero or reduced placement weight, while rear seam samples were up to 46.24 mm from the nearest neutral body surface. V40 disables only the fade on shared internal shorts seams; each seam remains represented by shared vertices and paired boundaries. This tests whether seam restraint caused the visible inner-hip gap and rear seat bulk. Fit, clearance, strain, triangle quality, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
+      "reason": "V40 local isolation renders kept the rounded rear-seat form and center strip when the overskirt and other garment panels were hidden, localizing the visible issue to the shorts-and-waistband lower assembly without proving fit. V41 changes only the four actual shorts panel boundaries: vertices 0–8 rise 10 mm, vertex 9 rises 5 mm, and vertices 15–16 rise 10 mm to lift the leg arc and shorten the lower crotch drop. The same offsets on front/back and left/right pieces preserve each corresponding paired seam vector. This is a new pattern prototype hypothesis; fit, coverage, clearance, strain, triangle quality, motion, shape-key response, and runtime remain unverified until rebuilt and reviewed."
     }
   ],
   "separateGeometry": [
@@ -89,7 +89,7 @@
       "back",
       "right"
     ],
-    "review": "V39 pose renders retained shorts-owned rear seat bulk and a central tab. Its measurement report shows vertices on or near shared internal shorts seams with limited placement due to the 50 mm fade, and some rear samples remain up to 46.24 mm from the nearest measured Neutral surface. V40 disables internal-seam displacement fading while retaining shared welded vertices and existing body-surface clearance and blend bounds. Rebuild from the existing pattern checkpoint and inspect all five views and six poses; this is a prototype appearance review only, not fit, motion, penetration, or runtime acceptance."
+    "review": "V40 shorts-and-waistband isolation still showed rear seat bulk and a central strip with the overskirt and other garment panels hidden. V41 alters the actual sewn shorts pattern: raise boundary vertices 0–8 by 10 mm, vertex 9 by 5 mm, and vertices 15–16 by 10 mm on all four pieces. Mirrored offsets retain paired sewn-edge vectors while lifting the leg arc and reducing the lower crotch drop. Rebuild from the changed pattern checkpoint and directly inspect all five views and six poses. Prototype appearance only; fit, coverage, penetration, strain, motion, shape keys, and runtime are not accepted."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -126,7 +126,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "5faa7ee1270f43e336da60255435885f2dc7d1567512048ad1a5f27718410586",
+        "evidenceSha256": "ba11bf1507699695f878a69b6e0132983342334aef4fc5bf58b6fd02dfbb55b6",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
@@ -176,10 +176,10 @@
           "hipBone": "Hips",
           "leftThighBone": "UpperLeg_L",
           "rightThighBone": "UpperLeg_R",
-          "waistThighWeight": 0.0,
+          "waistThighWeight": 0,
           "hemThighWeight": 0.45,
           "centerlineHalfWidthM": 0.04,
-          "centerlineThighWeightFraction": 0.0,
+          "centerlineThighWeightFraction": 0,
           "fullSideWeightWidthM": 0.105,
           "evidenceBoundary": "V23-only hypothesis: preserve zero thigh influence across the front/back centerline and at the waist, fading to a provisional 0.45 UpperLeg share at the side hem. This tests whether current seat tails and kick-outs arise partly from the previous all-Hips overskirt map. It is not measured fit or accepted coverage; the skin-export report and fresh sit/crouch renders must show its actual effect."
         },
