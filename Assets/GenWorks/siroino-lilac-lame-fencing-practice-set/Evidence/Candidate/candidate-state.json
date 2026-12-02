@@ -37,6 +37,11 @@
       "severity": "BLOCKER",
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
       "description": "The rendered prototype does not establish measured fit, continuous clearance or penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or releasable package status."
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "GUSSET_SEWN_BOUNDARY_EXPANSION",
+      "description": "Read-only Blender trace of the hash-bound unfitted sewn mesh measures each intended 33.112 mm gusset insert edge against 32 shared gusset/shorts boundary fragments ranging from 1.242 mm to 89.228 mm (median 70.246 mm); the gusset spans Z 0.278482–0.457948 m. This is source-geometry evidence, not appearance or fit acceptance. Correct the gusset-to-panel boundary correspondence at initialize-3d input; do not relax the surface-placement gate to conceal it."
     }
   ],
   "failedGeometryChecks": [

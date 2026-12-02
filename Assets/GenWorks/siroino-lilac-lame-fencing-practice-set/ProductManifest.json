@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep the candidate rejected. Trace and remove the remaining gusset/inner-leg strip without disturbing sewn boundaries, then address sleeve surface deformation and waist/seat intersections. Rebuild from the earliest affected 3D stage and directly review the new current-source renders; measured fit, Unity/VRChat runtime and release remain unverified.",
+    "nextAction": "Keep the candidate rejected. In the next single-product revision, correct the gusset-to-panel endpoint correspondence so the four sewn boundary chains match their intended pattern lengths before surface placement; leave projection thresholds unchanged. Rebuild from initialize-3d, then directly inspect all current-source views and poses. Sleeve deformation, waist/seat intersections, measured fit, Unity/VRChat runtime and release remain unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-02T16:00:44Z",
+      "checkedAt": "2026-12-02T18:07:17Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,7 +94,7 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Keep the candidate rejected. Trace and remove the remaining gusset/inner-leg strip without disturbing sewn boundaries, then address sleeve surface deformation and waist/seat intersections. Rebuild from the earliest affected 3D stage and directly review the new current-source renders; measured fit, Unity/VRChat runtime and release remain unverified."
+      "nextAction": "Keep the candidate rejected. In the next single-product revision, correct the gusset-to-panel endpoint correspondence so the four sewn boundary chains match their intended pattern lengths before surface placement; leave projection thresholds unchanged. Rebuild from initialize-3d, then directly inspect all current-source views and poses. Sleeve deformation, waist/seat intersections, measured fit, Unity/VRChat runtime and release remain unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
@@ -116,7 +116,7 @@
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "3c6a5d2850b12092cd3115b55df26076d7cc712011db49bcfd4dd1b48d8cb64a",
+      "sha256": "77342c6e98be045cc04c6c4978a383be59838ded2a3a8678e62977aeda4994ce",
       "findings": [
         {
           "severity": "BLOCKER",
@@ -137,6 +137,11 @@
           "severity": "BLOCKER",
           "code": "FIT_AND_RUNTIME_UNVERIFIED",
           "description": "The rendered prototype does not establish measured fit, continuous clearance or penetration, strain, Shape-Key behavior, Unity integration, VRChat runtime or releasable package status."
+        },
+        {
+          "severity": "BLOCKER",
+          "code": "GUSSET_SEWN_BOUNDARY_EXPANSION",
+          "description": "Read-only Blender trace of the hash-bound unfitted sewn mesh measures each intended 33.112 mm gusset insert edge against 32 shared gusset/shorts boundary fragments ranging from 1.242 mm to 89.228 mm (median 70.246 mm); the gusset spans Z 0.278482–0.457948 m. This is source-geometry evidence, not appearance or fit acceptance. Correct the gusset-to-panel boundary correspondence at initialize-3d input; do not relax the surface-placement gate to conceal it."
         }
       ],
       "grantsQualityAcceptance": false
