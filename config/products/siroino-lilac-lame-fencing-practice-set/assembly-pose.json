@@ -8952,7 +8952,7 @@
           "shorts-front-left",
           "shorts-front-right"
         ],
-        "evidenceBoundary": "Prototype-only mapping of every gusset boundary vertex to the four explicitly paired transformed shorts corners. BoxMesh then pairwise-merges corner sources, and the interior is bilinearly mapped across that quadrilateral. This removes the prior flat-origin placement mismatch; corner source spread, garment fit, surface clearance, appearance, and motion remain unverified."
+        "evidenceBoundary": "V54 retains the BoxMesh corner-bilinear interior placement through Blender manufacture; V53's later harmonic interior solve overwrote that placement after shorts surface fitting and is removed for this trial. This aligns the manufactured surface with the upstream sewn-mesh audit. Corner source spread, garment fit, surface clearance, appearance, and motion remain unverified."
       },
       "evidenceBoundary": "Single quad has only four vertices, all sewn to current shorts seam endpoints; pattern-space placement does not supply interior 3D fit and is only a structural prototype."
     }
@@ -9088,16 +9088,6 @@
       "preservedSeamFadeDistanceM": 0.05,
       "evidenceBoundary": "V42 direct current-source review located the crotch-to-inner-leg strip on sewn shorts boundary vertices below the prior 380 mm placement cutoff (measured source minima 276.72 mm). The placement band now starts at 250 mm and reaches its declared 95 percent maximum by 290 mm, so those existing lower shared seams receive measured-body projection instead of remaining unplaced. All four shorts panels and gusset still share vertex owners; 4 mm clearance, 85 mm projection bound, shared-seam movement, and triangle-collapse rejection remain. This is an evidence-led placement hypothesis only; no avatar geometry is copied and no fit, clearance, coverage or motion acceptance is claimed."
     }
-  },
-  "panelInteriorReconstruction": {
-    "method": "harmonic-sewn-boundary-interpolation-v1",
-    "pieceIds": [
-      "shorts-crotch-gusset"
-    ],
-    "maxIterations": 2000,
-    "toleranceM": 0.0000001,
-    "maximumDisplacementM": 0.4,
-    "evidenceBoundary": "Only exclusive interior vertices of the gusset panel are harmonically interpolated from its already-stitched 3D boundary. Shared sewing vertices remain fixed; this corrects the unplaced interior patch seen near the world origin. Triangle collapse, disconnected interiors, non-convergence and displacement beyond 0.4 m fail closed. This is a geometry prototype hypothesis and grants no fit or appearance acceptance."
   },
   "shortsOrientationEvidence": {
     "frontAxis": "GarmentCode +Z = Blender -Y",

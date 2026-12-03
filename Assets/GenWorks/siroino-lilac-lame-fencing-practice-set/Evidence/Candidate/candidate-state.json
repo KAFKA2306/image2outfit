@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v53-gusset-corner-bilinear-placement-20261203",
+  "revision": "v54-preserve-sewn-gusset-placement-20261203",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -21,7 +21,7 @@
     {
       "severity": "BLOCKER",
       "code": "SHORTS_GUSSET_SEAT_BULK_AND_CORRUGATION",
-      "description": "Direct inspection of V53 back, three-quarter, sit, and crouch renders shows the shorts/insert region ballooning into a broad rounded seat with strong horizontal corrugation and narrow dangling folds at the crotch. The prior long panel to the shins is not visible in these reviewed views, but the replacement boundary placement produces an unacceptable silhouette and remains unfit for approval.",
+      "description": "Direct inspection of V54 back, three-quarter, sit, and crouch renders shows the shorts/gusset area still forming an oversized rounded seat with stacked horizontal corrugation and narrow hanging folds at the crotch. The crouch render also shows the grey avatar surface protruding through the inner thigh/crotch region. Removing the downstream harmonic reconstruction did not resolve the visible shape or penetration; appearance and fit remain rejected.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
@@ -29,26 +29,26 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "f7783acb64922184dbf3679b2688732c49a89cb7422635af28c7fde1768de3f8",
+        "sourceBlendSha256": "783ccea11b2e84142d5a030794e414a813fdb531c25b291267e3b96ff1ecf72c",
         "scope": "Direct visual assessment of the current render only; no fit or motion acceptance."
       }
     },
     {
       "severity": "BLOCKER",
       "code": "JACKET_SLEEVE_SURFACE_WRINKLING",
-      "description": "Direct front and back views still show heavy bunching and irregular wrinkles across both upper sleeves and shoulders, with visible uneven surface transitions.",
+      "description": "Direct front, back, neutral, arms-up, and arm-cross views still show dense, irregular bunching and ridged folds at both shoulders and upper sleeves, with visibly uneven transitions that are not acceptable for the intended smooth fencing-practice jacket.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png"
         ],
-        "sourceBlendSha256": "f7783acb64922184dbf3679b2688732c49a89cb7422635af28c7fde1768de3f8"
+        "sourceBlendSha256": "783ccea11b2e84142d5a030794e414a813fdb531c25b291267e3b96ff1ecf72c"
       }
     },
     {
       "severity": "BLOCKER",
       "code": "FIT_AND_RUNTIME_UNVERIFIED",
-      "description": "The renders do not establish measured avatar fit, continuous body clearance, penetration or strain, shape-key compatibility, Unity integration, VRChat runtime behavior, or customer package/release readiness.",
+      "description": "These renders do not establish measured avatar fit, continuous body clearance, penetration or strain measurements, shape-key compatibility, Unity integration, VRChat runtime behavior, or customer package/release readiness. The crouch render visibly shows avatar surface protrusion near the inner thighs, but no quantitative fit acceptance is inferred.",
       "evidence": {
         "scope": "Independent required acceptance evidence; not evaluated by these preview renders."
       }

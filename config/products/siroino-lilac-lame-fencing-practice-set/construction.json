@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v53-gusset-corner-bilinear-placement-20261203",
+  "designRevision": "v54-preserve-sewn-gusset-placement-20261203",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -70,7 +70,7 @@
       "requiredPieceIds": [
         "shorts-crotch-gusset"
       ],
-      "reason": "V53 preserves the four 33.112 mm gusset seam lengths and prototypes explicit 3D placement of each gusset corner onto its paired transformed shorts edges, with bilinear interpolation across the insert interior. Appearance, fit, clearance and motion remain unverified."
+      "reason": "V54 retains the existing four 33.112 mm gusset seam lengths and paired-corner bilinear sewn-mesh placement through Blender manufacture. V53's downstream harmonic reconstruction overwrote that audited interior after surface placement; this trial removes only that override. Appearance, fit, clearance and motion remain unverified."
     }
   ],
   "separateGeometry": [
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V53 maps the four explicit gusset corner pairs onto transformed shorts seam corners and bilinearly fills the subdivided insert. Native BoxMesh merges paired corner sources. This prototype must be regenerated and visually reviewed. Appearance, coverage, fit, clearance and motion remain unverified."
+    "review": "V54 tests consistency between native sewn-mesh and manufactured gusset placement by retaining the V53 paired-corner bilinear fill and removing the later harmonic overwrite. Rebuild from the existing checkpoint and directly review current product renders. Appearance, coverage, fit, clearance and motion remain unverified."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "b040972313059e0ecd59116ca5868702f0f69897646a5c3a24d1203c1ab1263d",
+        "evidenceSha256": "3b4032c2c0d809c66ecdcf37ed8845f0b0bb7f092de32a2ea78aae4384e0808f",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
