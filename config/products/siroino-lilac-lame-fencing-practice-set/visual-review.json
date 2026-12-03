@@ -3,12 +3,11 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "reviewMethod": "direct-image-inspection",
   "reviewedRevision": "v54-preserve-sewn-gusset-placement-20261203",
-  "reviewer": "Codex direct inspection of V54 five-view render and six posed renders",
+  "reviewer": "Codex direct inspection of V54 five-view, six-pose, and shorts-only isolation renders",
   "status": "REJECTED",
   "decision": "REJECT",
   "reviewedSource": {
-    "sha256": "783ccea11b2e84142d5a030794e414a813fdb531c25b291267e3b96ff1ecf72c",
-    "path": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/manufacturing/SiroinoLilacLameFencingPracticeSet.blend"
+    "sha256": "783ccea11b2e84142d5a030794e414a813fdb531c25b291267e3b96ff1ecf72c"
   },
   "inspectedImages": {
     "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png": "adf7a43ca06b82c954ab524d3b59034b1def7e4be5e66416d0c9b087613673a0",
@@ -58,9 +57,35 @@
       "evidence": {
         "scope": "Independent required acceptance evidence; not evaluated by these preview renders."
       }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "SHORTS_ONLY_SEAT_BULK_CONFIRMED",
+      "description": "V54 diagnostic renders with the pleated overskirt and jacket hidden still show the same rounded shorts seat and horizontal folds in both sit and crouch. The visible defect belongs to the shorts panel surface/deformation; skirt overlap is not its sole cause. Keep appearance rejected.",
+      "evidence": {
+        "reportSha256": "37dc03f5ce6e12be8980af14157816cbacfa3b408ad55eae6346c2ee30b67618",
+        "sourceBlendSha256": "165dce6628affa8dc943634e3fafdf1074c32bde3c1d4ed221add23381d28bc8",
+        "hiddenCanonicalPieces": [
+          "pleated-overskirt",
+          "jacket-sleeves"
+        ],
+        "retainedCanonicalPieces": [
+          "shorts-front-left",
+          "shorts-front-right",
+          "shorts-back-left",
+          "shorts-back-right"
+        ],
+        "retainedFaceCount": 12304,
+        "scope": "Direct component-isolation appearance finding only. No fit, penetration, strain, motion or release acceptance.",
+        "diagnosticPoseImageSha256s": [
+          "3e7e4da911f607da308392c7b05b4ede78383fae45e492bab3179b1103621745",
+          "db5bfb4424633eada214317777c923043c689fa42e0a1d83b64c26c8de310c8c"
+        ],
+        "sourceAvailability": "LOCAL_ONLY_NOT_DISTRIBUTED"
+      }
     }
   ],
   "grantsVisualAcceptance": false,
   "grantsQualityAcceptance": false,
-  "nextAction": "Keep V54 rejected. The V54 Blender build now retains the sewn bilinear gusset placement, but direct renders still show bulky/corrugated seat geometry and visible avatar protrusion in crouch, while sleeve/shoulder surface distortion remains. Investigate the mapped shorts/gusset patch and body clearance, then independently fix sleeve surface quality; inspect the failed deform-weight/skin-transfer evidence before another product revision. Preserve topology and quality gates; do not claim appearance, fit, motion, Unity/VRChat, package, or release readiness without separate evidence."
+  "nextAction": "Keep V54 rejected. Current-source shorts-only isolation confirms the seat bulk and folds persist with the skirt hidden. The measured neutral-body placement residual is small (4.6 mm median, 6.0 mm p95), while all 11 skin-object weight audits pass and the full garment fit gate remains unverified. Next compare shorts pose deformation against the avatar in sit/crouch and isolate weight-transfer versus sewn-panel strain before a targeted shorts revision; do not repeat 2D diagnostics or infer fit from nearest-surface residuals."
 }

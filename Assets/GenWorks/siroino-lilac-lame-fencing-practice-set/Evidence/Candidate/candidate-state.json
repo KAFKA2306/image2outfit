@@ -52,6 +52,32 @@
       "evidence": {
         "scope": "Independent required acceptance evidence; not evaluated by these preview renders."
       }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "SHORTS_ONLY_SEAT_BULK_CONFIRMED",
+      "description": "V54 diagnostic renders with the pleated overskirt and jacket hidden still show the same rounded shorts seat and horizontal folds in both sit and crouch. The visible defect belongs to the shorts panel surface/deformation; skirt overlap is not its sole cause. Keep appearance rejected.",
+      "evidence": {
+        "reportSha256": "37dc03f5ce6e12be8980af14157816cbacfa3b408ad55eae6346c2ee30b67618",
+        "sourceBlendSha256": "165dce6628affa8dc943634e3fafdf1074c32bde3c1d4ed221add23381d28bc8",
+        "hiddenCanonicalPieces": [
+          "pleated-overskirt",
+          "jacket-sleeves"
+        ],
+        "retainedCanonicalPieces": [
+          "shorts-front-left",
+          "shorts-front-right",
+          "shorts-back-left",
+          "shorts-back-right"
+        ],
+        "retainedFaceCount": 12304,
+        "scope": "Direct component-isolation appearance finding only. No fit, penetration, strain, motion or release acceptance.",
+        "diagnosticPoseImageSha256s": [
+          "3e7e4da911f607da308392c7b05b4ede78383fae45e492bab3179b1103621745",
+          "db5bfb4424633eada214317777c923043c689fa42e0a1d83b64c26c8de310c8c"
+        ],
+        "sourceAvailability": "LOCAL_ONLY_NOT_DISTRIBUTED"
+      }
     }
   ],
   "failedGeometryChecks": [
