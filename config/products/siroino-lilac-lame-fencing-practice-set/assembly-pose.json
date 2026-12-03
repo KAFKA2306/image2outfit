@@ -8937,6 +8937,23 @@
         0,
         0
       ],
+      "sewnBoundaryPlacement": {
+        "method": "paired-stitch-corner-bilinear-fill-v1",
+        "cornerMerge": "native-ordered-pairwise-mean",
+        "stitchIds": [
+          "crotch-gusset-back-left",
+          "crotch-gusset-back-right",
+          "crotch-gusset-front-left",
+          "crotch-gusset-front-right"
+        ],
+        "neighborPieceIds": [
+          "shorts-back-left",
+          "shorts-back-right",
+          "shorts-front-left",
+          "shorts-front-right"
+        ],
+        "evidenceBoundary": "Prototype-only mapping of every gusset boundary vertex to the four explicitly paired transformed shorts corners. BoxMesh then pairwise-merges corner sources, and the interior is bilinearly mapped across that quadrilateral. This removes the prior flat-origin placement mismatch; corner source spread, garment fit, surface clearance, appearance, and motion remain unverified."
+      },
       "evidenceBoundary": "Single quad has only four vertices, all sewn to current shorts seam endpoints; pattern-space placement does not supply interior 3D fit and is only a structural prototype."
     }
   },

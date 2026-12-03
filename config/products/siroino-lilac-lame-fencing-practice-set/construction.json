@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v51-small-leg-opening-lift-20261202",
+  "designRevision": "v53-gusset-corner-bilinear-placement-20261203",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -70,7 +70,7 @@
       "requiredPieceIds": [
         "shorts-crotch-gusset"
       ],
-      "reason": "Four gusset edges match the preserved 33.112 mm V42 shorts insert edge after V49 restores the lower-rise geometry. Fit and 3D seam remain unverified."
+      "reason": "V53 preserves the four 33.112 mm gusset seam lengths and prototypes explicit 3D placement of each gusset corner onto its paired transformed shorts edges, with bilinear interpolation across the insert interior. Appearance, fit, clearance and motion remain unverified."
     }
   ],
   "separateGeometry": [
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V51 reduces the V50 leg-opening lift to 10 mm at vertices 1–8, tapering the outer seam back to the unchanged waist and preserving V42 crotch/inseam geometry. V50 improved the sewn preflight from eight non-manifold shorts edges to two; V51 tests whether a smaller cut change resolves them. Gusset remains matched to 33.112 mm. Fit, appearance, coverage and motion remain unverified."
+    "review": "V53 maps the four explicit gusset corner pairs onto transformed shorts seam corners and bilinearly fills the subdivided insert. Native BoxMesh merges paired corner sources. This prototype must be regenerated and visually reviewed. Appearance, coverage, fit, clearance and motion remain unverified."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "c1e8813d5c8b49a9795e4ed15e3c772df043e5268f6e2bfccff076305f9fe42b",
+        "evidenceSha256": "b040972313059e0ecd59116ca5868702f0f69897646a5c3a24d1203c1ab1263d",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

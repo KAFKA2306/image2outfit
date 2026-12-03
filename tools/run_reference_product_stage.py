@@ -1770,6 +1770,10 @@ def _run_garmentcode_boxmesh_preflight(
                 native["pattern"]["panels"][panel_key]["image2outfitSkirtWrap"] = (
                     transform["skirtWrap"]
                 )
+            if "sewnBoundaryPlacement" in transform:
+                native["pattern"]["panels"][panel_key][
+                    "image2outfitSewnBoundaryPlacement"
+                ] = transform["sewnBoundaryPlacement"]
     input_path = write_json(attempt_dir / "garmentcode-pattern-input.json", native)
     output_path = attempt_dir / "garmentcode-boxmesh-audit.json"
 

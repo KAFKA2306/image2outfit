@@ -437,7 +437,7 @@ def _panel_pose_input_audit(pattern: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _initialize_cylindrical_panels(mesh, pattern, scale):
+def _initialize_cylindrical_panels(mesh, pattern, scale, adapter=None):
     """Wrap explicit sleeve panels before BoxMesh averages the sewn vertices.
 
     Keep the upstream 2D panel vertices and edge rest lengths unchanged. Only
@@ -785,6 +785,210 @@ def _initialize_cylindrical_panels(mesh, pattern, scale):
             return result*(1-weight)+target*weight
         panel.rot_trans_vertex = MethodType(cap_transform, panel)
         panel.rot_trans_panel = MethodType(lambda panel, vertices: np.array([panel.rot_trans_vertex(v) for v in vertices]), panel)
+    for name, source in pattern["panels"].items():
+        placement = source.get("image2outfitSewnBoundaryPlacement")
+        if placement is None:
+            continue
+        if (
+            placement.get("method") != "paired-stitch-corner-bilinear-fill-v1"
+            or placement.get("cornerMerge") != "native-ordered-pairwise-mean"
+            or adapter is None
+        ):
+            raise ValueError("Unknown or unbound sewn-boundary placement")
+        expected_stitches = placement.get("stitchIds")
+        expected_neighbor_pieces = placement.get("neighborPieceIds")
+        if (
+            not isinstance(expected_stitches, list)
+            or len(expected_stitches) < 3
+            or len(set(expected_stitches)) != len(expected_stitches)
+            or not isinstance(expected_neighbor_pieces, list)
+            or len(set(expected_neighbor_pieces)) != len(expected_neighbor_pieces)
+        ):
+            raise ValueError("Invalid sewn-boundary placement bindings")
+        mappings = adapter.get("stitchMapping")
+        panel_key_map = adapter.get("panelKeyMap")
+        if (
+            not isinstance(mappings, list)
+            or len(mappings) != len(mesh.stitches)
+            or not isinstance(panel_key_map, dict)
+            or name not in panel_key_map
+        ):
+            raise ValueError("Sewn-boundary placement has no complete stitch binding")
+
+        panel = mesh.panels[name]
+        targets = {}
+        used_stitches = []
+        neighbor_panels = set()
+        for stitch_index, stitch in enumerate(mesh.stitches):
+            if name not in (stitch.panel_1, stitch.panel_2):
+                continue
+            mapping = mappings[stitch_index]
+            if mapping.get("stitchId") not in expected_stitches:
+                continue
+            if mapping.get("endpointMappingSource") != "explicit":
+                raise ValueError("Sewn-boundary placement requires explicit endpoint mappings")
+            range_1, range_2 = mesh._swap_stitch_ranges(stitch)
+            if stitch.panel_1 == name:
+                local_range, neighbor_range = range_1, range_2
+                neighbor_name = stitch.panel_2
+            else:
+                local_range, neighbor_range = range_2, range_1
+                neighbor_name = stitch.panel_1
+            used_stitches.append(mapping["stitchId"])
+            neighbor_panels.add(neighbor_name)
+            neighbor_panel = mesh.panels[neighbor_name]
+            for local_id, neighbor_id in zip(local_range, neighbor_range):
+                point_2d = neighbor_panel.panel_vertices[neighbor_id]
+                point_3d = np.asarray(
+                    neighbor_panel.rot_trans_vertex(point_2d), dtype=float
+                )
+                if point_3d.shape != (3,) or not np.isfinite(point_3d).all():
+                    raise ValueError("Sewn-boundary neighbor transform is invalid")
+                targets.setdefault(int(local_id), []).append(
+                    {
+                        "stitchId": mapping["stitchId"],
+                        "neighborPanel": neighbor_name,
+                        "xyz": point_3d,
+                    }
+                )
+
+        if (
+            used_stitches != expected_stitches
+            or {panel_key_map[key] for key in neighbor_panels}
+            != set(expected_neighbor_pieces)
+        ):
+            raise ValueError("Sewn-boundary placement stitch/piece bindings differ")
+        if any(not 1 <= len(values) <= 2 for values in targets.values()):
+            raise ValueError("Sewn-boundary placement has unsupported vertex multiplicity")
+
+        original_transform = panel.rot_trans_vertex
+        coordinate_to_index = {
+            tuple(float(value) for value in vertex): index
+            for index, vertex in enumerate(panel.panel_vertices)
+        }
+        source_corners = source.get("vertices")
+        if not isinstance(source_corners, list) or len(source_corners) != 4:
+            raise ValueError("Sewn-boundary placement requires a four-corner panel")
+        corner_ids = []
+        for corner in source_corners:
+            corner_array = np.asarray(corner, dtype=float)
+            distances = np.linalg.norm(panel.panel_vertices - corner_array, axis=1)
+            corner_id = int(np.argmin(distances))
+            if float(distances[corner_id]) > 1e-7:
+                raise ValueError("Sewn-boundary placement lost an original panel corner")
+            corner_ids.append(corner_id)
+        if any(corner_id not in targets for corner_id in corner_ids):
+            raise ValueError("Sewn-boundary placement must explicitly bind all four corners")
+
+        mapped_positions = {}
+        corner_spreads = []
+        maximum_flat_displacement = 0.0
+        for local_id, values in targets.items():
+            # BoxMesh applies the same ordered pairwise mean to repeated endpoints.
+            # Use that resulting corner location when interpolating the panel interior.
+            mapped = np.mean(
+                np.asarray([value["xyz"] for value in values], dtype=float), axis=0
+            )
+            mapped_positions[local_id] = mapped
+            old = np.asarray(
+                original_transform(panel.panel_vertices[local_id]), dtype=float
+            )
+            maximum_flat_displacement = max(
+                maximum_flat_displacement, float(np.linalg.norm(mapped - old))
+            )
+            if len(values) == 2:
+                corner_spreads.append(
+                    float(np.linalg.norm(values[0]["xyz"] - values[1]["xyz"]))
+                )
+
+        source_corners_array = np.asarray(source_corners, dtype=float)
+        p0, p1, p2, p3 = source_corners_array
+        edge_u = p3 - p0
+        edge_v = p1 - p0
+        matrix = np.column_stack((edge_u, edge_v))
+        if abs(float(np.linalg.det(matrix))) <= 1e-12:
+            raise ValueError("Sewn-boundary source panel is degenerate")
+        corner_positions = np.asarray(
+            [mapped_positions[index] for index in corner_ids], dtype=float
+        )
+
+        def interpolate_panel(point):
+            relative = np.asarray(point, dtype=float) - p0
+            u, v = np.linalg.solve(matrix, relative)
+            for _ in range(8):
+                estimate = (
+                    (1 - u) * (1 - v) * p0
+                    + (1 - u) * v * p1
+                    + u * v * p2
+                    + u * (1 - v) * p3
+                )
+                residual = estimate - point
+                du = (1 - v) * (p3 - p0) + v * (p2 - p1)
+                dv = (1 - u) * (p1 - p0) + u * (p2 - p3)
+                jacobian = np.column_stack((du, dv))
+                delta = np.linalg.solve(jacobian, residual)
+                u -= float(delta[0])
+                v -= float(delta[1])
+                if float(np.linalg.norm(residual)) <= 1e-9:
+                    break
+            reconstructed = (
+                (1 - u) * (1 - v) * p0
+                + (1 - u) * v * p1
+                + u * v * p2
+                + u * (1 - v) * p3
+            )
+            if (
+                float(np.linalg.norm(reconstructed - point)) > 1e-6
+                or u < -1e-6 or u > 1 + 1e-6
+                or v < -1e-6 or v > 1 + 1e-6
+            ):
+                raise ValueError("Sewn-boundary panel contains an unmappable vertex")
+            return (
+                (1 - u) * (1 - v) * corner_positions[0]
+                + (1 - u) * v * corner_positions[1]
+                + u * v * corner_positions[2]
+                + u * (1 - v) * corner_positions[3]
+            )
+
+        for vertex_id, point in enumerate(panel.panel_vertices):
+            if vertex_id not in mapped_positions:
+                mapped_positions[vertex_id] = interpolate_panel(point)
+
+        def boundary_transform(panel, vertex, positions=mapped_positions, index=coordinate_to_index):
+            key = tuple(float(value) for value in vertex)
+            if key not in index:
+                raise ValueError("Sewn-boundary transform received an unknown vertex")
+            return positions[index[key]]
+
+        def boundary_transform_panel(panel, vertices, transform=boundary_transform):
+            return np.asarray([transform(panel, vertex) for vertex in vertices])
+
+        panel.rot_trans_vertex = MethodType(boundary_transform, panel)
+        panel.rot_trans_panel = MethodType(boundary_transform_panel, panel)
+        panel.image2outfit_cylindrical = True
+        panel.image2outfit_reverse_winding = False
+        records.append(
+            {
+                "panel": name,
+                "pieceId": panel_key_map[name],
+                "placementMethod": placement["method"],
+                "stitchIds": used_stitches,
+                "neighborPieceIds": sorted(
+                    panel_key_map[key] for key in neighbor_panels
+                ),
+                "stitchedVertexCount": len(targets),
+                "placedVertexCount": len(mapped_positions),
+                "multiSeamCornerCount": len(corner_spreads),
+                "maximumCornerSourceSpreadM": max(corner_spreads, default=0.0)
+                / scale,
+                "maximumFlatPlacementDisplacementM": maximum_flat_displacement
+                / scale,
+                "cornerMerge": placement["cornerMerge"],
+                "changes2dRestLengths": False,
+                "grantsFitAcceptance": False,
+            }
+        )
+
     if records:
         original_order = mesh._order_face_vertices
         def order(panel, vertices):
@@ -860,7 +1064,12 @@ def main() -> int:
         mesh = BoxMesh(str(input_path), res=1.0)
         mesh.load_panels()
         mesh.gen_panel_meshes()
-        payload["cylindricalPlacement"] = _initialize_cylindrical_panels(mesh, pattern, input_data["properties"]["units_in_meter"])
+        payload["cylindricalPlacement"] = _initialize_cylindrical_panels(
+            mesh,
+            pattern,
+            input_data["properties"]["units_in_meter"],
+            adapter,
+        )
         same_panel = mesh._stitch_vertices()
         _valid, invalid_indices = mesh._is_stitching_valid(same_panel)
         diagnostics = _stitch_diagnostics(mesh, stitch_ids, same_panel)

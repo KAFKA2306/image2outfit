@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "Keep V51 rejected. Use the V51 native sewn-mesh trace to reconcile each of the four gusset-to-shorts boundary chains with its 33.112 mm pattern edge and explicit endpoint mapping. The 141–164 mm fragments exist before body projection, so investigate GarmentCode panel/vertex correspondence during sewn-mesh assembly; leave projection and topology thresholds unchanged. Build a new candidate and directly review its current five views and six poses. Fit, runtime, UV, and release remain separate blockers.",
+    "nextAction": "Keep V53 rejected. Diagnose the shorts/gusset 3D patch shape and body clearance from the current mapped mesh, and resolve the remaining sleeve surface distortion. Retain explicit seam evidence and topology/weight gates; make no appearance, fit, motion, Unity/VRChat, package, or release claims without their separate evidence.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-02T20:49:42Z",
+      "checkedAt": "2026-12-03T00:15:55Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,14 +94,14 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "Keep V51 rejected. Use the V51 native sewn-mesh trace to reconcile each of the four gusset-to-shorts boundary chains with its 33.112 mm pattern edge and explicit endpoint mapping. The 141–164 mm fragments exist before body projection, so investigate GarmentCode panel/vertex correspondence during sewn-mesh assembly; leave projection and topology thresholds unchanged. Build a new candidate and directly review its current five views and six poses. Fit, runtime, UV, and release remain separate blockers."
+      "nextAction": "Keep V53 rejected. Diagnose the shorts/gusset 3D patch shape and body clearance from the current mapped mesh, and resolve the remaining sleeve surface distortion. Retain explicit seam evidence and topology/weight gates; make no appearance, fit, motion, Unity/VRChat, package, or release claims without their separate evidence."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "e591db387e05ee9b8d65ea2e9d1eb4eee8e22f059187026b09fab6825a6f0618",
+      "reportSha256": "3c69b044728cd1e7df791a2b0776296f62cb2c37be65ddda4199a8b68e8ef0b6",
       "metrics": {
         "vertices": 26354,
         "triangles": 51524,
@@ -110,39 +110,48 @@
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "6134f3ceba227f40c6681f66ace5a3ff1b20744272812521d9f671e882bf29d0"
+      "sourceSha256": "8988e4858c840057ba49ed3b341766e75f870f9a3014db8eece5ac26b4b31607"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "14509d5c0b727bc8f35e327b1c5a7511d53a191fd63979aaea8f7126d195631e",
+      "sha256": "17940815692f3786a7fed45011f851556a3238a3a49f03295844782182b2c619",
       "findings": [
         {
           "severity": "BLOCKER",
-          "code": "CROTCH_TO_SHIN_HANGING_PANEL",
-          "description": "Direct inspection of current front/back plus neutral, crouch, and sit renders shows a narrow pale panel dropping from the crotch below knees/shins. Read-only V51 native sewn-mesh tracing confirms the fault is present before avatar projection: gusset-to-shorts boundary fragments reach 0.141–0.164 m per panel while intended 2D insertion edges are 0.033112 m; see the hash-bound trace. Inspect GarmentCode panel/vertex correspondence at sewn-mesh assembly; do not alter projection thresholds to mask this defect.",
+          "code": "SHORTS_GUSSET_SEAT_BULK_AND_CORRUGATION",
+          "description": "Direct inspection of V53 back, three-quarter, sit, and crouch renders shows the shorts/insert region ballooning into a broad rounded seat with strong horizontal corrugation and narrow dangling folds at the crotch. The prior long panel to the shins is not visible in these reviewed views, but the replacement boundary placement produces an unacceptable silhouette and remains unfit for approval.",
           "evidence": {
-            "path": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/reports/v51-native-gusset-seam-trace.json",
-            "sha256": "27a461c2c9dcb97b7e62d38b7641ff9bde62524d19ad12842a6b6845d1df2d56",
-            "sourceMeshSha256": "cb802c13280ef563c37343f65ba0f64ebc43755684f2e6012b1c01da6e288e89",
-            "scope": "Native sewn mesh before avatar surface placement/cloth/skin. Edge-owner fragments are not a fit or visual acceptance result."
+            "paths": [
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
+            ],
+            "sourceBlendSha256": "f7783acb64922184dbf3679b2688732c49a89cb7422635af28c7fde1768de3f8",
+            "scope": "Direct visual assessment of the current render only; no fit or motion acceptance."
           }
         },
         {
           "severity": "BLOCKER",
           "code": "JACKET_SLEEVE_SURFACE_WRINKLING",
-          "description": "Current front and back views show pronounced bunching and irregular folds around the shoulder and upper sleeves; the rendered sleeve surface is visibly uneven. Recheck panel seam lengths, cloth setup, and deformation before claiming acceptable appearance."
-        },
-        {
-          "severity": "BLOCKER",
-          "code": "WAIST_SEAT_AND_SHORTS_CORRUGATION",
-          "description": "Current rear view and sit/crouch poses show bulky horizontal corrugation and irregular transitions across the waist, seat, and inner-thigh junction. This remains visually unresolved in V51."
+          "description": "Direct front and back views still show heavy bunching and irregular wrinkles across both upper sleeves and shoulders, with visible uneven surface transitions.",
+          "evidence": {
+            "paths": [
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png"
+            ],
+            "sourceBlendSha256": "f7783acb64922184dbf3679b2688732c49a89cb7422635af28c7fde1768de3f8"
+          }
         },
         {
           "severity": "BLOCKER",
           "code": "FIT_AND_RUNTIME_UNVERIFIED",
-          "description": "These prototype renders do not establish measured avatar fit, continuous body clearance, penetration/strain, shape-key compatibility, Unity integration, VRChat runtime, or customer-release package readiness."
+          "description": "The renders do not establish measured avatar fit, continuous body clearance, penetration or strain, shape-key compatibility, Unity integration, VRChat runtime behavior, or customer package/release readiness.",
+          "evidence": {
+            "scope": "Independent required acceptance evidence; not evaluated by these preview renders."
+          }
         }
       ],
       "grantsQualityAcceptance": false
@@ -229,7 +238,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-12-02T16:01:43.813772+00:00"
+    "generatedAt": "2026-12-03T00:17:42.333812+00:00"
   },
   "blockers": [],
   "outputs": {
