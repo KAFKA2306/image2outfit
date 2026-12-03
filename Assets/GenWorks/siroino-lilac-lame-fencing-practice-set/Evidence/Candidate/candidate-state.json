@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v54-preserve-sewn-gusset-placement-20261203",
+  "revision": "v55-half-thigh-transfer-shorts-pose-trial-20261203",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -124,6 +124,48 @@
           }
         ],
         "scope": "Same weighted prototype and poses; armature evaluation only; in-memory weight variants; no fit, strain acceptance, penetration, visual acceptance or release acceptance."
+      }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "V55_SHORTS_VOLUME_AND_PANEL_ARTIFACT_REMAINS",
+      "description": "Direct inspection of all current V55 five-view and six-pose renders shows the half-thigh transfer did not resolve the shorts silhouette. In rear, three-quarter, sit, and crouch views the shorts still read as an oversized boxy rounded shell with an abrupt straight lower edge; a stacked central crotch panel remains conspicuous. The shorts remain visibly detached-looking relative to the fitted upper garment. V55 is rejected.",
+      "evidence": {
+        "sourceBlendSha256": "95a2b27a89be303d2deed6c4a02d7aae54407cff18d49ede7ab4d234970241b6",
+        "paths": [
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png"
+        ],
+        "inspectedImageSha256s": {
+          "back": "979c0404a25dfa94883eed6e1675147134c9a6a120708fc9edb466701ec3eea2",
+          "three-quarter": "e4fd23092cce0114a0437818ca8f162681841052d624d6d9fc6db7aef1053f9e",
+          "crouch": "106a3f8f0c8699d77f5629eca02107121c5d2a0f4656ad264d6fd5f454574105",
+          "sit": "987df693f55c1a4e65c90c70a40e2b598d281d5b82bda6341985a58b98960bba"
+        },
+        "scope": "Direct visual rejection only; does not claim measured fit, penetration, deformation acceptance, runtime compatibility or release."
+      }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "V55_JACKET_SLEEVE_WRINKLING_REMAINS",
+      "description": "Direct inspection of V55 front, back, side and pose renders still shows heavy irregular wrinkling at the shoulders and upper sleeves, including arms-up and arm-cross. The shorts weight-only change did not affect this defect; visual appearance remains rejected.",
+      "evidence": {
+        "sourceBlendSha256": "95a2b27a89be303d2deed6c4a02d7aae54407cff18d49ede7ab4d234970241b6",
+        "paths": [
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
+        ],
+        "scope": "Direct visual inspection only.",
+        "inspectedImageSha256s": {
+          "back": "979c0404a25dfa94883eed6e1675147134c9a6a120708fc9edb466701ec3eea2",
+          "three-quarter": "e4fd23092cce0114a0437818ca8f162681841052d624d6d9fc6db7aef1053f9e",
+          "arms-up": "1dc271e54138bb58d2c7f24cf189275d4c88de3d87c898221bb3ca8d86ea4ea4",
+          "arm-cross": "c4b1750ef8fe1658fe4b4a3f2b4d98357cb92811801ec909b130d6bd51a03fc8"
+        }
       }
     }
   ],

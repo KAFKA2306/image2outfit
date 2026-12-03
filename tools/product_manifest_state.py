@@ -751,6 +751,30 @@ def record_workflow_attempt(
                 ]
             else:
                 verify_inspected_images(review["inspectedImages"], current_images)
+                # Keep the public ProductManifest review snapshot aligned with
+                # the verified, current hash-bound review. Previously only the
+                # workflow handoff was refreshed, leaving the top-level review
+                # attached to an older render while the checkpoint was current.
+                manifest_review = updated.get("visualAppearanceReview")
+                if isinstance(manifest_review, dict):
+                    manifest_review.update(
+                        {
+                            "result": (
+                                "PASS"
+                                if review["decision"] == "ACCEPT"
+                                and review["status"] == "PASS"
+                                else "FAIL"
+                            ),
+                            "decision": review["decision"],
+                            "findings": review["findings"],
+                            "inspectedImages": review["inspectedImages"],
+                            "status": review["status"],
+                            "reviewMethod": review_document["reviewMethod"],
+                            "reviewedRevision": review_document["reviewedRevision"],
+                            "reviewedSource": review_document["reviewedSource"],
+                            "reviewer": review_document["reviewer"],
+                        }
+                    )
             if review_is_current and review["decision"] == "REJECT":
                 updated_handoff["currentVisualReview"] = {
                     "decision": "REJECT",

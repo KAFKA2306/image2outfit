@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v54-preserve-sewn-gusset-placement-20261203",
+  "designRevision": "v55-half-thigh-transfer-shorts-pose-trial-20261203",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V54 tests consistency between native sewn-mesh and manufactured gusset placement by retaining the V53 paired-corner bilinear fill and removing the later harmonic overwrite. Rebuild from the existing checkpoint and directly review current product renders. Appearance, coverage, fit, clearance and motion remain unverified."
+    "review": "V55 was built from the measured 0.5x UpperLeg-to-Hips shorts-weight hypothesis. The canonical pipeline now executed all 13 stages through finalize-candidate (run 6963b9f392324e568f65a8b46ed1b5da); no stage failed. Direct inspection of all eleven current images, independently reviewed, rejects the bulky shorts shell, stacked center-crotch panel, abrupt lower edge, shoulder/upper-sleeve bunching, and visible inner-thigh protrusion in crouch. Geometry audit still fails avatarFitVerified. Next: reshape actual shorts shell/gusset volume and lower edge, then smooth shoulder-to-sleeve transitions separately; rebuild and review new 3D evidence. Do not repeat the weight-only trial or 2D diagnosis. Fit, runtime, and release acceptance remain unverified."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -205,12 +205,12 @@
           "hipBone": "Hips",
           "leftThighBone": "UpperLeg_L",
           "rightThighBone": "UpperLeg_R",
-          "waistThighWeight": 0.15,
-          "hemThighWeight": 0.85,
+          "waistThighWeight": 0.075,
+          "hemThighWeight": 0.425,
           "centerlineHalfWidthM": 0.015,
           "centerlineThighWeightFraction": 0.2,
           "fullSideWeightWidthM": 0.105,
-          "evidenceBoundary": "V38 pose-deformation experiment from current V37 rendered evidence: the rear-view tips are owned by shorts-front-left/right interior vertices near x=±20.6 mm, each Hips-only at 100%. Narrow the bilateral zero-thigh centerline from 80 mm to 30 mm and blend up to 20% of the local hem thigh weight at centerline, keeping all four shorts panels under one symmetric profile so shared seam positions retain matching weights. Compare fresh posed renders; this is not measured fit, clearance, penetration, strain, Shape-Key or runtime acceptance."
+          "evidenceBoundary": "V55 halves the V54 shorts profile's UpperLeg contribution at waist and hem (0.15/0.85 to 0.075/0.425), retaining the same bilateral centerline and left/right share. In-memory armature-only evaluation on the exact V54 weighted prototype reduced the four-panel mean p95 displacement from 75.0 to 33.2 mm in sit and 46.7 to 30.1 mm in crouch at 0.5x, and maximum absolute edge-length change from 100.7% to 47.9% and 70.3% to 36.4%; median nearest-body distance rose 2.8 mm in sit and 2.2 mm in crouch. V55 must be rebuilt and its current sit/crouch renders, body distances, and visual silhouette reviewed. This trial does not establish fit, clearance, penetration, appearance, Shape-Key, or runtime acceptance."
         }
       ]
     }

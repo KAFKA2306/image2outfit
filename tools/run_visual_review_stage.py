@@ -43,8 +43,13 @@ def validate_review(
         raise ValueError(f"visual review contract mismatch: {mismatches}")
 
     status = payload.get("status")
+    # The canonical visual-review schema records a rejected review as
+    # REJECTED. Normalize that serialized gate state to the pipeline's
+    # execution vocabulary without changing the decision or granting a pass.
+    if status == "REJECTED":
+        status = "FAIL"
     if status not in {"PASS", "FAIL"}:
-        raise ValueError("visual review status must be PASS or FAIL")
+        raise ValueError("visual review status must be PASS, FAIL, or REJECTED")
     decision = payload.get("decision")
     if not isinstance(decision, str) or not decision:
         raise ValueError("visual review decision must be a non-empty string")
