@@ -169,6 +169,33 @@ def render_mesh_showcase(blender: str, job_path: Path, reports: Path) -> None:
     blend_path = job.get("blendPath")
     if not blend_path or not (ROOT / blend_path).is_file():
         return
+    mesh_preview = (
+        ROOT / str(job["productRoot"]) / "Previews" / "Mesh" / "mesh-showcase.json"
+    )
+    local_skin_report = (
+        ROOT / ".image2outfit" / "products" / str(job["id"]) / "skin/skin-export-report.json"
+    )
+    if mesh_preview.is_file() and not local_skin_report.is_file():
+        try:
+            existing = json.loads(mesh_preview.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing = {}
+        # A local-only weighted source is intentionally not checked into Git.
+        # Keep its hash-bound topology/UV drawings on Pages; falling back to the
+        # older tracked .blend in a clean CI checkout would silently publish a
+        # stale showcase for a newer, private working source.
+        if (
+            existing.get("sourcePath") is None
+            and existing.get("sourceAvailability") == "LOCAL_ONLY_NOT_DISTRIBUTED"
+            and isinstance(existing.get("sourceSha256"), str)
+            and existing.get("status") == "GENERATED_UNVERIFIED"
+        ):
+            reports.mkdir(parents=True, exist_ok=True)
+            (reports / "mesh-showcase.log").write_text(
+                "Preserved hash-bound local-only mesh showcase because its private 3D source is unavailable in this checkout.\n",
+                encoding="utf-8",
+            )
+            return
     reports.mkdir(parents=True, exist_ok=True)
     code = run_logged(
         [
