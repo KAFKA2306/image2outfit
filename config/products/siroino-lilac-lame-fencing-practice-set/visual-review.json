@@ -83,9 +83,56 @@
         ],
         "sourceAvailability": "LOCAL_ONLY_NOT_DISTRIBUTED"
       }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "SHORTS_ARMATURE_DEFORMATION_STRAIN",
+      "description": "A hash-bound armature-only pose probe of the current weighted prototype shows large shorts-panel edge-length changes in sit and crouch. An in-memory experiment that scales the existing UpperLeg-to-Hips contribution to 0.5x lowered the four-panel mean p95 displacement from 75.0 to 33.2 mm in sit and 46.7 to 30.1 mm in crouch, and lowered maximum absolute edge change from 100.7% to 47.9% and from 70.3% to 36.4%. The median nearest-body distance rose from 17.1 to 20.0 mm in sit and 15.9 to 18.1 mm in crouch. Raising the contribution to 1.25x or 1.5x worsened displacement and edge change. This supports a skin-weight contribution hypothesis for the visible corrugation, but is only an in-memory diagnostic comparison: no candidate weights were written, signed nearest-normal samples are not penetration measurements, and neither fit nor appearance acceptance is granted.",
+      "evidence": {
+        "reportSha256": "773e823d6d548672335e242f3a7f4b92680d9f9fc773e4f2b11d4ec9c9c89581",
+        "sourceBlendSha256": "165dce6628affa8dc943634e3fafdf1074c32bde3c1d4ed221add23381d28bc8",
+        "garmentModifierTypes": [
+          "ARMATURE"
+        ],
+        "weightVariants": [
+          {
+            "upperLegToHipsScale": 1.0,
+            "sitMeanPanelP95DisplacementMm": 75.0,
+            "sitMaximumAbsoluteEdgeChangePercent": 100.7,
+            "sitMedianNearestBodyDistanceMm": 17.1,
+            "crouchMeanPanelP95DisplacementMm": 46.7,
+            "crouchMaximumAbsoluteEdgeChangePercent": 70.3,
+            "crouchMedianNearestBodyDistanceMm": 15.9
+          },
+          {
+            "upperLegToHipsScale": 0.5,
+            "sitMeanPanelP95DisplacementMm": 33.2,
+            "sitMaximumAbsoluteEdgeChangePercent": 47.9,
+            "sitMedianNearestBodyDistanceMm": 20.0,
+            "crouchMeanPanelP95DisplacementMm": 30.1,
+            "crouchMaximumAbsoluteEdgeChangePercent": 36.4,
+            "crouchMedianNearestBodyDistanceMm": 18.1
+          },
+          {
+            "upperLegToHipsScale": 1.25,
+            "sitMeanPanelP95DisplacementMm": 96.5,
+            "sitMaximumAbsoluteEdgeChangePercent": 137.5,
+            "crouchMeanPanelP95DisplacementMm": 63.1,
+            "crouchMaximumAbsoluteEdgeChangePercent": 96.4
+          },
+          {
+            "upperLegToHipsScale": 1.5,
+            "sitMeanPanelP95DisplacementMm": 118.0,
+            "sitMaximumAbsoluteEdgeChangePercent": 175.6,
+            "crouchMeanPanelP95DisplacementMm": 80.0,
+            "crouchMaximumAbsoluteEdgeChangePercent": 126.6
+          }
+        ],
+        "scope": "Same weighted prototype and poses; armature evaluation only; in-memory weight variants; no fit, strain acceptance, penetration, visual acceptance or release acceptance."
+      }
     }
   ],
   "grantsVisualAcceptance": false,
   "grantsQualityAcceptance": false,
-  "nextAction": "Keep V54 rejected. Current-source shorts-only isolation confirms the seat bulk and folds persist with the skirt hidden. The measured neutral-body placement residual is small (4.6 mm median, 6.0 mm p95), while all 11 skin-object weight audits pass and the full garment fit gate remains unverified. Next compare shorts pose deformation against the avatar in sit/crouch and isolate weight-transfer versus sewn-panel strain before a targeted shorts revision; do not repeat 2D diagnostics or infer fit from nearest-surface residuals."
+  "nextAction": "Keep V54 rejected. Create a separate V55 trial with the measured 0.5x UpperLeg-to-Hips contribution on the fitted shorts only, then rebuild through the canonical skin/export and pose-render stages. Compare sit/crouch appearance and posed body distances directly with V54; reject the trial if the added clearance makes the shorts visibly float. The in-memory experiment is not fit acceptance. Preserve V54 and keep fit, appearance and release unverified until V55 is directly reviewed."
 }
