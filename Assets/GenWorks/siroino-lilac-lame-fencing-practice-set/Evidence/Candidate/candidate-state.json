@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v60-shorts-body-clearance-constrained-relaxation-20261204",
+  "revision": "v62-shorts-triangle-preserving-body-wrap-20261204",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -20,8 +20,8 @@
   "blockingFindings": [
     {
       "severity": "BLOCKER",
-      "code": "V60_SHORTS_SHELL_VOLUME_AND_IRREGULAR_CONTOUR_REMAINS",
-      "description": "Direct inspection of current V60 front, back, three-quarter, seated, and crouched renders still shows an oversized rounded shorts shell under the overskirt with center/inseam bunching; constrained smoothing has not produced a clean fitted silhouette. It moved 6,184 exclusive vertices and no shared sewn boundaries, converged 0 of 4 panels within 320 iterations, and reached 41.4 mm maximum interior displacement. After all later geometry passes, signed-normal minima were 3.63–3.90 mm instead of the configured 4 mm; per-piece medians were 3.96–4.00 mm and p95 values 10.66–11.47 mm. These are local neutral-mesh vertex measurements, not continuous collision clearance or avatar fit.",
+      "code": "V62_SHORTS_CENTER_BANDING_AND_SHELL_VOLUME_REMAINS",
+      "description": "Direct inspection of the current V62 front, back, three-quarter, seated and crouched renders shows a broad rounded shorts shell with pronounced horizontal center bands and pinched radial folds. The triangle-preserving surface wrap moved 6,184 exclusive interior vertices without collapsing a face and brought most final neutral-pose surface samples close to 4 mm, but it did not produce a visually acceptable sewn shorts silhouette. The lowest final signed-normal vertex offsets remain 3.71–3.90 mm at fixed seams/gusset; p95 is 4.07–4.14 mm on the four panels. These vertex samples do not prove continuous clearance, fit, or pose acceptance.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
@@ -30,34 +30,26 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "f39e63b02a8d4fdbcafbcec58ff84f3f1af319663cf7615d1cc32b0f93320552",
-        "interiorRelaxation": {
-          "method": "body-clearance-constrained-panel-relaxation-v1",
+        "sourceBlendSha256": "969124a2906c3d63a009d32a0a0bbc479b62790e03e9019e268f0f89256e6217",
+        "interiorWrap": {
+          "method": "triangle-preserving-body-surface-wrap-v1",
           "movedExclusiveVertexCount": 6184,
-          "convergedPanelCount": 0,
-          "configuredIterationsPerPanel": 320,
-          "maximumFinalDeltaMm": 1.7204361496747067,
-          "maximumDisplacementMm": 41.39510994647198,
-          "sewnBoundaryVerticesMoved": 0,
-          "clippedVertexCount": 0
-        },
-        "surfaceMeasurement": {
-          "measurementStage": "after-all-declared-geometry-passes-before-mesh-serialization",
-          "configuredNormalClearanceMm": 4,
-          "byPiece": {
+          "triangleLimitedVertexCount": 0,
+          "maximumInteriorDisplacementMm": 1.205659693887226,
+          "finalSignedNormalOffsetByPieceMm": {
             "shorts-back-left": {
               "vertexCount": 1621,
-              "minimumSignedNormalOffsetMm": 3.748174785869196,
-              "medianSignedNormalOffsetMm": 4.000005923444405,
-              "p95SignedNormalOffsetMm": 11.389430685085244,
-              "maximumSignedNormalOffsetMm": 24.336083530215546
+              "minimumSignedNormalOffsetMm": 3.7481817707885057,
+              "medianSignedNormalOffsetMm": 4.00000017543789,
+              "p95SignedNormalOffsetMm": 4.066911008521856,
+              "maximumSignedNormalOffsetMm": 4.422401849978996
             },
             "shorts-back-right": {
               "vertexCount": 1621,
-              "minimumSignedNormalOffsetMm": 3.741968728718348,
-              "medianSignedNormalOffsetMm": 4.000007698778063,
-              "p95SignedNormalOffsetMm": 11.47206558380276,
-              "maximumSignedNormalOffsetMm": 23.188676379504614
+              "minimumSignedNormalOffsetMm": 3.7419681466417387,
+              "medianSignedNormalOffsetMm": 4.000000044044327,
+              "p95SignedNormalOffsetMm": 4.0719966913229655,
+              "maximumSignedNormalOffsetMm": 4.422401849978996
             },
             "shorts-crotch-gusset": {
               "vertexCount": 73,
@@ -68,17 +60,17 @@
             },
             "shorts-front-left": {
               "vertexCount": 1655,
-              "minimumSignedNormalOffsetMm": 3.7010976993769873,
-              "medianSignedNormalOffsetMm": 4.00001514935866,
-              "p95SignedNormalOffsetMm": 10.655618452801718,
-              "maximumSignedNormalOffsetMm": 19.923447845940245
+              "minimumSignedNormalOffsetMm": 3.708677504619118,
+              "medianSignedNormalOffsetMm": 4.000001092208549,
+              "p95SignedNormalOffsetMm": 4.134356142458273,
+              "maximumSignedNormalOffsetMm": 4.588457024510717
             },
             "shorts-front-right": {
               "vertexCount": 1655,
-              "minimumSignedNormalOffsetMm": 3.6300364990893286,
-              "medianSignedNormalOffsetMm": 4.0000091033221,
-              "p95SignedNormalOffsetMm": 11.24142923799809,
-              "maximumSignedNormalOffsetMm": 23.24600064093829
+              "minimumSignedNormalOffsetMm": 3.708678163093282,
+              "medianSignedNormalOffsetMm": 4.000001019448973,
+              "p95SignedNormalOffsetMm": 4.1367099238414085,
+              "maximumSignedNormalOffsetMm": 4.588457024510717
             }
           },
           "grantsFitAcceptance": false
@@ -87,8 +79,8 @@
     },
     {
       "severity": "BLOCKER",
-      "code": "V60_SHOULDER_AND_SLEEVE_BUNCHING_REMAINS",
-      "description": "The directly inspected front, back, neutral, arms-up, and arm-cross views continue to show strong irregular folds and bunching at both shoulders and upper sleeves. The shorts-only trial leaves this separate defect unresolved.",
+      "code": "V62_SHOULDER_AND_SLEEVE_BUNCHING_REMAINS",
+      "description": "The current front, back, neutral, arms-up, and arm-cross views continue to show heavy irregular wrinkling and bunching at the shoulders and upper sleeves. This shorts-only experiment does not change that independent defect.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
@@ -97,29 +89,29 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
         ],
-        "sourceBlendSha256": "f39e63b02a8d4fdbcafbcec58ff84f3f1af319663cf7615d1cc32b0f93320552",
-        "scope": "V60 direct appearance only."
+        "sourceBlendSha256": "969124a2906c3d63a009d32a0a0bbc479b62790e03e9019e268f0f89256e6217",
+        "scope": "V62 direct appearance only."
       }
     },
     {
       "severity": "BLOCKER",
-      "code": "V60_INNER_THIGH_COVERAGE_UNRESOLVED",
-      "description": "The seated and crouched views retain exposed gray avatar surface between the legs and at the central shorts/gusset boundary. Render overlap cannot establish intended coverage, penetration, or sufficient motion clearance.",
+      "code": "V62_INNER_THIGH_COVERAGE_UNRESOLVED",
+      "description": "The seated and crouched frames retain gray avatar surface between the legs and at the central crotch/gusset boundary. Render appearance cannot establish whether this is intended coverage or penetration.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "f39e63b02a8d4fdbcafbcec58ff84f3f1af319663cf7615d1cc32b0f93320552",
-        "scope": "Visual observation only; penetration, coverage and fit unmeasured."
+        "sourceBlendSha256": "969124a2906c3d63a009d32a0a0bbc479b62790e03e9019e268f0f89256e6217",
+        "scope": "Visual observation only; penetration, fit, and motion clearance unmeasured."
       }
     },
     {
       "severity": "BLOCKER",
       "code": "FIT_RUNTIME_AND_RELEASE_UNVERIFIED",
-      "description": "V60 is a disposable construction prototype. Measured fit, continuous collision clearance, pose acceptance, cloth/material response, avatar Shape-Key compatibility, Unity integration, VRChat runtime, and customer release remain unverified independent gates.",
+      "description": "This is a disposable mesh construction trial. Measured avatar fit, continuous clearance/collision, pose acceptance, cloth/material response, Shape-Key compatibility, Unity integration, VRChat runtime, and customer release remain unverified independent gates.",
       "evidence": {
-        "scope": "Not evaluated by direct image inspection or neutral-pose local mesh measurement."
+        "scope": "Not evaluated by the direct appearance review or local neutral-pose vertex measurements."
       }
     }
   ],

@@ -1230,6 +1230,8 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         "harmonic-sewn-boundary-interpolation-v1",
         "bounded-sewn-panel-interior-relaxation-v1",
         "body-clearance-constrained-panel-relaxation-v1",
+        "body-surface-wrap-exclusive-panel-interiors-v1",
+        "triangle-preserving-body-surface-wrap-v1",
     }:
         raise ValueError("Unknown sewn-panel interior reconstruction method")
     piece_ids = spec.get("pieceIds")
@@ -1240,7 +1242,11 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
     normal_clearance = spec.get("normalClearanceM")
     body_tree = None
     body_name = None
-    if method == "body-clearance-constrained-panel-relaxation-v1":
+    if method in {
+        "body-clearance-constrained-panel-relaxation-v1",
+        "body-surface-wrap-exclusive-panel-interiors-v1",
+        "triangle-preserving-body-surface-wrap-v1",
+    }:
         from mathutils.bvhtree import BVHTree
 
         if not isinstance(body_objects, list) or not target_path:
@@ -1347,41 +1353,105 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
 
         positions = {vertex: original[vertex].copy() for vertex in piece_vertices}
         converged = False
-        for iteration in range(1, iterations + 1):
+        triangle_limited_vertex_count = 0
+        if method == "triangle-preserving-body-surface-wrap-v1":
+            incident_faces = {
+                vertex: [face for face in selected_faces if vertex in face]
+                for vertex in interior
+            }
             maximum_delta = 0.0
-            step_positions = (
-                {vertex: point.copy() for vertex, point in positions.items()}
-                if body_tree is not None else positions
-            )
             for vertex in interior:
-                neighbors = [index for index in adjacency[vertex] if index in piece_vertices]
-                if not neighbors:
-                    raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
-                target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
-                candidate = positions[vertex] + (target - positions[vertex]) * relaxation_strength
+                nearest, normal, _, distance = body_tree.find_nearest(original[vertex])
+                if (nearest is None or normal is None or distance is None
+                        or not math.isfinite(distance) or normal.length < .99):
+                    raise ValueError(
+                        f"{piece_id} triangle-preserving body wrap failed at sewn vertex {vertex}"
+                    )
+                target = nearest + normal * normal_clearance
+                accepted = None
+                fraction = 1.0
+                for _ in range(25):
+                    candidate = positions[vertex].lerp(target, fraction)
+                    preserves_faces = True
+                    for face in incident_faces[vertex]:
+                        points = [candidate if index == vertex else positions[index] for index in face]
+                        first, second, third = points
+                        trial_normal = (second - first).cross(third - first)
+                        reference = [original[index] for index in face]
+                        ref_normal = (reference[1] - reference[0]).cross(reference[2] - reference[0])
+                        if (trial_normal.length <= 2e-12
+                                or trial_normal.dot(ref_normal) <= 0.0):
+                            preserves_faces = False
+                            break
+                    if preserves_faces:
+                        accepted = candidate
+                        break
+                    fraction *= 0.5
+                if accepted is None:
+                    triangle_limited_vertex_count += 1
+                    continue
+                maximum_delta = max(
+                    maximum_delta, (accepted - positions[vertex]).length
+                )
+                positions[vertex] = accepted
+            converged = triangle_limited_vertex_count == 0
+            total_iterations += 1
+        elif method == "body-surface-wrap-exclusive-panel-interiors-v1":
+            maximum_delta = 0.0
+            for vertex in interior:
+                nearest, normal, _, distance = body_tree.find_nearest(original[vertex])
+                if (nearest is None or normal is None or distance is None
+                        or not math.isfinite(distance) or normal.length < .99):
+                    raise ValueError(
+                        f"{piece_id} direct body wrap failed at sewn vertex {vertex}"
+                    )
+                candidate = nearest + normal * normal_clearance
+                if any(not math.isfinite(float(component)) for component in candidate):
+                    raise ValueError(
+                        f"{piece_id} direct body wrap produced nonfinite vertex {vertex}"
+                    )
+                maximum_delta = max(
+                    maximum_delta, (candidate - original[vertex]).length
+                )
+                positions[vertex] = candidate
+            converged = True
+            total_iterations += 1
+        else:
+            for iteration in range(1, iterations + 1):
+                maximum_delta = 0.0
+                step_positions = (
+                    {vertex: point.copy() for vertex, point in positions.items()}
+                    if body_tree is not None else positions
+                )
+                for vertex in interior:
+                    neighbors = [index for index in adjacency[vertex] if index in piece_vertices]
+                    if not neighbors:
+                        raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
+                    target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
+                    candidate = positions[vertex] + (target - positions[vertex]) * relaxation_strength
+                    if body_tree is not None:
+                        nearest, normal, _, distance = body_tree.find_nearest(candidate)
+                        if (nearest is None or normal is None or distance is None
+                                or not math.isfinite(distance) or normal.length < .99):
+                            raise ValueError(
+                                f"{piece_id} body-clearance projection failed at sewn vertex {vertex}"
+                            )
+                        signed_offset = (candidate - nearest).dot(normal)
+                        if not math.isfinite(signed_offset):
+                            raise ValueError(
+                                f"{piece_id} body-clearance projection is nonfinite at sewn vertex {vertex}"
+                            )
+                        if signed_offset < normal_clearance:
+                            candidate = nearest + normal * normal_clearance
+                    delta = (candidate - positions[vertex]).length
+                    maximum_delta = max(maximum_delta, delta)
+                    step_positions[vertex] = candidate
                 if body_tree is not None:
-                    nearest, normal, _, distance = body_tree.find_nearest(candidate)
-                    if (nearest is None or normal is None or distance is None
-                            or not math.isfinite(distance) or normal.length < .99):
-                        raise ValueError(
-                            f"{piece_id} body-clearance projection failed at sewn vertex {vertex}"
-                        )
-                    signed_offset = (candidate - nearest).dot(normal)
-                    if not math.isfinite(signed_offset):
-                        raise ValueError(
-                            f"{piece_id} body-clearance projection is nonfinite at sewn vertex {vertex}"
-                        )
-                    if signed_offset < normal_clearance:
-                        candidate = nearest + normal * normal_clearance
-                delta = (candidate - positions[vertex]).length
-                maximum_delta = max(maximum_delta, delta)
-                step_positions[vertex] = candidate
-            if body_tree is not None:
-                positions = step_positions
-            if maximum_delta <= tolerance:
-                converged = True
-                total_iterations += iteration
-                break
+                    positions = step_positions
+                if maximum_delta <= tolerance:
+                    converged = True
+                    total_iterations += iteration
+                    break
         if not converged and method == "harmonic-sewn-boundary-interpolation-v1":
             raise ValueError(f"{piece_id} harmonic interpolation did not converge")
         if not converged:
@@ -1391,8 +1461,9 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         piece_results.append({
             "pieceId": piece_id,
             "converged": converged,
-            "iterations": iteration if converged else iterations,
-            "maximumFinalDeltaM": maximum_delta,
+            "iterations": 1 if method in {"body-surface-wrap-exclusive-panel-interiors-v1", "triangle-preserving-body-surface-wrap-v1"} else (iteration if converged else iterations),
+            "maximumFinalDeltaM": 0.0 if method == "body-surface-wrap-exclusive-panel-interiors-v1" else maximum_delta,
+            "triangleLimitedVertexCount": triangle_limited_vertex_count,
         })
         for vertex in interior:
             requested = positions[vertex] - original[vertex]
@@ -1442,12 +1513,21 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         "normalClearanceM": normal_clearance if body_tree is not None else None,
         "bodyObject": body_name,
         "converged": all(result["converged"] for result in piece_results),
-        "terminationReason": "tolerance-reached" if all(result["converged"] for result in piece_results) else "configured-iteration-budget-reached",
+        "terminationReason": (
+            "direct-surface-projection-completed"
+            if method == "body-surface-wrap-exclusive-panel-interiors-v1"
+            else "local-triangle-backoff-completed"
+            if method == "triangle-preserving-body-surface-wrap-v1"
+            else "tolerance-reached"
+            if all(result["converged"] for result in piece_results)
+            else "configured-iteration-budget-reached"
+        ),
         "maximumFinalDeltaM": max(result["maximumFinalDeltaM"] for result in piece_results),
         "pieceResults": piece_results,
         "maximumDisplacementM": max(record["displacementM"] for record in moved_records),
         "maximumRequestedDisplacementM": maximum_requested_displacement,
         "clippedVertexCount": clipped_vertex_count,
+        "triangleLimitedVertexCount": sum(item["triangleLimitedVertexCount"] for item in piece_results),
         "minimumTriangleAreaM2": minimum_area,
         "sewnBoundaryVerticesMoved": 0,
         "beforeVerticesSha256": hashlib.sha256(before.encode()).hexdigest(),

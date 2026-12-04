@@ -9239,18 +9239,18 @@
     "grantsFitAcceptance": false
   },
   "panelInteriorReconstruction": {
-    "method": "body-clearance-constrained-panel-relaxation-v1",
+    "method": "triangle-preserving-body-surface-wrap-v1",
     "pieceIds": [
       "shorts-front-left",
       "shorts-front-right",
       "shorts-back-left",
       "shorts-back-right"
     ],
-    "maxIterations": 320,
+    "maxIterations": 1,
     "toleranceM": 0.00005,
     "maximumDisplacementM": 0.045,
-    "relaxationStrength": 0.04,
+    "relaxationStrength": 1.0,
     "normalClearanceM": 0.004,
-    "evidenceBoundary": "V60 single construction trial: use Jacobi-style relaxation only on exclusive shorts-panel interior vertices and project each relaxation step outward to at least 4 mm along the measured avatar surface normal. Shared boundary vertices and crotch/inseam/gusset anchors remain fixed; triangle collapse still rejects, and any cumulative interior displacement over 45 mm rejects instead of clipping. This is a bounded shell-shaping hypothesis, not minimum-collision clearance, fit, coverage, motion, appearance, or release acceptance."
+    "evidenceBoundary": "V62 single construction trial: wrap exclusive shorts-panel interior vertices toward the measured avatar surface at a 4 mm normal offset, using per-vertex backoff only when the proposed move would flip or collapse an incident sewn triangle. Shared panel boundaries and crotch/inseam/gusset anchors remain fixed; any move over 45 mm or any final degenerate triangle rejects the build. Backed-off vertices are retained as explicit clearance misses in the final measurement; no clearance, fit, coverage, motion, appearance, or release acceptance is implied."
   }
 }
