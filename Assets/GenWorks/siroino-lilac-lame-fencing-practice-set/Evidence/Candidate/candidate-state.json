@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v63-shorts-clearance-constrained-seam-preserving-fairing-20261204",
+  "revision": "v64-measured-hip-thigh-rise-ease-20261204",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -20,8 +20,8 @@
   "blockingFindings": [
     {
       "severity": "BLOCKER",
-      "code": "V63_SHORTS_BULK_AND_CENTER_BANDING_REMAINS",
-      "description": "Direct inspection of the current V63 front, back, three-quarter, seated, and crouched renders shows a bulky rounded shorts shell below the overskirt, visible center banding/pinching, and uneven surface distribution. The clearance-constrained fairing preserves shared seams and reports no collapsed triangles, but the rendered sewn silhouette remains visibly unacceptable. Diagnostic neutral-pose signed-normal vertex samples per shorts panel have minima 3.67–3.90 mm, medians about 4.00 mm, p95 5.83–6.98 mm, and maxima 20.70–20.95 mm; 89 vertices were triangle-limited. These sparse vertex samples do not demonstrate continuous clearance, fit, or pose acceptance.",
+      "code": "V64_SHORTS_CENTER_BANDING_AND_BULKY_SHELL_REMAINS",
+      "description": "Direct inspection of the current V64 front, back, seated, and crouched renders shows the shorts still form a broad rounded shell below the overskirt. The center has stacked horizontal bands and pinched vertical folds, and the seated/crouched views preserve the protruding silhouette. The source-shaped rise contour and removal of V63 fairing did not yield an acceptable visible shorts profile.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
@@ -30,52 +30,49 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "f2ba5fab504e96fe62f4d3fc7804a1566f4fd7c0e307306674583734d7b9030a",
-        "interiorFairing": {
-          "method": "triangle-preserving-wrap-and-clearance-fairing-v1",
-          "iterations": 196,
-          "converged": false,
-          "triangleLimitedVertexCount": 89,
-          "maximumDisplacementMm": 27.677928359220754,
-          "finalSignedNormalOffsetMmByPiece": {
-            "shorts-back-left": {
-              "minimum": 3.7696315685025183,
-              "median": 4.000003403234587,
-              "p95": 5.9229154721833766,
-              "maximum": 20.729679919895716
-            },
-            "shorts-back-right": {
-              "minimum": 3.7481817707885057,
-              "median": 4.000003740657121,
-              "p95": 6.977315410040319,
-              "maximum": 20.697937361546792
-            },
-            "shorts-crotch-gusset": {
-              "minimum": 3.901941076037474,
-              "median": 3.9584794685652014,
-              "p95": 4.060536821270944,
-              "maximum": 4.104700893549307
-            },
-            "shorts-front-left": {
-              "minimum": 3.6698989279102534,
-              "median": 4.000004529189027,
-              "p95": 6.024459918080538,
-              "maximum": 20.951516450111285
-            },
-            "shorts-front-right": {
-              "minimum": 3.708684682351304,
-              "median": 4.000004500994692,
-              "p95": 5.829105025185299,
-              "maximum": 20.901710777252447
-            }
+        "sourceBlendSha256": "2cceacb8490e151b2c44abb3a63ac005a10cdb7f2cfd12b9da5b3f72c2bd5f3d",
+        "profileChange": "Four mirrored shorts rise panels target measured Neutral UpperLeg_L.head and Hips.head circumferences with an explicit approximate 4 mm radial support addition; no interior fairing was applied.",
+        "signedNormalVertexSamplesMm": {
+          "shorts-back-left": {
+            "minimumMm": 3.856538576656021,
+            "medianMm": 4.140325705520809,
+            "p95Mm": 4.29901046663872,
+            "maximumMm": 4.388692598951138
+          },
+          "shorts-back-right": {
+            "minimumMm": 3.856540031847544,
+            "medianMm": 4.142045509070158,
+            "p95Mm": 4.300028143916279,
+            "maximumMm": 4.388692598951138
+          },
+          "shorts-crotch-gusset": {
+            "minimumMm": 3.901941076037474,
+            "medianMm": 3.9584794685652014,
+            "p95Mm": 4.060536821270944,
+            "maximumMm": 4.104700893549307
+          },
+          "shorts-front-left": {
+            "minimumMm": 3.835838370378042,
+            "medianMm": 4.101012253158842,
+            "p95Mm": 4.44783942293725,
+            "maximumMm": 4.554403929208917
+          },
+          "shorts-front-right": {
+            "minimumMm": 3.835838370378042,
+            "medianMm": 4.098833716852823,
+            "p95Mm": 4.44909674115479,
+            "maximumMm": 4.554403929208917
           }
-        }
+        },
+        "measurementBoundary": "6,259 final shorts vertices in the neutral prototype before serialization; nearest-face/signed-normal vertex samples only, not a continuous collision or fit measure.",
+        "sewnTopologyValid": true,
+        "degenerateTriangles": 0
       }
     },
     {
       "severity": "BLOCKER",
-      "code": "V63_SHOULDER_AND_SLEEVE_BUNCHING_REMAINS",
-      "description": "Current front, back, neutral, arms-up, and arm-cross views retain pronounced irregular wrinkling and bunching at shoulders and upper sleeves. This shorts-only revision does not change that independent visual defect.",
+      "code": "V64_SHOULDER_AND_SLEEVE_BUNCHING_REMAINS",
+      "description": "Front, back, neutral, arms-up, and arm-cross views retain strong irregular shoulder and upper-sleeve gathering. The shorts contour revision does not address that separate defect.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
@@ -84,27 +81,27 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
         ],
-        "sourceBlendSha256": "f2ba5fab504e96fe62f4d3fc7804a1566f4fd7c0e307306674583734d7b9030a",
-        "scope": "V63 direct appearance observation only."
+        "sourceBlendSha256": "2cceacb8490e151b2c44abb3a63ac005a10cdb7f2cfd12b9da5b3f72c2bd5f3d",
+        "scope": "Direct appearance observation only."
       }
     },
     {
       "severity": "BLOCKER",
-      "code": "V63_INNER_THIGH_COVERAGE_UNRESOLVED",
-      "description": "The seated and crouched renders show gray avatar surface through/around the inner-thigh and central crotch/gusset region. Appearance alone cannot determine whether this is intentional coverage or mesh penetration.",
+      "code": "V64_INNER_THIGH_COVERAGE_UNRESOLVED",
+      "description": "Seated and crouched views show gray avatar surface through/around the inner-thigh and center crotch/gusset area. Render appearance cannot determine intentional coverage versus penetration.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "f2ba5fab504e96fe62f4d3fc7804a1566f4fd7c0e307306674583734d7b9030a",
-        "scope": "Visual observation only; penetration, fit, and motion clearance unmeasured."
+        "sourceBlendSha256": "2cceacb8490e151b2c44abb3a63ac005a10cdb7f2cfd12b9da5b3f72c2bd5f3d",
+        "scope": "Coverage, penetration, and motion clearance remain unmeasured."
       }
     },
     {
       "severity": "BLOCKER",
       "code": "FIT_RUNTIME_AND_RELEASE_UNVERIFIED",
-      "description": "This remains an editable construction-input prototype. Measured avatar fit, continuous clearance/collision, pose acceptance, cloth/material response, deform weights, Shape-Key compatibility, Unity integration, VRChat runtime, UV creation, customer packaging, and release remain separate unverified gates.",
+      "description": "This remains an editable construction-input prototype. Avatar fit, continuous clearance/collision, pose acceptance, cloth/material response, deform weights, non-neutral Shape-Key compatibility, Unity integration, VRChat runtime, UV creation, customer packaging, and release remain unverified separate gates.",
       "evidence": {
         "scope": "Not established by this direct appearance review or neutral-pose vertex samples."
       }

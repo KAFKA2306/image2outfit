@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v63-shorts-clearance-constrained-seam-preserving-fairing-20261204",
+  "designRevision": "v64-measured-hip-thigh-rise-ease-20261204",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -62,7 +62,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V57 is a restrained follow-up to V56, which introduced two shorts non-manifold edges during sewn-mesh preflight. It raises the outer leg-opening contour by at most 5 mm with mirrored front/back/left/right edits and unchanged crotch/inseam anchors. A 25 mm lift is rejected; topology and appearance remain unverified."
+      "reason": "Four mirrored shorts panels are revised at the measured Neutral UpperLeg_L.head and Hips.head cross-sections. The 4 mm radial support perimeter is estimated from the recorded body contours. The generated construction remains a disposable hypothesis; fit, clearance, Shape Keys, and movement remain unverified."
     },
     {
       "componentId": "inserted-crotch-gusset",
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V62 directly reached approximately 4 mm on most final shorts surface samples without triangle collapse, but its rendered panels showed pronounced center banding and pinched folds. V63 retains the body wrap and immutable seams, then adds a short, clearance-constrained Jacobi fairing pass over only the four shorts-panel interiors. Every move keeps 4 mm clearance or backs off when the adjacent sewn triangles would invert or collapse; the 45 mm movement and final-face checks still reject. This is a disposable smoothing hypothesis, not fit or continuous collision acceptance. Inspect the newly weighted render set; sleeve deformation remains separate."
+    "review": "V64 replaces the non-converged panel fairing with symmetric changes to the four sewn shorts rise contours. The two width targets derive from the current Neutral avatar section perimeters plus the explicit 4 mm radial-support estimate. No new nearest-surface or fairing pass is introduced. Directly inspect the regenerated seated, crouched, and neutral views; only the construction-input prototype is in scope."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "09f27eb616160f98a08a6bbb21531b74975c5b1d53c80328ea6f5c4d2784ab95",
+        "evidenceSha256": "398d5a414f97d7b5b9e20c44da6d133174c79a8ea46bf05b19099b216d635a06",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
