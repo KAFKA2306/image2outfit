@@ -870,6 +870,93 @@ def place_on_measured_upper_surface(
             "bodyFacesCopied": False, "garmentFacesRemoved": 0, "grantsFitAcceptance": False}
 
 
+def measure_final_short_surface(mesh, body_objects, pose, target_path):
+    """Summarize final shorts distances after every declared geometry pass.
+
+    The earlier placement report describes vertices immediately after that
+    operation. Later panel, skirt, waistband, or fold passes can move those
+    coordinates again, so this measures the exact positions about to be
+    serialized. Nearest-surface distance is diagnostic only, not fit or
+    collision acceptance.
+    """
+    import math
+    from collections import defaultdict
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    spec = pose
+    for key in "upperSurfacePlacement.shortsSurfacePlacement".split("."):
+        if not isinstance(spec, dict):
+            spec = None
+            break
+        spec = spec.get(key)
+    if spec is None:
+        return {"applied": False, "reason": "not-declared"}
+    if digest(target_path) != pose["targetSourceSha256"]:
+        raise ValueError("Final shorts surface measurement target source is stale")
+    bodies = [o for o in body_objects if o.type == "MESH" and o.name.startswith(spec["bodyMeshNamePrefix"])]
+    if len(bodies) != 1:
+        raise ValueError("Final shorts surface measurement requires one explicit target body")
+    body = bodies[0]
+    shape_values = {k.name: float(k.value) for k in body.data.shape_keys.key_blocks} if body.data.shape_keys else {}
+    if any(abs(v) > 1e-8 for v in shape_values.values()):
+        raise ValueError("Final shorts surface measurement requires zero-valued target Shape Keys")
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    data = evaluated.to_mesh()
+    try:
+        data.calc_loop_triangles()
+        coordinates = [evaluated.matrix_world @ vertex.co for vertex in data.vertices]
+        triangles = [tuple(triangle.vertices) for triangle in data.loop_triangles]
+    finally:
+        evaluated.to_mesh_clear()
+    tree = BVHTree.FromPolygons(coordinates, triangles, all_triangles=True)
+    owners = defaultdict(set)
+    for face, piece in zip(mesh["faces"], mesh["facePieceIds"]):
+        for index in face:
+            owners[index].add(piece)
+    selected = set(spec["pieceIds"])
+    if not selected.issubset(set(mesh["facePieceIds"])):
+        raise ValueError("Final shorts surface measurement pieces are missing")
+    distances, signed_offsets = defaultdict(list), defaultdict(list)
+    sample_count = 0
+    for index, pieces in sorted(owners.items()):
+        matching = sorted(pieces.intersection(selected))
+        if not matching:
+            continue
+        point = Vector(mesh["vertices"][index])
+        nearest, normal, _, distance = tree.find_nearest(point)
+        if nearest is None or normal is None or distance is None or not math.isfinite(distance):
+            raise ValueError(f"Final shorts surface measurement failed at sewn vertex {index}")
+        signed = (point-nearest).dot(normal)
+        if not math.isfinite(signed):
+            raise ValueError(f"Final shorts signed normal measurement is nonfinite at sewn vertex {index}")
+        sample_count += 1
+        for piece in matching:
+            distances[piece].append(float(distance))
+            signed_offsets[piece].append(float(signed))
+
+    def percentile(sorted_values, fraction):
+        return sorted_values[min(len(sorted_values)-1, round((len(sorted_values)-1)*fraction))]
+
+    def summarize(values, signed_values):
+        values, signed_values = sorted(values), sorted(signed_values)
+        if not values:
+            raise ValueError("Final shorts surface measurement produced an empty piece")
+        return {"vertexCount": len(values),
+                "nearestDistanceM": {"min": values[0], "p50": percentile(values, .5),
+                                     "p95": percentile(values, .95), "max": values[-1]},
+                "signedNormalOffsetM": {"min": signed_values[0], "p50": percentile(signed_values, .5),
+                                        "p95": percentile(signed_values, .95), "max": signed_values[-1]}}
+
+    return {"applied": True, "measurementStage": "after-all-declared-geometry-passes-before-mesh-serialization",
+            "targetSourceSha256": digest(target_path), "bodyObject": body.name,
+            "targetShapeKeyValues": shape_values, "vertexCount": sample_count,
+            "configuredNormalClearanceM": spec["normalClearanceM"],
+            "byPiece": {piece: summarize(values, signed_offsets[piece]) for piece, values in sorted(distances.items())},
+            "diagnosticBoundary": "Nearest-surface and signed-normal distances measure the exact final shorts vertices only. They do not establish minimum collision clearance, avatar fit, pose coverage, material response, or runtime acceptance.",
+            "grantsFitAcceptance": False, "grantsVisualAcceptance": False}
+
+
 def split_declared_skirt_creases(mesh, pose):
     """Cut canonical skirt/band faces at fold extrema before body placement."""
     import bmesh
@@ -1324,6 +1411,9 @@ def main():
         waistband_pose = dict(pose, bodyContourPlacement=pose["waistbandContourPlacement"])
         waistband_evidence = place_on_measured_contours(mesh, body_objects, waistband_pose, resolve(job["targetSourcePath"]), angular_source_vertices=native_angular_vertices)
     fold_evidence = place_declared_skirt_folds(mesh, pose, native_angular_vertices)
+    final_shorts_evidence = measure_final_short_surface(
+        mesh, body_objects, pose, resolve(job["targetSourcePath"])
+    )
     data = bpy.data.meshes.new(job["id"] + "-sewn-surface")
     data.from_pydata(mesh["vertices"], [], mesh["faces"])
     data.update()
@@ -1380,6 +1470,7 @@ def main():
         "measuredContourPlacement": contour_evidence,
         "measuredUpperSurfacePlacement": upper_surface_evidence,
         "measuredShortsSurfacePlacement": shorts_surface_evidence,
+        "finalShortSurfaceMeasurement": final_shorts_evidence,
         "sewnPanelInteriorReconstruction": panel_interior_evidence,
         "measuredSkirtEnvelopePlacement": skirt_envelope_evidence,
         "measuredCollarPlacement": collar_evidence,
