@@ -475,6 +475,15 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
     else:
         build_environment = dict(prepared.environment)
         build_environment["IMAGE2OUTFIT_RUN_ID"] = str(run_id)
+        private_build_report = candidate_contract.path(
+            ".image2outfit/products/"
+            + str(job["id"])
+            + "/build/private-build-report.json"
+        )
+        build_environment["IMAGE2OUTFIT_PRIVATE_BUILD_REPORT_PATH"] = str(
+            private_build_report
+        )
+        build_environment["IMAGE2OUTFIT_BUILD_INVOCATION_ID"] = str(run_id)
         if job.get("garmentPipeline", {}).get("meshSource") == "garmentcode-boxmesh":
             try:
                 mesh_path, mesh_sha256, source_sequence = sewn_mesh_exchange(job)
