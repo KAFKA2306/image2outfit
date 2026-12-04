@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v59-shorts-sewn-interior-relaxation-trial-20261204",
+  "designRevision": "v60-shorts-body-clearance-constrained-relaxation-20261204",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V58 was directly rejected: the final sewn-short surface remained bulky with center banding even though the final serialized builder mesh measured 4.10–4.14 mm median and 4.30–4.47 mm p95 nearest-body distance. V59 changes only the post-placement, sewn-boundary-constrained interior relaxation for the four shorts panels; it leaves the shared crotch/inseam/gusset seam vertices fixed, retains 4 mm normal clearance and all triangle-collapse checks, and does not claim fit or appearance acceptance. Directly inspect the newly rendered five-view and pose set; sleeve deformation remains a separate trial."
+    "review": "V59 was directly rejected: the final shorts shell retained center banding and measured signed-normal offsets below 4 mm after interior relaxation. V60 changes only the four sewn shorts-panel interior shaping method: each interior averaging step is constrained outward to the measured body normal at 4 mm, while the sewn panel boundary and gusset/inseam anchors stay fixed. A cumulative move above 45 mm and any triangle collapse reject the build. This disposable geometry trial cannot establish minimum collision clearance, fit, appearance acceptance, or release; directly inspect the new five-view and six-pose render set. Sleeve deformation remains separate."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "afef6bab17cd0d4919afcb7eaf0a467504e0af8d6fe6402d1c965da68b9858ad",
+        "evidenceSha256": "fb4acbb74d71d36452b09baf750d915e56e776a1f67799cb04f65be6dade18d4",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

@@ -9239,17 +9239,18 @@
     "grantsFitAcceptance": false
   },
   "panelInteriorReconstruction": {
-    "method": "bounded-sewn-panel-interior-relaxation-v1",
+    "method": "body-clearance-constrained-panel-relaxation-v1",
     "pieceIds": [
       "shorts-front-left",
       "shorts-front-right",
       "shorts-back-left",
       "shorts-back-right"
     ],
-    "maxIterations": 32,
+    "maxIterations": 320,
     "toleranceM": 0.00005,
-    "maximumDisplacementM": 0.012,
-    "relaxationStrength": 0.22,
-    "evidenceBoundary": "V59 single construction trial: relax only exclusive interior vertices of the four sewn shorts panels after measured-body placement; shared boundary vertices, crotch/inseam/gusset anchors, the 4 mm placement clearance, and triangle-collapse rejection remain unchanged. A displacement beyond 12 mm rejects the trial; direct appearance, fit, coverage, collision, motion and release remain unverified."
+    "maximumDisplacementM": 0.045,
+    "relaxationStrength": 0.04,
+    "normalClearanceM": 0.004,
+    "evidenceBoundary": "V60 single construction trial: use Jacobi-style relaxation only on exclusive shorts-panel interior vertices and project each relaxation step outward to at least 4 mm along the measured avatar surface normal. Shared boundary vertices and crotch/inseam/gusset anchors remain fixed; triangle collapse still rejects, and any cumulative interior displacement over 45 mm rejects instead of clipping. This is a bounded shell-shaping hypothesis, not minimum-collision clearance, fit, coverage, motion, appearance, or release acceptance."
   }
 }

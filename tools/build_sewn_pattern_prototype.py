@@ -1214,7 +1214,7 @@ def place_declared_skirt_folds(mesh, pose, native_vertices):
             "grantsFitAcceptance": False, "grantsVisualAcceptance": False}
 
 
-def reconstruct_sewn_panel_interiors(mesh, pose):
+def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=None):
     """Harmonically place exclusive panel vertices inside their sewn boundary."""
     import hashlib
     import json
@@ -1229,6 +1229,7 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
     if method not in {
         "harmonic-sewn-boundary-interpolation-v1",
         "bounded-sewn-panel-interior-relaxation-v1",
+        "body-clearance-constrained-panel-relaxation-v1",
     }:
         raise ValueError("Unknown sewn-panel interior reconstruction method")
     piece_ids = spec.get("pieceIds")
@@ -1236,6 +1237,40 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
     tolerance = spec.get("toleranceM")
     max_displacement = spec.get("maximumDisplacementM")
     relaxation_strength = spec.get("relaxationStrength", 1.0)
+    normal_clearance = spec.get("normalClearanceM")
+    body_tree = None
+    body_name = None
+    if method == "body-clearance-constrained-panel-relaxation-v1":
+        from mathutils.bvhtree import BVHTree
+
+        if not isinstance(body_objects, list) or not target_path:
+            raise ValueError("Body-constrained panel relaxation requires explicit body inputs")
+        shorts_spec = pose.get("upperSurfacePlacement", {}).get("shortsSurfacePlacement", {})
+        if digest(target_path) != pose.get("targetSourceSha256"):
+            raise ValueError("Body-constrained panel relaxation target source is stale")
+        bodies = [
+            obj for obj in body_objects
+            if obj.type == "MESH" and obj.name.startswith(shorts_spec.get("bodyMeshNamePrefix", ""))
+        ]
+        if len(bodies) != 1:
+            raise ValueError("Body-constrained panel relaxation requires one explicit target body")
+        body = bodies[0]
+        shape_values = {
+            key.name: float(key.value)
+            for key in body.data.shape_keys.key_blocks
+        } if body.data.shape_keys else {}
+        if any(abs(value) > 1e-8 for value in shape_values.values()):
+            raise ValueError("Body-constrained panel relaxation requires zero-valued target Shape Keys")
+        evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        data = evaluated.to_mesh()
+        try:
+            data.calc_loop_triangles()
+            coordinates = [evaluated.matrix_world @ vertex.co for vertex in data.vertices]
+            triangles = [tuple(triangle.vertices) for triangle in data.loop_triangles]
+        finally:
+            evaluated.to_mesh_clear()
+        body_tree = BVHTree.FromPolygons(coordinates, triangles, all_triangles=True)
+        body_name = body.name
     if (
         not isinstance(piece_ids, list)
         or not piece_ids
@@ -1255,6 +1290,11 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
         or isinstance(relaxation_strength, bool)
         or not math.isfinite(relaxation_strength)
         or not 0 < relaxation_strength <= 1
+        or (method == "body-clearance-constrained-panel-relaxation-v1"
+            and (not isinstance(normal_clearance, (int, float))
+                 or isinstance(normal_clearance, bool)
+                 or not math.isfinite(normal_clearance)
+                 or normal_clearance <= 0))
     ):
         raise ValueError("Invalid sewn-panel interior reconstruction bounds")
 
@@ -1309,13 +1349,35 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
         converged = False
         for iteration in range(1, iterations + 1):
             maximum_delta = 0.0
+            step_positions = (
+                {vertex: point.copy() for vertex, point in positions.items()}
+                if body_tree is not None else positions
+            )
             for vertex in interior:
                 neighbors = [index for index in adjacency[vertex] if index in piece_vertices]
                 if not neighbors:
                     raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
                 target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
-                maximum_delta = max(maximum_delta, (target - positions[vertex]).length)
-                positions[vertex] += (target - positions[vertex]) * relaxation_strength
+                candidate = positions[vertex] + (target - positions[vertex]) * relaxation_strength
+                if body_tree is not None:
+                    nearest, normal, _, distance = body_tree.find_nearest(candidate)
+                    if (nearest is None or normal is None or distance is None
+                            or not math.isfinite(distance) or normal.length < .99):
+                        raise ValueError(
+                            f"{piece_id} body-clearance projection failed at sewn vertex {vertex}"
+                        )
+                    signed_offset = (candidate - nearest).dot(normal)
+                    if not math.isfinite(signed_offset):
+                        raise ValueError(
+                            f"{piece_id} body-clearance projection is nonfinite at sewn vertex {vertex}"
+                        )
+                    if signed_offset < normal_clearance:
+                        candidate = nearest + normal * normal_clearance
+                delta = (candidate - positions[vertex]).length
+                maximum_delta = max(maximum_delta, delta)
+                step_positions[vertex] = candidate
+            if body_tree is not None:
+                positions = step_positions
             if maximum_delta <= tolerance:
                 converged = True
                 total_iterations += iteration
@@ -1344,7 +1406,7 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
                     f"{piece_id} interior vertex {vertex} displacement "
                     f"{requested_displacement:.6f} m exceeds {max_displacement:.6f} m"
                 )
-            if clipped:
+            if clipped and method == "bounded-sewn-panel-interior-relaxation-v1":
                 positions[vertex] = (
                     original[vertex]
                     + requested * (max_displacement / requested_displacement)
@@ -1377,6 +1439,8 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
         "movedExclusiveVertexCount": len(moved_records),
         "iterations": total_iterations,
         "relaxationStrength": relaxation_strength,
+        "normalClearanceM": normal_clearance if body_tree is not None else None,
+        "bodyObject": body_name,
         "converged": all(result["converged"] for result in piece_results),
         "terminationReason": "tolerance-reached" if all(result["converged"] for result in piece_results) else "configured-iteration-budget-reached",
         "maximumFinalDeltaM": max(result["maximumFinalDeltaM"] for result in piece_results),
@@ -1448,7 +1512,9 @@ def main():
         placement_key="upperSurfacePlacement.shortsSurfacePlacement",
     )
     trace_stage("shorts-surface")
-    panel_interior_evidence = reconstruct_sewn_panel_interiors(mesh, pose)
+    panel_interior_evidence = reconstruct_sewn_panel_interiors(
+        mesh, pose, body_objects=body_objects, target_path=resolve(job["targetSourcePath"])
+    )
     skirt_envelope_evidence = {"applied": False}
     native_angular_vertices = [list(point) for point in mesh["vertices"]]
     if "skirtEnvelopePlacement" in pose:
