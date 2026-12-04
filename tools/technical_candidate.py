@@ -130,12 +130,102 @@ def sewn_mesh_exchange(job: dict[str, Any]) -> tuple[Path, str, int]:
     )
 
 
+def pipeline_skin_export_exchange(
+    job: dict[str, Any],
+) -> tuple[Path, Path, dict[str, Any], int]:
+    """Resolve the exact post-skin assets recorded by the product checkpoint.
+
+    The GarmentCode product builder intentionally produces an unweighted visual
+    prototype and exits nonzero. Candidate validation must consume the later
+    skin/export stage instead of treating that prototype script as the final
+    product build. Its UNVERIFIED fit disposition remains explicitly separate
+    from technical skin/export evidence.
+    """
+    pipeline = job.get("garmentPipeline")
+    if not isinstance(pipeline, dict) or pipeline.get("meshSource") != "garmentcode-boxmesh":
+        raise ValueError("job does not declare the GarmentCode BoxMesh source")
+
+    state_path = ROOT / ".image2outfit" / "products" / str(job["id"]) / "pipeline-state.json"
+    state = candidate_contract.read(state_path)
+    if state.get("product_id") != job.get("id") or state.get("status") != "EXECUTED":
+        raise ValueError("an executed product checkpoint is required for skin/export assets")
+    records = state.get("stage_records")
+    if not isinstance(records, list):
+        raise ValueError("product checkpoint has no stage evidence")
+
+    record = next(
+        (
+            item
+            for item in reversed(records)
+            if isinstance(item, dict) and item.get("stage") == "skin-and-export"
+        ),
+        None,
+    )
+    if not isinstance(record, dict) or record.get("status") not in {"PASS", "REUSED"}:
+        raise ValueError("checkpoint has no passing skin-and-export stage")
+    evidence = record.get("evidence")
+    if not isinstance(evidence, list):
+        raise ValueError("skin-and-export checkpoint has no artifact evidence")
+    expected_paths = {
+        "weightedBlend": f".image2outfit/products/{job['id']}/skin/weighted-prototype.blend",
+        "skinReport": f".image2outfit/products/{job['id']}/skin/skin-export-report.json",
+        "fbx": str(job["fbxAssetPath"]),
+    }
+    evidence_by_path = {
+        item["path"]: item
+        for item in evidence
+        if isinstance(item, dict) and isinstance(item.get("path"), str)
+    }
+    if not set(expected_paths.values()) <= evidence_by_path.keys():
+        raise ValueError("skin-and-export evidence is missing a required output")
+
+    resolved: dict[str, Path] = {}
+    for role, relative_path in expected_paths.items():
+        item = evidence_by_path[relative_path]
+        path = candidate_contract.path(item["path"])
+        if not path.is_file() or candidate_contract.digest(path) != item.get("sha256"):
+            raise ValueError(f"skin-and-export output is stale or changed: {role}")
+        resolved[role] = path
+
+    report_path = resolved["skinReport"]
+    report = candidate_contract.read(report_path)
+    construction_path = candidate_contract.path(pipeline["constructionPath"])
+    target_source_path = candidate_contract.path(job["targetSourcePath"])
+    audits = report.get("audits")
+    if (
+        report.get("schemaVersion") != 1
+        or report.get("productId") != job.get("id")
+        or report.get("executionStatus") != "PASS"
+        or report.get("qualityDecision") != "UNVERIFIED"
+        or report.get("grantsFitAcceptance") is not False
+        or report.get("bodyGeometryExported") is not False
+        or report.get("unweightedVertices") != 0
+        or report.get("targetSourceSha256") != candidate_contract.digest(target_source_path)
+        or report.get("constructionSha256") != candidate_contract.digest(construction_path)
+        or report.get("weightedBlendPath") != candidate_contract.rel(resolved["weightedBlend"])
+        or report.get("weightedBlendSha256") != candidate_contract.digest(resolved["weightedBlend"])
+        or report.get("fbxSha256") != candidate_contract.digest(resolved["fbx"])
+        or not isinstance(audits, dict)
+        or not audits
+        or any(not isinstance(item, dict) or item.get("passed") is not True for item in audits.values())
+    ):
+        raise ValueError("skin-and-export report failed identity, hash, or technical checks")
+
+    return (
+        resolved["weightedBlend"],
+        resolved["fbx"],
+        report,
+        int(record.get("sequence", 0)),
+    )
+
+
 def run_hosted_pose_render(
     job_path: Path,
     job: dict[str, Any],
     policy: dict[str, Any],
     prepared: blender_python_env.PreparedEnvironment,
     artifact: Path,
+    scene_path: Path | None = None,
 ) -> dict[str, Any]:
     pose_script = job.get("hostedPoseScript")
     if not pose_script:
@@ -148,7 +238,7 @@ def run_hosted_pose_render(
         }
 
     script_path = candidate_contract.path(pose_script)
-    blend_path = candidate_contract.path(job["blendPath"])
+    blend_path = scene_path or candidate_contract.path(job["blendPath"])
     if not script_path.is_file():
         return {
             "passed": False,
@@ -466,6 +556,7 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
         stages["blenderStructure"] = {"passed": False, "error": "not run"}
         prepared = None
 
+    structure_scene: Path | None = None
     if prepared is None:
         build_exit = None
         stages["sewnMeshInput"] = {
@@ -487,9 +578,11 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
         if job.get("garmentPipeline", {}).get("meshSource") == "garmentcode-boxmesh":
             try:
                 mesh_path, mesh_sha256, source_sequence = sewn_mesh_exchange(job)
+                weighted_blend, exported_fbx, skin_report, skin_sequence = pipeline_skin_export_exchange(job)
             except (OSError, KeyError, TypeError, ValueError) as exc:
                 stages["sewnMeshInput"] = {"passed": False, "error": str(exc)}
                 build_exit = None
+                structure_scene = None
             else:
                 build_environment["IMAGE2OUTFIT_SEWN_MESH_PATH"] = str(mesh_path)
                 stages["sewnMeshInput"] = {
@@ -498,25 +591,35 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
                     "sha256": mesh_sha256,
                     "pipelineStageSequence": source_sequence,
                 }
-                build_exit = run_command(
-                    [
-                        *prepared.command_prefix,
-                        "--background",
-                        "--python-exit-code",
-                        "1",
-                        "--python",
-                        str(ROOT / "tools" / "render_evidence_bootstrap.py"),
-                        "--python",
-                        str(candidate_contract.path(job["buildScript"])),
-                        "--",
-                        "--job",
-                        str(job_path),
-                    ],
-                    artifact / "blender-build.log",
-                    build_environment,
+                structure_scene = weighted_blend
+                stages["skinExportInput"] = {
+                    "passed": True,
+                    "weightedBlendPath": candidate_contract.rel(weighted_blend),
+                    "weightedBlendSha256": candidate_contract.digest(weighted_blend),
+                    "fbxPath": candidate_contract.rel(exported_fbx),
+                    "fbxSha256": candidate_contract.digest(exported_fbx),
+                    "pipelineStageSequence": skin_sequence,
+                    "fitDisposition": skin_report.get("qualityDecision"),
+                    "grantsFitAcceptance": skin_report.get("grantsFitAcceptance"),
+                }
+                build_exit = 0
+                candidate_contract.write(
+                    artifact / "blender-build.json",
+                    {
+                        "passed": True,
+                        "source": "checkpoint-skin-and-export",
+                        "weightedBlendPath": candidate_contract.rel(weighted_blend),
+                        "weightedBlendSha256": candidate_contract.digest(weighted_blend),
+                        "fbxPath": candidate_contract.rel(exported_fbx),
+                        "fbxSha256": candidate_contract.digest(exported_fbx),
+                        "pipelineStageSequence": skin_sequence,
+                        "fitDisposition": skin_report.get("qualityDecision"),
+                        "grantsFitAcceptance": False,
+                    },
                 )
         else:
             stages["sewnMeshInput"] = {"passed": True, "status": "NOT_REQUIRED"}
+            structure_scene = candidate_contract.path(job["blendPath"])
             build_exit = run_command(
                 [
                     *prepared.command_prefix,
@@ -538,7 +641,8 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
         "passed": prepared is not None
         and stages["sewnMeshInput"].get("passed") is True
         and build_exit == 0
-        and candidate_contract.path(job["blendPath"]).is_file()
+        and structure_scene is not None
+        and structure_scene.is_file()
         and candidate_contract.path(job["fbxAssetPath"]).is_file(),
         "exitCode": build_exit,
     }
@@ -550,6 +654,7 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
             policy,
             prepared,
             artifact,
+            structure_scene,
         )
     else:
         stages["hostedPose"] = {"passed": False, "error": "not run"}
@@ -559,7 +664,7 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
             [
                 *prepared.command_prefix,
                 "--background",
-                str(candidate_contract.path(job["blendPath"])),
+                str(structure_scene),
                 "--python-exit-code",
                 "1",
                 "--python",
