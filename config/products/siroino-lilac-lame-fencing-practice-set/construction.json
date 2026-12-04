@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v64-measured-hip-thigh-rise-ease-20261204",
+  "designRevision": "v65-shorts-native-cloth-settle-20261205",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V64 replaces the non-converged panel fairing with symmetric changes to the four sewn shorts rise contours. The two width targets derive from the current Neutral avatar section perimeters plus the explicit 4 mm radial-support estimate. No new nearest-surface or fairing pass is introduced. Directly inspect the regenerated seated, crouched, and neutral views; only the construction-input prototype is in scope."
+    "review": "V65 carries the current measured hip/thigh rise shape into native cloth settling: simulate the complete five-piece shorts shell against the imported avatar collision surface, pinning only a declared 4% upper-height band as a provisional waistband attachment. This is a bounded neutral construction-input prototype; appearance, fit, motion, penetration, and release remain unverified until current views and poses are rendered and reviewed."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -115,7 +115,8 @@
     "applicability": "REQUIRED",
     "components": [
       "jacket-sleeves",
-      "pleated-overskirt"
+      "pleated-overskirt",
+      "shorts-shell"
     ],
     "prototypePanelGroups": {
       "jacket-sleeves": [
@@ -125,12 +126,18 @@
       "pleated-overskirt": [
         "overskirt-front",
         "overskirt-back"
+      ],
+      "shorts-shell": [
+        "shorts-front-left",
+        "shorts-front-right",
+        "shorts-back-left",
+        "shorts-back-right",
+        "shorts-crotch-gusset"
       ]
     },
     "prototypeFrameEnd": 16,
-    "remeasureBendingComponentOnInputChange": "pleated-overskirt",
-    "evidence": "Bounded neutral cloth experiment on canonical sewn panels; fit and motion acceptance remain unverified.",
-    "reason": "Recompute current-input native cloth bending on the V51 small shorts leg-opening change and existing shorter overskirt; no fit or appearance is inferred.",
+    "evidence": "Bounded native Blender Cloth solve on the canonical sewn jacket, overskirt, and five-piece shorts shell; neutral diagnostic only, no fit, motion, or visual acceptance.",
+    "reason": "V65 directly tests whether native body-colliding cloth settling changes the rejected rounded shorts shell: the five canonical shorts panels form one sewn component, with only a declared upper 4% open-boundary band pinned provisionally and thigh/hem edges left free. The V64 pattern and overskirt bending inputs are unchanged; reuse only the existing hash-verified overskirt bending evidence. A bounded neutral solve grants no fit or appearance acceptance.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
@@ -138,6 +145,9 @@
         "evidenceSha256": "398d5a414f97d7b5b9e20c44da6d133174c79a8ea46bf05b19099b216d635a06",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
+    },
+    "prototypeOpenBoundaryPinFractions": {
+      "shorts-shell": 0.04
     }
   },
   "frontClosure": {

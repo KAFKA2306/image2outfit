@@ -725,10 +725,14 @@ def _validate_cloth_policy_invariance(
         raise ValueError(
             f"Cloth prototypeRestShape changed for '{component}'; remeasure bending evidence"
         )
-    if base_policy.get("prototypeWaistPinBoundary") != cur_policy.get(
-        "prototypeWaistPinBoundary"
-    ) or base_policy.get("prototypeWaistPinUpperFraction") != cur_policy.get(
-        "prototypeWaistPinUpperFraction"
+    base_pin_fractions = base_policy.get("prototypeOpenBoundaryPinFractions", {})
+    cur_pin_fractions = cur_policy.get("prototypeOpenBoundaryPinFractions", {})
+    if (
+        not isinstance(base_pin_fractions, dict)
+        or not isinstance(cur_pin_fractions, dict)
+        or base_pin_fractions.get(component) != cur_pin_fractions.get(component)
+        or base_policy.get("prototypeWaistPinBoundary")
+        != cur_policy.get("prototypeWaistPinBoundary")
     ):
         raise ValueError(
             "Cloth waist pin policy changed since baseline; remeasure bending evidence"
@@ -1384,8 +1388,6 @@ def bake_sewn_prototype(
             pin_ids = [remap[v] for v in shared]
             pin_methods[name] = "canonical shared seam vertices"
             if not shared:
-                if name != "pleated-overskirt":
-                    raise ValueError(f"cloth component has no sewn attachment: {name}")
                 boundary = policy.get("prototypeWaistPinBoundary")
                 if boundary is not None:
                     if boundary["component"] != name or boundary["method"] != "open-boundary-at-declared-waist-height":
@@ -1407,13 +1409,31 @@ def bake_sewn_prototype(
                             raise ValueError("Waist edge is not at the declared local zero height")
                     pin_methods[name] = "canonical open waist boundary; provisional static support only"
                 else:
-                    fraction = policy["prototypeWaistPinUpperFraction"]
-                    if not isinstance(fraction, (int, float)) or not 0 < fraction < 1:
-                        raise ValueError("explicit provisional waist pin fraction is required")
+                    fractions = policy.get("prototypeOpenBoundaryPinFractions", {})
+                    if not isinstance(fractions, dict):
+                        raise ValueError(
+                            "prototypeOpenBoundaryPinFractions must be an object"
+                        )
+                    fraction = fractions.get(name)
+                    if (
+                        isinstance(fraction, bool)
+                        or not isinstance(fraction, (int, float))
+                        or not math.isfinite(fraction)
+                        or not 0 < fraction <= 0.5
+                    ):
+                        raise ValueError(
+                            f"cloth component has no sewn attachment or declared open-boundary pin band: {name}"
+                        )
                     heights = [v.co.z for v in data.vertices]
                     threshold = max(heights) - (max(heights) - min(heights)) * fraction
                     pin_ids = [v.index for v in data.vertices if v.co.z >= threshold]
-                    pin_methods[name] = "unapproved upper-height-band waist attachment hypothesis"
+                    if len(pin_ids) < 2 or len(pin_ids) >= len(data.vertices):
+                        raise ValueError(
+                            f"declared open-boundary pin band is degenerate for {name}"
+                        )
+                    pin_methods[name] = (
+                        "declared upper open-boundary height band; construction hypothesis only"
+                    )
             pins = obj.vertex_groups.new(name="Image2Outfit Cloth Pin")
             pins.add(pin_ids, 1.0, "REPLACE")
     bpy.data.objects.remove(original, do_unlink=True)

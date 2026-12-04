@@ -317,10 +317,13 @@
           "type": "string",
           "minLength": 1
         },
-        "prototypeWaistPinUpperFraction": {
-          "type": "number",
-          "minimum": 0.01,
-          "maximum": 0.5
+        "prototypeOpenBoundaryPinFractions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          }
         },
         "applicability": {
           "enum": [
