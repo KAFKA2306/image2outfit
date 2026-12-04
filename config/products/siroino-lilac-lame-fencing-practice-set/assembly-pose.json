@@ -9237,5 +9237,19 @@
     "path": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/evidence/skirt-flare-design-v9-20261127.json",
     "sha256": "26b3b672b12361aa3551d973b779c2fe730164ea0b6202bd8123605ffd927bca",
     "grantsFitAcceptance": false
+  },
+  "panelInteriorReconstruction": {
+    "method": "bounded-sewn-panel-interior-relaxation-v1",
+    "pieceIds": [
+      "shorts-front-left",
+      "shorts-front-right",
+      "shorts-back-left",
+      "shorts-back-right"
+    ],
+    "maxIterations": 32,
+    "toleranceM": 0.00005,
+    "maximumDisplacementM": 0.012,
+    "relaxationStrength": 0.22,
+    "evidenceBoundary": "V59 single construction trial: relax only exclusive interior vertices of the four sewn shorts panels after measured-body placement; shared boundary vertices, crotch/inseam/gusset anchors, the 4 mm placement clearance, and triangle-collapse rejection remain unchanged. A displacement beyond 12 mm rejects the trial; direct appearance, fit, coverage, collision, motion and release remain unverified."
   }
 }

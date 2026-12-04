@@ -1225,12 +1225,17 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
     spec = pose.get("panelInteriorReconstruction")
     if spec is None:
         return {"applied": False}
-    if spec.get("method") != "harmonic-sewn-boundary-interpolation-v1":
+    method = spec.get("method")
+    if method not in {
+        "harmonic-sewn-boundary-interpolation-v1",
+        "bounded-sewn-panel-interior-relaxation-v1",
+    }:
         raise ValueError("Unknown sewn-panel interior reconstruction method")
     piece_ids = spec.get("pieceIds")
     iterations = spec.get("maxIterations")
     tolerance = spec.get("toleranceM")
     max_displacement = spec.get("maximumDisplacementM")
+    relaxation_strength = spec.get("relaxationStrength", 1.0)
     if (
         not isinstance(piece_ids, list)
         or not piece_ids
@@ -1246,6 +1251,10 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
         or isinstance(max_displacement, bool)
         or not math.isfinite(max_displacement)
         or max_displacement <= 0
+        or not isinstance(relaxation_strength, (int, float))
+        or isinstance(relaxation_strength, bool)
+        or not math.isfinite(relaxation_strength)
+        or not 0 < relaxation_strength <= 1
     ):
         raise ValueError("Invalid sewn-panel interior reconstruction bounds")
 
@@ -1267,6 +1276,9 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
     before = json.dumps(mesh["vertices"], separators=(",", ":"))
     moved_records = []
     total_iterations = 0
+    piece_results = []
+    clipped_vertex_count = 0
+    maximum_requested_displacement = 0.0
     for piece_id in piece_ids:
         piece_vertices = {
             vertex
@@ -1303,22 +1315,51 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
                     raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
                 target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
                 maximum_delta = max(maximum_delta, (target - positions[vertex]).length)
-                positions[vertex] = target
+                positions[vertex] += (target - positions[vertex]) * relaxation_strength
             if maximum_delta <= tolerance:
                 converged = True
                 total_iterations += iteration
                 break
-        if not converged:
+        if not converged and method == "harmonic-sewn-boundary-interpolation-v1":
             raise ValueError(f"{piece_id} harmonic interpolation did not converge")
+        if not converged:
+            # The bounded relaxation method is intentionally a finite trial,
+            # not a claim that the entire panel reached harmonic equilibrium.
+            total_iterations += iterations
+        piece_results.append({
+            "pieceId": piece_id,
+            "converged": converged,
+            "iterations": iteration if converged else iterations,
+            "maximumFinalDeltaM": maximum_delta,
+        })
         for vertex in interior:
-            displacement = (positions[vertex] - original[vertex]).length
-            if displacement > max_displacement:
+            requested = positions[vertex] - original[vertex]
+            requested_displacement = requested.length
+            maximum_requested_displacement = max(
+                maximum_requested_displacement, requested_displacement
+            )
+            clipped = requested_displacement > max_displacement
+            if clipped and method != "bounded-sewn-panel-interior-relaxation-v1":
                 raise ValueError(
-                    f"{piece_id} interior vertex {vertex} displacement {displacement:.6f} m exceeds {max_displacement:.6f} m"
+                    f"{piece_id} interior vertex {vertex} displacement "
+                    f"{requested_displacement:.6f} m exceeds {max_displacement:.6f} m"
                 )
+            if clipped:
+                positions[vertex] = (
+                    original[vertex]
+                    + requested * (max_displacement / requested_displacement)
+                )
+                clipped_vertex_count += 1
+            displacement = (positions[vertex] - original[vertex]).length
             mesh["vertices"][vertex] = list(positions[vertex])
             moved_records.append(
-                {"pieceId": piece_id, "vertexIndex": vertex, "displacementM": displacement}
+                {
+                    "pieceId": piece_id,
+                    "vertexIndex": vertex,
+                    "requestedDisplacementM": requested_displacement,
+                    "displacementM": displacement,
+                    "clippedToConfiguredMaximum": clipped,
+                }
             )
 
     minimum_area = math.inf
@@ -1331,11 +1372,18 @@ def reconstruct_sewn_panel_interiors(mesh, pose):
     after = json.dumps(mesh["vertices"], separators=(",", ":"))
     return {
         "applied": True,
-        "method": spec["method"],
+        "method": method,
         "pieceIds": piece_ids,
         "movedExclusiveVertexCount": len(moved_records),
         "iterations": total_iterations,
+        "relaxationStrength": relaxation_strength,
+        "converged": all(result["converged"] for result in piece_results),
+        "terminationReason": "tolerance-reached" if all(result["converged"] for result in piece_results) else "configured-iteration-budget-reached",
+        "maximumFinalDeltaM": max(result["maximumFinalDeltaM"] for result in piece_results),
+        "pieceResults": piece_results,
         "maximumDisplacementM": max(record["displacementM"] for record in moved_records),
+        "maximumRequestedDisplacementM": maximum_requested_displacement,
+        "clippedVertexCount": clipped_vertex_count,
         "minimumTriangleAreaM2": minimum_area,
         "sewnBoundaryVerticesMoved": 0,
         "beforeVerticesSha256": hashlib.sha256(before.encode()).hexdigest(),
