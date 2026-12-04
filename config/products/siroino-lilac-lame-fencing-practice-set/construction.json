@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v57-short-hem-surface-conform-trial-20261204",
+  "designRevision": "v58-shorts-shell-conform-trial-20261204",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V55 direct 3D review rejected the bulky shorts, stacked crotch panel, abrupt hem, sleeve bunching, and visible inner-thigh protrusion. V56 executed the panel and stitch stages but its 25 mm outer-hem lift caused two non-manifold shorts edges at BoxMesh preflight, so Blender manufacture was blocked. V57 limits the contour change to 5 mm and modestly increases measured-body surface blend from 0.95 to 0.975; this geometry trial must pass sewn topology and receive fresh direct visual review. No fit/runtime/release acceptance is inferred."
+    "review": "V57 direct 3D review still rejected the bulky shorts shell, stacked center-crotch panel, and shoulder/upper-sleeve bunching. V58 changes only the shorts nearest-body surface blend from 0.975 to 0.99; it retains the 4 mm clearance, 5 mm contour change, triangle-collapse rejection, and all crotch/inseam anchors. Rebuild and directly inspect current five-view and pose renders for a smaller shell and reduced center banding. Sleeve correction remains a separate trial. No fit/runtime/release acceptance is inferred."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "bc7e35c91fefbfd2f29d8fedde939089589db426a8ee128343f24c04b69be887",
+        "evidenceSha256": "88614c33548043b2ab9fd2c6035dc37ec66595ccdd9de3b673c891ed9636c3a8",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }
