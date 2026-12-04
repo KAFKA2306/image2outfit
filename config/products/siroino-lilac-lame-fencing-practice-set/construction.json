@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v62-shorts-triangle-preserving-body-wrap-20261204",
+  "designRevision": "v63-shorts-clearance-constrained-seam-preserving-fairing-20261204",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V61 was rejected during build because direct projection of all four shorts-panel interior vertices to the body surface collapsed a sewn triangle. V62 retains the same 4 mm target and immutable sewn boundaries but backs off an individual interior move if it would flip or collapse an incident triangle. Backed-off vertices remain measurable clearance misses; any final degenerate face or move above 45 mm still rejects the build. This is a disposable geometry trial, not fit or continuous collision acceptance. Directly inspect a new weighted five-view and six-pose render set; sleeve deformation remains separate."
+    "review": "V62 directly reached approximately 4 mm on most final shorts surface samples without triangle collapse, but its rendered panels showed pronounced center banding and pinched folds. V63 retains the body wrap and immutable seams, then adds a short, clearance-constrained Jacobi fairing pass over only the four shorts-panel interiors. Every move keeps 4 mm clearance or backs off when the adjacent sewn triangles would invert or collapse; the 45 mm movement and final-face checks still reject. This is a disposable smoothing hypothesis, not fit or continuous collision acceptance. Inspect the newly weighted render set; sleeve deformation remains separate."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "ffeadc8e5c28e3d5d52cf5724acef2e3726b58bac6c81e64724ee583de492155",
+        "evidenceSha256": "09f27eb616160f98a08a6bbb21531b74975c5b1d53c80328ea6f5c4d2784ab95",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

@@ -1232,6 +1232,7 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         "body-clearance-constrained-panel-relaxation-v1",
         "body-surface-wrap-exclusive-panel-interiors-v1",
         "triangle-preserving-body-surface-wrap-v1",
+        "triangle-preserving-wrap-and-clearance-fairing-v1",
     }:
         raise ValueError("Unknown sewn-panel interior reconstruction method")
     piece_ids = spec.get("pieceIds")
@@ -1246,6 +1247,7 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         "body-clearance-constrained-panel-relaxation-v1",
         "body-surface-wrap-exclusive-panel-interiors-v1",
         "triangle-preserving-body-surface-wrap-v1",
+        "triangle-preserving-wrap-and-clearance-fairing-v1",
     }:
         from mathutils.bvhtree import BVHTree
 
@@ -1297,6 +1299,11 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         or not math.isfinite(relaxation_strength)
         or not 0 < relaxation_strength <= 1
         or (method == "body-clearance-constrained-panel-relaxation-v1"
+            and (not isinstance(normal_clearance, (int, float))
+                 or isinstance(normal_clearance, bool)
+                 or not math.isfinite(normal_clearance)
+                 or normal_clearance <= 0))
+        or (method == "triangle-preserving-wrap-and-clearance-fairing-v1"
             and (not isinstance(normal_clearance, (int, float))
                  or isinstance(normal_clearance, bool)
                  or not math.isfinite(normal_clearance)
@@ -1354,11 +1361,32 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
         positions = {vertex: original[vertex].copy() for vertex in piece_vertices}
         converged = False
         triangle_limited_vertex_count = 0
-        if method == "triangle-preserving-body-surface-wrap-v1":
-            incident_faces = {
-                vertex: [face for face in selected_faces if vertex in face]
-                for vertex in interior
-            }
+        if method in {
+            "triangle-preserving-body-surface-wrap-v1",
+            "triangle-preserving-wrap-and-clearance-fairing-v1",
+        }:
+            interior_set = set(interior)
+            incident_faces = defaultdict(list)
+            for face in selected_faces:
+                for vertex in face:
+                    if vertex in interior_set:
+                        incident_faces[vertex].append(face)
+
+            def safe_candidate(vertex, candidate, current_positions):
+                for face in incident_faces[vertex]:
+                    points = [
+                        candidate if index == vertex else current_positions[index]
+                        for index in face
+                    ]
+                    first, second, third = points
+                    trial_normal = (second - first).cross(third - first)
+                    reference = [original[index] for index in face]
+                    ref_normal = (reference[1] - reference[0]).cross(reference[2] - reference[0])
+                    if trial_normal.length <= 2e-12 or trial_normal.dot(ref_normal) <= 0.0:
+                        return False
+                return True
+
+            limited_vertices = set()
             maximum_delta = 0.0
             for vertex in interior:
                 nearest, normal, _, distance = body_tree.find_nearest(original[vertex])
@@ -1372,30 +1400,66 @@ def reconstruct_sewn_panel_interiors(mesh, pose, body_objects=None, target_path=
                 fraction = 1.0
                 for _ in range(25):
                     candidate = positions[vertex].lerp(target, fraction)
-                    preserves_faces = True
-                    for face in incident_faces[vertex]:
-                        points = [candidate if index == vertex else positions[index] for index in face]
-                        first, second, third = points
-                        trial_normal = (second - first).cross(third - first)
-                        reference = [original[index] for index in face]
-                        ref_normal = (reference[1] - reference[0]).cross(reference[2] - reference[0])
-                        if (trial_normal.length <= 2e-12
-                                or trial_normal.dot(ref_normal) <= 0.0):
-                            preserves_faces = False
-                            break
-                    if preserves_faces:
+                    if safe_candidate(vertex, candidate, positions):
                         accepted = candidate
                         break
                     fraction *= 0.5
                 if accepted is None:
-                    triangle_limited_vertex_count += 1
+                    limited_vertices.add(vertex)
                     continue
                 maximum_delta = max(
                     maximum_delta, (accepted - positions[vertex]).length
                 )
                 positions[vertex] = accepted
-            converged = triangle_limited_vertex_count == 0
             total_iterations += 1
+            if method == "triangle-preserving-wrap-and-clearance-fairing-v1":
+                converged = False
+                for iteration in range(1, iterations + 1):
+                    maximum_delta = 0.0
+                    step_positions = {
+                        vertex: point.copy() for vertex, point in positions.items()
+                    }
+                    for vertex in interior:
+                        neighbors = [index for index in adjacency[vertex] if index in piece_vertices]
+                        if not neighbors:
+                            raise ValueError(f"{piece_id} has an isolated interior vertex {vertex}")
+                        target = sum((positions[index] for index in neighbors), Vector()) / len(neighbors)
+                        candidate = positions[vertex].lerp(target, relaxation_strength)
+                        nearest, normal, _, distance = body_tree.find_nearest(candidate)
+                        if (nearest is None or normal is None or distance is None
+                                or not math.isfinite(distance) or normal.length < .99):
+                            raise ValueError(
+                                f"{piece_id} fairing projection failed at sewn vertex {vertex}"
+                            )
+                        signed_offset = (candidate - nearest).dot(normal)
+                        if not math.isfinite(signed_offset):
+                            raise ValueError(
+                                f"{piece_id} fairing projection is nonfinite at sewn vertex {vertex}"
+                            )
+                        if signed_offset < normal_clearance:
+                            candidate = nearest + normal * normal_clearance
+                        accepted = None
+                        fraction = 1.0
+                        for _ in range(25):
+                            trial = positions[vertex].lerp(candidate, fraction)
+                            if safe_candidate(vertex, trial, positions):
+                                accepted = trial
+                                break
+                            fraction *= 0.5
+                        if accepted is None:
+                            limited_vertices.add(vertex)
+                            continue
+                        limited_vertices.discard(vertex)
+                        maximum_delta = max(
+                            maximum_delta, (accepted - positions[vertex]).length
+                        )
+                        step_positions[vertex] = accepted
+                    positions = step_positions
+                    if maximum_delta <= tolerance and not limited_vertices:
+                        converged = True
+                        break
+                total_iterations += iteration
+            triangle_limited_vertex_count = len(limited_vertices)
         elif method == "body-surface-wrap-exclusive-panel-interiors-v1":
             maximum_delta = 0.0
             for vertex in interior:
