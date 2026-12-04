@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v55-half-thigh-transfer-shorts-pose-trial-20261203",
+  "designRevision": "v57-short-hem-surface-conform-trial-20261204",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -62,7 +62,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V51 tests a 10 mm leg-opening lift preserving V42 crotch and inseam after V50 left two non-manifold shorts edges. Fit, coverage, appearance, strain, clearance and motion remain unverified."
+      "reason": "V57 is a restrained follow-up to V56, which introduced two shorts non-manifold edges during sewn-mesh preflight. It raises the outer leg-opening contour by at most 5 mm with mirrored front/back/left/right edits and unchanged crotch/inseam anchors. A 25 mm lift is rejected; topology and appearance remain unverified."
     },
     {
       "componentId": "inserted-crotch-gusset",
@@ -98,7 +98,7 @@
       "back",
       "right"
     ],
-    "review": "V55 was built from the measured 0.5x UpperLeg-to-Hips shorts-weight hypothesis. The canonical pipeline now executed all 13 stages through finalize-candidate (run 6963b9f392324e568f65a8b46ed1b5da); no stage failed. Direct inspection of all eleven current images, independently reviewed, rejects the bulky shorts shell, stacked center-crotch panel, abrupt lower edge, shoulder/upper-sleeve bunching, and visible inner-thigh protrusion in crouch. Geometry audit still fails avatarFitVerified. Next: reshape actual shorts shell/gusset volume and lower edge, then smooth shoulder-to-sleeve transitions separately; rebuild and review new 3D evidence. Do not repeat the weight-only trial or 2D diagnosis. Fit, runtime, and release acceptance remain unverified."
+    "review": "V55 direct 3D review rejected the bulky shorts, stacked crotch panel, abrupt hem, sleeve bunching, and visible inner-thigh protrusion. V56 executed the panel and stitch stages but its 25 mm outer-hem lift caused two non-manifold shorts edges at BoxMesh preflight, so Blender manufacture was blocked. V57 limits the contour change to 5 mm and modestly increases measured-body surface blend from 0.95 to 0.975; this geometry trial must pass sewn topology and receive fresh direct visual review. No fit/runtime/release acceptance is inferred."
   },
   "bodyProfileEvidence": {
     "status": "MEASURED_BODY_ONLY",
@@ -135,7 +135,7 @@
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "3b4032c2c0d809c66ecdcf37ed8845f0b0bb7f092de32a2ea78aae4384e0808f",
+        "evidenceSha256": "bc7e35c91fefbfd2f29d8fedde939089589db426a8ee128343f24c04b69be887",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     }

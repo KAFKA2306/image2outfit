@@ -1694,27 +1694,27 @@
         ],
         [
           0.15,
-          -0.02
+          -0.018
         ],
         [
           0.18,
-          -0.017
-        ],
-        [
-          0.205,
           -0.014
         ],
         [
-          0.240364,
+          0.205,
           -0.01
         ],
         [
-          0.241818,
+          0.240364,
           -0.005
         ],
         [
+          0.241818,
+          -0.003
+        ],
+        [
           0.252,
-          0.045
+          0.046
         ],
         [
           0.26,
@@ -1861,7 +1861,7 @@
       ],
       "garmentFacing": "front",
       "wearerSide": "left",
-      "measurementStatus": "UNMEASURED_V51_SMALL_LEG_OPENING_LIFT"
+      "measurementStatus": "UNMEASURED_V57_SHORT_HEM_SURFACE_CONFORM_TRIAL"
     },
     {
       "pieceId": "shorts-front-right",
@@ -1889,27 +1889,27 @@
         ],
         [
           0.15,
-          -0.02
+          -0.018
         ],
         [
           0.18,
-          -0.017
-        ],
-        [
-          0.205,
           -0.014
         ],
         [
-          0.240364,
+          0.205,
           -0.01
         ],
         [
-          0.241818,
+          0.240364,
           -0.005
         ],
         [
+          0.241818,
+          -0.003
+        ],
+        [
           0.252,
-          0.045
+          0.046
         ],
         [
           0.26,
@@ -2056,7 +2056,7 @@
       ],
       "garmentFacing": "front",
       "wearerSide": "right",
-      "measurementStatus": "UNMEASURED_V51_SMALL_LEG_OPENING_LIFT"
+      "measurementStatus": "UNMEASURED_V57_SHORT_HEM_SURFACE_CONFORM_TRIAL"
     },
     {
       "pieceId": "shorts-back-left",
@@ -2084,27 +2084,27 @@
         ],
         [
           0.15,
-          -0.02
+          -0.018
         ],
         [
           0.18,
-          -0.017
-        ],
-        [
-          0.205,
           -0.014
         ],
         [
-          0.240364,
+          0.205,
           -0.01
         ],
         [
-          0.241818,
+          0.240364,
           -0.005
         ],
         [
+          0.241818,
+          -0.003
+        ],
+        [
           0.252,
-          0.045
+          0.046
         ],
         [
           0.26,
@@ -2251,7 +2251,7 @@
       ],
       "garmentFacing": "back",
       "wearerSide": "left",
-      "measurementStatus": "UNMEASURED_V51_SMALL_LEG_OPENING_LIFT"
+      "measurementStatus": "UNMEASURED_V57_SHORT_HEM_SURFACE_CONFORM_TRIAL"
     },
     {
       "pieceId": "shorts-back-right",
@@ -2279,27 +2279,27 @@
         ],
         [
           0.15,
-          -0.02
+          -0.018
         ],
         [
           0.18,
-          -0.017
-        ],
-        [
-          0.205,
           -0.014
         ],
         [
-          0.240364,
+          0.205,
           -0.01
         ],
         [
-          0.241818,
+          0.240364,
           -0.005
         ],
         [
+          0.241818,
+          -0.003
+        ],
+        [
           0.252,
-          0.045
+          0.046
         ],
         [
           0.26,
@@ -2446,7 +2446,7 @@
       ],
       "garmentFacing": "back",
       "wearerSide": "right",
-      "measurementStatus": "UNMEASURED_V51_SMALL_LEG_OPENING_LIFT"
+      "measurementStatus": "UNMEASURED_V57_SHORT_HEM_SURFACE_CONFORM_TRIAL"
     },
     {
       "pieceId": "jacket-elbow-quilt-overlay",
@@ -2708,7 +2708,7 @@
   "method": {
     "name": "avatar-profile-anchored 2D topology candidate",
     "status": "TRIAL",
-    "rationale": "V51 reduces the V50 30 mm leg-opening lift to 10 mm across vertices 1–8, tapering vertices 9–10 to the unchanged waist and retaining V42 crotch/inseam endpoints. The V50 sewn BoxMesh preflight reduced but did not eliminate shorts front/back non-manifold edges (8 to 2). This small cut adjustment tests the observed topology sensitivity; fit, coverage, appearance, strain, shape-key response and motion remain unverified."
+    "rationale": "V57 reduces the failed V56 outer leg-opening lift to at most 5 mm across vertices 5–8, tapering through vertices 9–10 to unchanged waist/crotch/inseam anchors. Identical front/back and left/right cuts retain correspondence. This minimal contour and measured-body surface-conform trial targets the abrupt shorts edge without accepting coverage, appearance, fit, strain, shape-key response or motion."
   },
   "unresolved": [
     {
@@ -2723,8 +2723,8 @@
     },
     {
       "item": "shorts rise, crotch, thigh sections, and shape-key response",
-      "status": "v51-small-leg-opening-lift-20261202",
-      "decision": "V51 reduces the leg-opening lift to 10 mm after V50 left two non-manifold edges. V51 must pass native topology and current rendered visual review; all fit and motion remain unmeasured."
+      "status": "v57-short-hem-surface-conform-trial-20261204",
+      "decision": "V57 reduces the V56 non-manifold-producing outer hem change to at most 5 mm and increases the shorts surface blend to 0.975, preserving all crotch/inseam endpoints. Execute current geometry/topology checks, then review current 3D views. Coverage, fit, clearance, shape-key response and motion remain unverified."
     },
     {
       "item": "jacket plastron, elbow quilting, piping, and back tab",
@@ -2733,5 +2733,5 @@
     },
     "V42 gusset panel/edge sewing is a topology hypothesis; inspect for non-manifold seams, crotch coverage, seat fullness, strain and motion before any acceptance."
   ],
-  "rationale": "V51 tests a 10 mm outer leg-opening change with V42 crotch geometry after V50 left two shorts topology edges. This is an unmeasured construction hypothesis; no fit or appearance is accepted."
+  "rationale": "V57 tests a minimal 5 mm outer leg-opening contour change and stronger measured-body surface placement after the 25 mm V56 trial failed sewn-mesh topology. No quality acceptance is claimed."
 }
