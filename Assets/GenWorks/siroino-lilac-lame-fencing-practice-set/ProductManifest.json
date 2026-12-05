@@ -43,10 +43,10 @@
     "doNotRebuildFromZero": true,
     "canonicalWorkspace": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set",
     "resumeFrom": "canonical-workflow-checkpoint",
-    "nextAction": "V69 remains rejected. Settled shorts-shell and weighted/export render-source meshes have identical topology and zero base-vertex displacement; the evaluated target-deform modifier moves vertices by at most 6.71e-8 m. The 972 non-adjacent overlap candidates therefore originate in the cloth-settled shell rather than skin/export. Of those candidates, 739 lie within the central X<35 mm, Z=550–680 mm band; 469 are within one canonical piece and the rest cross piece-index pairs. Do not repeat the self-collision setting or tune pins. Next resolve these exact overlap candidates against canonical seam duplicates and panel ownership, then make a localized shorts-shell construction correction if true folds/intersections are confirmed. Keep the separate jacket-sleeve gathering blocker. Fit, Shape Keys, Unity/VRChat, UV, package, and release remain unverified.",
+    "nextAction": "V69 remains rejected. The weighted/export base mesh matches the cloth-settled mesh topology and positions, and the target-deform modifier moves vertices by at most 6.71e-8 m. The 972 non-adjacent overlap candidates originate in the cloth-settled shell; 739 lie in the central X<35 mm, Z=550–680 mm band. Canonical seam adjacency is ruled out for these candidates: 0/972 share a canonical sewn vertex; 469 are within one canonical piece and 503 cross piece ownership. Do not repeat self-collision or tune pins. Next adjudicate the exact triangle pairs geometrically and spatially against the localized gray seat/crotch fold, then make a localized shorts-shell correction only if actual surface crossing/folding is confirmed. Keep the separate jacket-sleeve gathering blocker. Fit, Shape Keys, Unity/VRChat, UV, package, and release remain unverified.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-05T18:04:52Z",
+      "checkedAt": "2026-12-05T20:10:13Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -94,7 +94,7 @@
       "failedAttemptEvidenceAvailable": false,
       "blockedStage": null,
       "failureCode": null,
-      "nextAction": "V69 remains rejected. Settled shorts-shell and weighted/export render-source meshes have identical topology and zero base-vertex displacement; the evaluated target-deform modifier moves vertices by at most 6.71e-8 m. The 972 non-adjacent overlap candidates therefore originate in the cloth-settled shell rather than skin/export. Of those candidates, 739 lie within the central X<35 mm, Z=550–680 mm band; 469 are within one canonical piece and the rest cross piece-index pairs. Do not repeat the self-collision setting or tune pins. Next resolve these exact overlap candidates against canonical seam duplicates and panel ownership, then make a localized shorts-shell construction correction if true folds/intersections are confirmed. Keep the separate jacket-sleeve gathering blocker. Fit, Shape Keys, Unity/VRChat, UV, package, and release remain unverified."
+      "nextAction": "V69 remains rejected. The weighted/export base mesh matches the cloth-settled mesh topology and positions, and the target-deform modifier moves vertices by at most 6.71e-8 m. The 972 non-adjacent overlap candidates originate in the cloth-settled shell; 739 lie in the central X<35 mm, Z=550–680 mm band. Canonical seam adjacency is ruled out for these candidates: 0/972 share a canonical sewn vertex; 469 are within one canonical piece and 503 cross piece ownership. Do not repeat self-collision or tune pins. Next adjudicate the exact triangle pairs geometrically and spatially against the localized gray seat/crotch fold, then make a localized shorts-shell correction only if actual surface crossing/folding is confirmed. Keep the separate jacket-sleeve gathering blocker. Fit, Shape Keys, Unity/VRChat, UV, package, and release remain unverified."
     },
     "manufacturingPrototype": {
       "stage": "build-blender",
@@ -116,7 +116,7 @@
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "5c26187102029bafe0dbfb312d0e975216ee5757206cc2c5c30fb96bd213e439",
+      "sha256": "9d9e9abf5f70971e92a3848aa564f10b530a73ba868503a565b579bb0c007c94",
       "findings": [
         {
           "description": "The V69 back, seated, and crouched renders still show a large gray triangular region at the center seat/crotch with radiating folds and a narrow hanging strip. Enabling shorts-shell self-collision at the declared 3 mm distance did not remove the visible defect; images still do not distinguish opening, body penetration, or folded cloth.",
@@ -191,6 +191,19 @@
               "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-settled-to-weighted-short-shell.json",
               "artifactSha256": "db250d88c6fb0501e558115a408ec54b9e7218caa51c95678486ea02d97d5063",
               "evidenceBoundary": "Blender geometry diagnostic only; not body penetration, fit, motion or visual acceptance."
+            },
+            "canonicalSeamAdjacencyClassification": {
+              "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-short-shell-seam-adjacency-classification.json",
+              "artifactSha256": "8022f9d8325eeb5662e3dcdaf5a0e1143c2ace3e8eba3a163e545e13d4a4dbe3",
+              "candidateCount": 972,
+              "candidateClassCounts": {
+                "no_shared_canonical_vertex": 972
+              },
+              "centerBandCandidateCount": 739,
+              "sameCanonicalPieceCount": 469,
+              "crossCanonicalPieceCount": 503,
+              "method": "Blender 4.4.3 BVHTree self-overlap candidates at frame 16; omit triangles sharing mesh point indices; then compare canonical_sewn_vertex_index sets and canonical_piece_index owners. A shared canonical point across distinct mesh indices may be legitimate sewn seam adjacency, not a physical intersection.",
+              "interpretation": "None of the 972 candidate pairs shares a canonical sewn vertex (0/972), so canonical seam-duplicate adjacency does not explain these candidates. They occur both within one canonical piece and across piece ownership. This measurement does not adjudicate exact triangle intersection, surface proximity, body penetration, fit, or visual acceptance."
             }
           },
           "code": "V69_REAR_GUSSET_TRIANGLE_AND_HANGING_STRIP_PERSISTS",
@@ -314,6 +327,19 @@
             "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-settled-to-weighted-short-shell.json",
             "artifactSha256": "db250d88c6fb0501e558115a408ec54b9e7218caa51c95678486ea02d97d5063",
             "evidenceBoundary": "Blender geometry diagnostic only; not body penetration, fit, motion or visual acceptance."
+          },
+          "canonicalSeamAdjacencyClassification": {
+            "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-short-shell-seam-adjacency-classification.json",
+            "artifactSha256": "8022f9d8325eeb5662e3dcdaf5a0e1143c2ace3e8eba3a163e545e13d4a4dbe3",
+            "candidateCount": 972,
+            "candidateClassCounts": {
+              "no_shared_canonical_vertex": 972
+            },
+            "centerBandCandidateCount": 739,
+            "sameCanonicalPieceCount": 469,
+            "crossCanonicalPieceCount": 503,
+            "method": "Blender 4.4.3 BVHTree self-overlap candidates at frame 16; omit triangles sharing mesh point indices; then compare canonical_sewn_vertex_index sets and canonical_piece_index owners. A shared canonical point across distinct mesh indices may be legitimate sewn seam adjacency, not a physical intersection.",
+            "interpretation": "None of the 972 candidate pairs shares a canonical sewn vertex (0/972), so canonical seam-duplicate adjacency does not explain these candidates. They occur both within one canonical piece and across piece ownership. This measurement does not adjudicate exact triangle intersection, surface proximity, body penetration, fit, or visual acceptance."
           }
         },
         "code": "V69_REAR_GUSSET_TRIANGLE_AND_HANGING_STRIP_PERSISTS",

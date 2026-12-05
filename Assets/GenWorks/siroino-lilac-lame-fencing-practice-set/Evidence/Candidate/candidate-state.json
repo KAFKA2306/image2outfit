@@ -91,6 +91,19 @@
           "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-settled-to-weighted-short-shell.json",
           "artifactSha256": "db250d88c6fb0501e558115a408ec54b9e7218caa51c95678486ea02d97d5063",
           "evidenceBoundary": "Blender geometry diagnostic only; not body penetration, fit, motion or visual acceptance."
+        },
+        "canonicalSeamAdjacencyClassification": {
+          "artifactPath": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/diagnostics/v69-short-shell-seam-adjacency-classification.json",
+          "artifactSha256": "8022f9d8325eeb5662e3dcdaf5a0e1143c2ace3e8eba3a163e545e13d4a4dbe3",
+          "candidateCount": 972,
+          "candidateClassCounts": {
+            "no_shared_canonical_vertex": 972
+          },
+          "centerBandCandidateCount": 739,
+          "sameCanonicalPieceCount": 469,
+          "crossCanonicalPieceCount": 503,
+          "method": "Blender 4.4.3 BVHTree self-overlap candidates at frame 16; omit triangles sharing mesh point indices; then compare canonical_sewn_vertex_index sets and canonical_piece_index owners. A shared canonical point across distinct mesh indices may be legitimate sewn seam adjacency, not a physical intersection.",
+          "interpretation": "None of the 972 candidate pairs shares a canonical sewn vertex (0/972), so canonical seam-duplicate adjacency does not explain these candidates. They occur both within one canonical piece and across piece ownership. This measurement does not adjudicate exact triangle intersection, surface proximity, body penetration, fit, or visual acceptance."
         }
       },
       "code": "V69_REAR_GUSSET_TRIANGLE_AND_HANGING_STRIP_PERSISTS",
