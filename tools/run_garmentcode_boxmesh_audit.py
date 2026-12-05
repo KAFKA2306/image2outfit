@@ -326,6 +326,7 @@ def _finalized_mesh_topology(mesh: Any, panel_key_map: dict[str, str]) -> dict[s
     if len(face_owners) != len(faces):
         raise ValueError("Finalized face ownership does not match BoxMesh topology")
     edge_incidence: dict[tuple[int, int], int] = {}
+    edge_faces: dict[tuple[int, int], list[int]] = {}
     for face_index, face in enumerate(faces):
         before_count = degenerate_face_count
         if len(face) != 3 or len(set(face)) != 3:
@@ -352,6 +353,7 @@ def _finalized_mesh_topology(mesh: Any, panel_key_map: dict[str, str]) -> dict[s
             next_vertex_id = face[(edge_index + 1) % len(face)]
             edge = tuple(sorted((vertex_id, next_vertex_id)))
             edge_incidence[edge] = edge_incidence.get(edge, 0) + 1
+            edge_faces.setdefault(edge, []).append(face_index)
 
     incidence_histogram: dict[str, int] = {}
     for count in edge_incidence.values():
@@ -369,6 +371,15 @@ def _finalized_mesh_topology(mesh: Any, panel_key_map: dict[str, str]) -> dict[s
         "edgeIncidenceHistogram": incidence_histogram,
         "boundaryEdgeCount": sum(count == 1 for count in edge_incidence.values()),
         "nonManifoldEdgeCount": sum(count > 2 for count in edge_incidence.values()),
+        "nonManifoldEdgeRecords": [
+            {
+                "vertexIds": list(edge),
+                "positionsNativeUnits": [vertices[index] for index in edge],
+                "faceIndices": edge_faces[edge],
+                "pieceIds": sorted({face_owners[index] for index in edge_faces[edge]}),
+            }
+            for edge, count in edge_incidence.items() if count > 2
+        ],
     }
 
 
@@ -790,11 +801,21 @@ def _initialize_cylindrical_panels(mesh, pattern, scale, adapter=None):
         placement = source.get("image2outfitSewnBoundaryPlacement")
         if placement is None:
             continue
-        if (
-            placement.get("method") != "paired-stitch-corner-bilinear-fill-v1"
-            or placement.get("cornerMerge") != "native-ordered-pairwise-mean"
-            or adapter is None
-        ):
+        placement_method = placement.get("method")
+        corner_merge = placement.get("cornerMerge")
+        corner_constraints = placement.get("cornerConstraints")
+        if placement_method == "paired-stitch-corner-bilinear-fill-v1":
+            valid_corner_merge = corner_merge == "native-ordered-pairwise-mean"
+            if corner_constraints is not None:
+                raise ValueError("v1 sewn-boundary placement cannot declare corner constraints")
+        elif placement_method == "paired-stitch-corner-bilinear-fill-v2":
+            valid_corner_merge = (
+                corner_merge == "pairwise-mean-then-anatomical-corner-projection-v1"
+                and isinstance(corner_constraints, dict)
+            )
+        else:
+            valid_corner_merge = False
+        if not valid_corner_merge or adapter is None:
             raise ValueError("Unknown or unbound sewn-boundary placement")
         expected_stitches = placement.get("stitchIds")
         expected_neighbor_pieces = placement.get("neighborPieceIds")
@@ -881,9 +902,27 @@ def _initialize_cylindrical_panels(mesh, pattern, scale, adapter=None):
         if any(corner_id not in targets for corner_id in corner_ids):
             raise ValueError("Sewn-boundary placement must explicitly bind all four corners")
 
+        projection = None
+        if placement_method == "paired-stitch-corner-bilinear-fill-v2":
+            projection = corner_constraints
+            expected_roles = {
+                "frontSagittal": 0,
+                "leftInseam": 1,
+                "backSagittal": 2,
+                "rightInseam": 3,
+            }
+            if (
+                projection.get("method") != "sagittal-midline-bilateral-inseam-v1"
+                or projection.get("axisIndex") != 0
+                or projection.get("centerlineCoordinateM") != 0
+                or projection.get("cornerRoles") != expected_roles
+            ):
+                raise ValueError("Invalid anatomical gusset corner projection")
+
         mapped_positions = {}
         corner_spreads = []
         maximum_flat_displacement = 0.0
+        maximum_corner_projection = 0.0
         for local_id, values in targets.items():
             # BoxMesh applies the same ordered pairwise mean to repeated endpoints.
             # Use that resulting corner location when interpolating the panel interior.
@@ -900,6 +939,38 @@ def _initialize_cylindrical_panels(mesh, pattern, scale, adapter=None):
             if len(values) == 2:
                 corner_spreads.append(
                     float(np.linalg.norm(values[0]["xyz"] - values[1]["xyz"]))
+                )
+
+        projected_corner_records = []
+        if projection is not None:
+            axis = int(projection["axisIndex"])
+            for role, corner_index in projection["cornerRoles"].items():
+                local_id = corner_ids[int(corner_index)]
+                before = mapped_positions[local_id].copy()
+                after = before.copy()
+                if role.endswith("Sagittal"):
+                    after[axis] = float(projection["centerlineCoordinateM"]) * scale
+                else:
+                    side = -1.0 if role == "leftInseam" else 1.0
+                    source_offsets = [
+                        abs(float(value["xyz"][axis])) for value in targets[local_id]
+                    ]
+                    after[axis] = side * float(np.mean(source_offsets))
+                mapped_positions[local_id] = after
+                displacement = float(np.linalg.norm(after - before))
+                maximum_corner_projection = max(
+                    maximum_corner_projection, displacement
+                )
+                projected_corner_records.append(
+                    {
+                        "role": role,
+                        "cornerIndex": int(corner_index),
+                        "targetXYZ": after.tolist(),
+                        "projectionDistanceM": displacement / scale,
+                        "sourceTargetXYZ": [
+                            value["xyz"].tolist() for value in targets[local_id]
+                        ],
+                    }
                 )
 
         source_corners_array = np.asarray(source_corners, dtype=float)
@@ -985,6 +1056,8 @@ def _initialize_cylindrical_panels(mesh, pattern, scale, adapter=None):
                 "maximumFlatPlacementDisplacementM": maximum_flat_displacement
                 / scale,
                 "cornerMerge": placement["cornerMerge"],
+                "cornerProjection": projected_corner_records,
+                "maximumCornerProjectionM": maximum_corner_projection / scale,
                 "changes2dRestLengths": False,
                 "grantsFitAcceptance": False,
             }

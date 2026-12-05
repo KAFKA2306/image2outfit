@@ -8958,8 +8958,20 @@
         0
       ],
       "sewnBoundaryPlacement": {
-        "method": "paired-stitch-corner-bilinear-fill-v1",
-        "cornerMerge": "native-ordered-pairwise-mean",
+        "method": "paired-stitch-corner-bilinear-fill-v2",
+        "cornerMerge": "pairwise-mean-then-anatomical-corner-projection-v1",
+        "cornerConstraints": {
+          "method": "sagittal-midline-bilateral-inseam-v1",
+          "axisIndex": 0,
+          "centerlineCoordinateM": 0,
+          "cornerRoles": {
+            "frontSagittal": 0,
+            "leftInseam": 1,
+            "backSagittal": 2,
+            "rightInseam": 3
+          },
+          "evidenceBoundary": "Corner roles follow the sewn edge order in pattern-draft.json: 0 front sagittal, 1 left inseam, 2 back sagittal, 3 right inseam. Sagittal X is constrained to the avatar symmetry plane; side-corner X magnitudes derive from paired panel targets and are assigned to the declared left/right side. Y/Z remain the paired panel means. This is a construction hypothesis only; sewn intersections, fit, clearance, pose behavior, and appearance require fresh evidence."
+        },
         "stitchIds": [
           "crotch-gusset-back-left",
           "crotch-gusset-back-right",
@@ -8972,7 +8984,7 @@
           "shorts-front-left",
           "shorts-front-right"
         ],
-        "evidenceBoundary": "V54 retains the BoxMesh corner-bilinear interior placement through Blender manufacture; V53's later harmonic interior solve overwrote that placement after shorts surface fitting and is removed for this trial. This aligns the manufactured surface with the upstream sewn-mesh audit. Corner source spread, garment fit, surface clearance, appearance, and motion remain unverified."
+        "evidenceBoundary": "V68 applies role-aware X projection after pairwise means of the stitched shorts-panel targets: sagittal corners use the X=0 symmetry plane; left and right inseam magnitudes derive from paired target absolute X offsets and are assigned to the declared side. Four edge rest lengths remain unchanged and the interior is bilinearly interpolated. This is a bounded construction hypothesis based on V67 measured corner splay. Manufactured intersection audit, garment fit, clearance, appearance, and motion remain unverified."
       },
       "evidenceBoundary": "Single quad has only four vertices, all sewn to current shorts seam endpoints; pattern-space placement does not supply interior 3D fit and is only a structural prototype."
     }

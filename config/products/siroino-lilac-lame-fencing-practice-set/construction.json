@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v67-shorts-gusset-lateral-coverage-20261205",
+  "designRevision": "v69-short-shell-self-collision-20261206",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -62,7 +62,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "V67 keeps all four measured-body shorts panel seams and the V66 upper/lower pin fractions unchanged, and tests a changed sewn gusset orientation at the inner-leg joins. Each gusset edge remains 33.112 mm so the four mirrored panel inserts remain equal-length; a 58.8 mm lateral diagonal and 30.459 mm fore-aft diagonal redistribute that seam footprint toward the inner thighs. This is a disposable coverage hypothesis; fit, clearance, Shape Keys, appearance, and movement remain unverified."
+      "reason": "V68 keeps V67's four shorts-panel seams, 33.112 mm gusset edges, gusset orientation, and V66 pin fractions. It projects the two front/back sagittal gusset corners onto the GarmentCode X=0 symmetry plane and assigns the two inner-thigh corners to the anatomical left/right side while retaining each paired target's mean absolute X offset; Y/Z remain the measured paired-panel means. This is a 3D placement hypothesis intended to prevent the sewn gusset from folding across its own interior. It changes no 2D rest lengths and grants no fit, clearance, Shape-Key, appearance, or movement acceptance."
     },
     {
       "componentId": "inserted-crotch-gusset",
@@ -70,7 +70,7 @@
       "requiredPieceIds": [
         "shorts-crotch-gusset"
       ],
-      "reason": "V67 reshapes the sewn gusset from a near-square diamond to a 58.8 mm lateral by 30.459 mm fore-aft diamond while retaining four 33.112 mm edges and the paired-corner bilinear sewn-mesh placement through Blender manufacture. The panel-to-gusset seam lengths remain matched and their declared orientation remains auditable; the trial tests lateral inner-leg coverage without changing the V66 pin fractions. Appearance, fit, clearance and motion remain unverified."
+      "reason": "V68 keeps the V67 58.8 mm lateral by 30.459 mm fore-aft diamond and four 33.112 mm edges, then constrains its four 3D sewn corners by anatomical role: front/back sagittal corners on X=0, left/right inner-thigh corners on their respective side with magnitude derived from the paired seam targets, and Y/Z from the paired-panel means. This addresses the measured corner splay without changing 2D seam lengths or pin fractions. The actual sewn mesh must pass its intersection audit and current visual review; fit, clearance, Shape Keys, appearance, and movement remain unverified."
     }
   ],
   "separateGeometry": [
@@ -138,12 +138,12 @@
     "prototypeFrameEnd": 16,
     "remeasureBendingComponentOnInputChange": "pleated-overskirt",
     "evidence": "Bounded native Blender Cloth solve on the canonical sewn jacket, overskirt, and five-piece shorts shell; neutral diagnostic only, no fit, motion, or visual acceptance.",
-    "reason": "V67 holds the V66 upper and lower 4% open-boundary bands constant while testing a changed panel-to-gusset seam footprint on the native sewn shorts shell. This isolates inner-leg coverage geometry from the prior pin treatment; construction and pose previews only, not avatar fit or motion acceptance. Keep the measured panel seam lengths matched and inspect the full render set for crotch gathering and inner-thigh coverage.",
+    "reason": "V69 isolates native self-collision on the five-piece shorts shell in response to the still-unresolved V68 rear gusset appearance and exact tracked seam displacement. Only shorts-shell self-collision is enabled at the declared 3 mm distance; all pin fractions, cloth stiffness, panel geometry, other component settings, and frame count remain unchanged. This is a bounded construction hypothesis, not fit, penetration, motion, appearance, or release acceptance.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "5e8bf654ad83be3f4e764a904ab9cfae5c5c43950b4e68764c8ea690d1d2f7ba",
+        "evidenceSha256": "ee363c2ea65d58dcdfc5bd78e49b6244f65221d0b7521df141df859d5e6b4f95",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     },
@@ -151,6 +151,13 @@
       "shorts-shell": {
         "upper": 0.04,
         "lower": 0.04
+      }
+    },
+    "prototypeSelfCollision": {
+      "shorts-shell": {
+        "distanceMinM": 0.003,
+        "reason": "V68 rendered back/sit/crouch retain an unresolved central rear gusset triangle with radiating folds. Exact canonical-ID trace confirms the sewn boundary remains connected but moves 7.829–17.795 mm during settling. V69 tests native self-collision on the five-piece shorts-shell cloth object only; all cloth pins and other solver settings remain unchanged.",
+        "evidenceBoundary": "Bounded Blender 4.4.3 neutral construction hypothesis only. This trial does not establish avatar fit, clearance, penetration, motion acceptance, appearance acceptance, or release."
       }
     }
   },

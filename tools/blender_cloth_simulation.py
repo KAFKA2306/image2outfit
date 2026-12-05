@@ -257,7 +257,12 @@ def ensure_collision(body: bpy.types.Object) -> None:
     body.collision.damping = 0.5
 
 
-def configure_cloth(obj: bpy.types.Object, frame_end: int) -> dict[str, object]:
+def configure_cloth(
+    obj: bpy.types.Object,
+    frame_end: int,
+    *,
+    self_collision_distance_m: float | None = None,
+) -> dict[str, object]:
     for modifier in list(obj.modifiers):
         if modifier.name.startswith("Image2Outfit Cloth"):
             obj.modifiers.remove(modifier)
@@ -281,8 +286,30 @@ def configure_cloth(obj: bpy.types.Object, frame_end: int) -> dict[str, object]:
     cloth.collision_settings.use_collision = True
     cloth.collision_settings.collision_quality = 5
     cloth.collision_settings.distance_min = 0.003
-    if hasattr(cloth.collision_settings, "use_self_collision"):
-        cloth.collision_settings.use_self_collision = False
+    self_collision = cloth.collision_settings
+    if self_collision_distance_m is None:
+        if hasattr(self_collision, "use_self_collision"):
+            self_collision.use_self_collision = False
+    else:
+        if not hasattr(self_collision, "use_self_collision") or not hasattr(
+            self_collision, "self_distance_min"
+        ):
+            raise RuntimeError(
+                "Pinned Blender Cloth API does not expose the declared self-collision controls"
+            )
+        limits = self_collision.bl_rna.properties["self_distance_min"]
+        if (
+            isinstance(self_collision_distance_m, bool)
+            or not math.isfinite(self_collision_distance_m)
+            or not limits.hard_min <= self_collision_distance_m <= limits.hard_max
+        ):
+            raise ValueError(
+                "declared self-collision distance is outside pinned Blender limits"
+            )
+        self_collision.self_distance_min = self_collision_distance_m
+        self_collision.use_self_collision = True
+        if self_collision.use_self_collision is not True:
+            raise RuntimeError("Blender did not enable the declared self-collision setting")
     cloth.point_cache.frame_start = 1
     cloth.point_cache.frame_end = frame_end
     return {
@@ -291,6 +318,12 @@ def configure_cloth(obj: bpy.types.Object, frame_end: int) -> dict[str, object]:
         "pinVertexCount": len(vertices),
         "frameStart": 1,
         "frameEnd": frame_end,
+        "selfCollisionEnabled": self_collision.use_self_collision,
+        "selfCollisionDistanceMinM": (
+            self_collision.self_distance_min
+            if self_collision.use_self_collision
+            else None
+        ),
     }
 
 
@@ -1320,6 +1353,36 @@ def bake_sewn_prototype(
     input_construction_sha = hashlib.sha256(construction_path.read_bytes()).hexdigest()
     policy = construction["clothSimulation"]
     groups = policy["prototypePanelGroups"]
+    self_collision_policy = policy.get("prototypeSelfCollision", {})
+    if not isinstance(self_collision_policy, dict):
+        raise ValueError("prototypeSelfCollision must be an object")
+    if not set(self_collision_policy).issubset(groups):
+        raise ValueError("prototypeSelfCollision names an undeclared cloth component")
+    for component, declaration in self_collision_policy.items():
+        if not isinstance(declaration, dict) or set(declaration) != {
+            "distanceMinM",
+            "reason",
+            "evidenceBoundary",
+        }:
+            raise ValueError(
+                f"prototypeSelfCollision declaration is incomplete for {component}"
+            )
+        distance = declaration["distanceMinM"]
+        if (
+            isinstance(distance, bool)
+            or not isinstance(distance, (int, float))
+            or not math.isfinite(distance)
+        ):
+            raise ValueError(
+                f"prototypeSelfCollision distance is invalid for {component}"
+            )
+        if any(
+            not isinstance(declaration[key], str) or not declaration[key].strip()
+            for key in ("reason", "evidenceBoundary")
+        ):
+            raise ValueError(
+                f"prototypeSelfCollision rationale is missing for {component}"
+            )
     bending = policy.get("prototypeComponentBending", {})
     if set(groups) != set(policy["components"]):
         raise ValueError("prototype panel groups must cover the cloth policy")
@@ -1486,7 +1549,20 @@ def bake_sewn_prototype(
         before[name] = mesh_hash(obj)
         rest = policy.get("prototypeRestShape", {}).get(name)
         rest_contract = bind_canonical_row_rest_shape(obj, job, rest) if rest is not None else None
-        contract = configure_cloth(obj, frame_end)
+        collision_declaration = self_collision_policy.get(name)
+        collision_distance = (
+            float(collision_declaration["distanceMinM"])
+            if collision_declaration is not None
+            else None
+        )
+        contract = configure_cloth(
+            obj, frame_end, self_collision_distance_m=collision_distance
+        )
+        if collision_declaration is not None:
+            contract["selfCollisionReason"] = collision_declaration["reason"]
+            contract["selfCollisionEvidenceBoundary"] = collision_declaration[
+                "evidenceBoundary"
+            ]
         if not set(bending).issubset(groups):
             raise ValueError("Bending declaration references an unknown cloth component")
         if name in bending:
@@ -1547,7 +1623,9 @@ def bake_sewn_prototype(
             control.data = obj.data.copy()
             control.name = name + "-basis-rest-control"
             bpy.context.collection.objects.link(control)
-            configure_cloth(control, frame_end)
+            configure_cloth(
+                control, frame_end, self_collision_distance_m=collision_distance
+            )
             control_modifier = control.modifiers["Image2Outfit Cloth"]
             control_modifier.settings.rest_shape_key = control.data.shape_keys.key_blocks[0]
             if control_modifier.settings.rest_shape_key != control.data.shape_keys.key_blocks[0]:

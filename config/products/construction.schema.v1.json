@@ -308,6 +308,33 @@
             }
           }
         },
+        "prototypeSelfCollision": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "distanceMinM",
+              "reason",
+              "evidenceBoundary"
+            ],
+            "properties": {
+              "distanceMinM": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 0.1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidenceBoundary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
         "prototypeFrameEnd": {
           "type": "integer",
           "minimum": 2,

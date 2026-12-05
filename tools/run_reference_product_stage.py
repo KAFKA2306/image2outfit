@@ -1895,12 +1895,21 @@ def _run_garmentcode_boxmesh_preflight(
     }
     write_json(output_path, audit)
     if execution.returncode != 0 or audit.get("status") != "PASS":
+        topology = audit.get("meshTopologyAudit", {})
+        topology_summary = {
+            key: topology.get(key)
+            for key in (
+                "vertexCount", "faceCount", "boundaryEdgeCount",
+                "degenerateFaceCount", "nonManifoldEdgeCount",
+                "nonManifoldEdgeRecords",
+            )
+        }
         raise RuntimeError(
             "GarmentCode BoxMesh preflight blocked Blender; "
             f"status={audit.get('status')}, "
             f"exception={audit.get('exceptionType')}: {audit.get('message')}, "
             f"invalid stitches={audit.get('invalidStitchCount', 'unknown')}, "
-            f"topology={json.dumps(audit.get('meshTopologyAudit', {}), sort_keys=True)}, "
+            f"topology={json.dumps(topology_summary, sort_keys=True)}, "
             f"review={relative(review_path)}, evidence={relative(output_path)}"
         )
     if (
@@ -2462,6 +2471,10 @@ def stage_simulate(job: Mapping[str, Any], result: Path) -> None:
                         "pinVertexCount",
                         "frameStart",
                         "frameEnd",
+                        "selfCollisionEnabled",
+                        "selfCollisionDistanceMinM",
+                        "selfCollisionReason",
+                        "selfCollisionEvidenceBoundary",
                         "pinMethod",
                         "cacheBakedActual",
                         "preBakeMeshSha256",

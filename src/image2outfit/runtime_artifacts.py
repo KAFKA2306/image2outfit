@@ -116,16 +116,20 @@ def validate_runtime_artifact_inputs(
     refs = _completed_refs(state)
     garment_id, hypothesis_id, candidate_id, avatar_sha256 = _identity(state)
     history = state.get("resume_history", [])
-    drift = (
-        history[-1].get("source_fingerprint_drift", {})
-        if isinstance(history, list) and history and isinstance(history[-1], Mapping)
-        else {}
-    )
-    allowed_hypothesis_ids = ()
-    if drift.get("reusedPreviousRevisionArtifacts") is True:
-        previous_revision = drift.get("previousRevisionId")
-        if isinstance(previous_revision, str) and previous_revision:
-            allowed_hypothesis_ids = (previous_revision,)
+    inherited_revisions: list[str] = []
+    if isinstance(history, list):
+        for resume in history:
+            if not isinstance(resume, Mapping):
+                continue
+            drift = resume.get("source_fingerprint_drift", {})
+            if not isinstance(drift, Mapping):
+                continue
+            if drift.get("reusedPreviousRevisionArtifacts") is not True:
+                continue
+            previous_revision = drift.get("previousRevisionId")
+            if isinstance(previous_revision, str) and previous_revision:
+                inherited_revisions.append(previous_revision)
+    allowed_hypothesis_ids = tuple(dict.fromkeys(inherited_revisions))
     _DAG.validate_inputs(
         resolved,
         refs,
