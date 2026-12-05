@@ -262,6 +262,8 @@ def configure_cloth(
     frame_end: int,
     *,
     self_collision_distance_m: float | None = None,
+    solver_quality: int = 6,
+    collision_quality: int = 5,
 ) -> dict[str, object]:
     for modifier in list(obj.modifiers):
         if modifier.name.startswith("Image2Outfit Cloth"):
@@ -274,7 +276,25 @@ def configure_cloth(
     vertices = pin_vertices(obj)
     pin.add(vertices, 1.0, "REPLACE")
     cloth = obj.modifiers.new("Image2Outfit Cloth", "CLOTH")
-    cloth.settings.quality = 6
+    quality_limits = cloth.settings.bl_rna.properties["quality"]
+    collision_quality_limits = cloth.collision_settings.bl_rna.properties[
+        "collision_quality"
+    ]
+    if (
+        isinstance(solver_quality, bool)
+        or not isinstance(solver_quality, int)
+        or not quality_limits.hard_min <= solver_quality <= quality_limits.hard_max
+    ):
+        raise ValueError("declared cloth solver quality is outside Blender limits")
+    if (
+        isinstance(collision_quality, bool)
+        or not isinstance(collision_quality, int)
+        or not collision_quality_limits.hard_min
+        <= collision_quality
+        <= collision_quality_limits.hard_max
+    ):
+        raise ValueError("declared cloth collision quality is outside Blender limits")
+    cloth.settings.quality = solver_quality
     cloth.settings.mass = 0.20
     cloth.settings.tension_stiffness = 25.0
     cloth.settings.compression_stiffness = 25.0
@@ -284,7 +304,7 @@ def configure_cloth(
     cloth.settings.vertex_group_mass = pin.name
     cloth.settings.pin_stiffness = 1.0
     cloth.collision_settings.use_collision = True
-    cloth.collision_settings.collision_quality = 5
+    cloth.collision_settings.collision_quality = collision_quality
     cloth.collision_settings.distance_min = 0.003
     self_collision = cloth.collision_settings
     if self_collision_distance_m is None:
@@ -318,6 +338,8 @@ def configure_cloth(
         "pinVertexCount": len(vertices),
         "frameStart": 1,
         "frameEnd": frame_end,
+        "solverQuality": cloth.settings.quality,
+        "collisionQuality": cloth.collision_settings.collision_quality,
         "selfCollisionEnabled": self_collision.use_self_collision,
         "selfCollisionDistanceMinM": (
             self_collision.self_distance_min
@@ -1383,6 +1405,36 @@ def bake_sewn_prototype(
             raise ValueError(
                 f"prototypeSelfCollision rationale is missing for {component}"
             )
+    solver_policy = policy.get("prototypeComponentSolverQuality", {})
+    if not isinstance(solver_policy, dict):
+        raise ValueError("prototypeComponentSolverQuality must be an object")
+    if not set(solver_policy).issubset(groups):
+        raise ValueError(
+            "prototypeComponentSolverQuality names an undeclared cloth component"
+        )
+    for component, declaration in solver_policy.items():
+        if not isinstance(declaration, dict) or set(declaration) != {
+            "quality",
+            "collisionQuality",
+            "reason",
+            "evidenceBoundary",
+        }:
+            raise ValueError(
+                f"prototypeComponentSolverQuality declaration is incomplete for {component}"
+            )
+        for key in ("quality", "collisionQuality"):
+            value = declaration[key]
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(
+                    f"prototypeComponentSolverQuality {key} must be an integer for {component}"
+                )
+        if any(
+            not isinstance(declaration[key], str) or not declaration[key].strip()
+            for key in ("reason", "evidenceBoundary")
+        ):
+            raise ValueError(
+                f"prototypeComponentSolverQuality rationale is missing for {component}"
+            )
     bending = policy.get("prototypeComponentBending", {})
     if set(groups) != set(policy["components"]):
         raise ValueError("prototype panel groups must cover the cloth policy")
@@ -1555,9 +1607,19 @@ def bake_sewn_prototype(
             if collision_declaration is not None
             else None
         )
+        solver_declaration = solver_policy.get(name, {})
         contract = configure_cloth(
-            obj, frame_end, self_collision_distance_m=collision_distance
+            obj,
+            frame_end,
+            self_collision_distance_m=collision_distance,
+            solver_quality=int(solver_declaration.get("quality", 6)),
+            collision_quality=int(solver_declaration.get("collisionQuality", 5)),
         )
+        if solver_declaration:
+            contract["solverQualityReason"] = solver_declaration["reason"]
+            contract["solverQualityEvidenceBoundary"] = solver_declaration[
+                "evidenceBoundary"
+            ]
         if collision_declaration is not None:
             contract["selfCollisionReason"] = collision_declaration["reason"]
             contract["selfCollisionEvidenceBoundary"] = collision_declaration[
@@ -1624,7 +1686,11 @@ def bake_sewn_prototype(
             control.name = name + "-basis-rest-control"
             bpy.context.collection.objects.link(control)
             configure_cloth(
-                control, frame_end, self_collision_distance_m=collision_distance
+                control,
+                frame_end,
+                self_collision_distance_m=collision_distance,
+                solver_quality=int(solver_declaration.get("quality", 6)),
+                collision_quality=int(solver_declaration.get("collisionQuality", 5)),
             )
             control_modifier = control.modifiers["Image2Outfit Cloth"]
             control_modifier.settings.rest_shape_key = control.data.shape_keys.key_blocks[0]

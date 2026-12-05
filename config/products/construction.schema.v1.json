@@ -489,6 +489,37 @@
               }
             }
           }
+        },
+        "prototypeComponentSolverQuality": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "quality",
+              "collisionQuality",
+              "reason",
+              "evidenceBoundary"
+            ],
+            "properties": {
+              "quality": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "collisionQuality": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidenceBoundary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },
