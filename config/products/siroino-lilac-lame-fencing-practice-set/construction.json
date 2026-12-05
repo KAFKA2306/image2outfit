@@ -137,7 +137,7 @@
     },
     "prototypeFrameEnd": 16,
     "evidence": "Bounded native Blender Cloth solve on the canonical sewn jacket, overskirt, and five-piece shorts shell; neutral diagnostic only, no fit, motion, or visual acceptance.",
-    "reason": "V65 directly tests whether native body-colliding cloth settling changes the rejected rounded shorts shell: the five canonical shorts panels form one sewn component, with only a declared upper 4% open-boundary band pinned provisionally and thigh/hem edges left free. The V64 pattern and overskirt bending inputs are unchanged; reuse only the existing hash-verified overskirt bending evidence. A bounded neutral solve grants no fit or appearance acceptance.",
+    "reason": "V66 tests whether holding both the waist and paired leg-opening boundary bands while settling the native five-panel shorts shell reduces the V65 rounded/puckered shape. Upper and lower 4% height bands are provisional static pins; construction and neutral preview only, not avatar fit or motion acceptance. Keep the V64 pattern/contour, inspect the current full render set, and resolve inner-thigh clearance as a separate unresolved review item.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
@@ -147,7 +147,10 @@
       }
     },
     "prototypeOpenBoundaryPinFractions": {
-      "shorts-shell": 0.04
+      "shorts-shell": {
+        "upper": 0.04,
+        "lower": 0.04
+      }
     }
   },
   "frontClosure": {

@@ -320,9 +320,24 @@
         "prototypeOpenBoundaryPinFractions": {
           "type": "object",
           "additionalProperties": {
-            "type": "number",
-            "minimum": 0.01,
-            "maximum": 0.5
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "upper",
+              "lower"
+            ],
+            "properties": {
+              "upper": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 0.5
+              },
+              "lower": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 0.5
+              }
+            }
           }
         },
         "applicability": {

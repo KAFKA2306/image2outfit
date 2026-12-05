@@ -735,7 +735,7 @@ def _validate_cloth_policy_invariance(
         != cur_policy.get("prototypeWaistPinBoundary")
     ):
         raise ValueError(
-            "Cloth waist pin policy changed since baseline; remeasure bending evidence"
+            "Cloth open-boundary pin policy changed since baseline; remeasure bending evidence"
         )
 
 
@@ -1414,26 +1414,37 @@ def bake_sewn_prototype(
                         raise ValueError(
                             "prototypeOpenBoundaryPinFractions must be an object"
                         )
-                    fraction = fractions.get(name)
-                    if (
-                        isinstance(fraction, bool)
-                        or not isinstance(fraction, (int, float))
-                        or not math.isfinite(fraction)
-                        or not 0 < fraction <= 0.5
-                    ):
+                    bands = fractions.get(name)
+                    if not isinstance(bands, dict) or set(bands) != {"upper", "lower"}:
                         raise ValueError(
-                            f"cloth component has no sewn attachment or declared open-boundary pin band: {name}"
+                            f"cloth component has no sewn attachment or declared upper/lower open-boundary pin bands: {name}"
                         )
                     heights = [v.co.z for v in data.vertices]
-                    threshold = max(heights) - (max(heights) - min(heights)) * fraction
-                    pin_ids = [v.index for v in data.vertices if v.co.z >= threshold]
+                    low, high = min(heights), max(heights)
+                    span = high - low
+                    pin_ids = set()
+                    for band_name, fraction in bands.items():
+                        if (
+                            isinstance(fraction, bool)
+                            or not isinstance(fraction, (int, float))
+                            or not math.isfinite(fraction)
+                            or not 0 < fraction <= 0.5
+                        ):
+                            raise ValueError(
+                                f"invalid {band_name} open-boundary pin fraction for {name}"
+                            )
+                        if band_name == "upper":
+                            threshold = high - span * fraction
+                            pin_ids.update(v.index for v in data.vertices if v.co.z >= threshold)
+                        else:
+                            threshold = low + span * fraction
+                            pin_ids.update(v.index for v in data.vertices if v.co.z <= threshold)
+                    pin_ids = sorted(pin_ids)
                     if len(pin_ids) < 2 or len(pin_ids) >= len(data.vertices):
                         raise ValueError(
                             f"declared open-boundary pin band is degenerate for {name}"
                         )
-                    pin_methods[name] = (
-                        "declared upper open-boundary height band; construction hypothesis only"
-                    )
+                    pin_methods[name] = "declared upper and lower open-boundary height bands; construction hypothesis only"
             pins = obj.vertex_groups.new(name="Image2Outfit Cloth Pin")
             pins.add(pin_ids, 1.0, "REPLACE")
     bpy.data.objects.remove(original, do_unlink=True)
