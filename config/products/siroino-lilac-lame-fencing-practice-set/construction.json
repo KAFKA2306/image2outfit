@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v65-shorts-native-cloth-settle-20261205",
+  "designRevision": "v67-shorts-gusset-lateral-coverage-20261205",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -62,7 +62,7 @@
         "shorts-back-left",
         "shorts-back-right"
       ],
-      "reason": "Four mirrored shorts panels are revised at the measured Neutral UpperLeg_L.head and Hips.head cross-sections. The 4 mm radial support perimeter is estimated from the recorded body contours. The generated construction remains a disposable hypothesis; fit, clearance, Shape Keys, and movement remain unverified."
+      "reason": "V67 keeps all four measured-body shorts panel seams and the V66 upper/lower pin fractions unchanged, and tests a changed sewn gusset orientation at the inner-leg joins. Each gusset edge remains 33.112 mm so the four mirrored panel inserts remain equal-length; a 58.8 mm lateral diagonal and 30.459 mm fore-aft diagonal redistribute that seam footprint toward the inner thighs. This is a disposable coverage hypothesis; fit, clearance, Shape Keys, appearance, and movement remain unverified."
     },
     {
       "componentId": "inserted-crotch-gusset",
@@ -70,7 +70,7 @@
       "requiredPieceIds": [
         "shorts-crotch-gusset"
       ],
-      "reason": "V54 retains the existing four 33.112 mm gusset seam lengths and paired-corner bilinear sewn-mesh placement through Blender manufacture. V53's downstream harmonic reconstruction overwrote that audited interior after surface placement; this trial removes only that override. Appearance, fit, clearance and motion remain unverified."
+      "reason": "V67 reshapes the sewn gusset from a near-square diamond to a 58.8 mm lateral by 30.459 mm fore-aft diamond while retaining four 33.112 mm edges and the paired-corner bilinear sewn-mesh placement through Blender manufacture. The panel-to-gusset seam lengths remain matched and their declared orientation remains auditable; the trial tests lateral inner-leg coverage without changing the V66 pin fractions. Appearance, fit, clearance and motion remain unverified."
     }
   ],
   "separateGeometry": [
@@ -136,13 +136,14 @@
       ]
     },
     "prototypeFrameEnd": 16,
+    "remeasureBendingComponentOnInputChange": "pleated-overskirt",
     "evidence": "Bounded native Blender Cloth solve on the canonical sewn jacket, overskirt, and five-piece shorts shell; neutral diagnostic only, no fit, motion, or visual acceptance.",
-    "reason": "V66 tests whether holding both the waist and paired leg-opening boundary bands while settling the native five-panel shorts shell reduces the V65 rounded/puckered shape. Upper and lower 4% height bands are provisional static pins; construction and neutral preview only, not avatar fit or motion acceptance. Keep the V64 pattern/contour, inspect the current full render set, and resolve inner-thigh clearance as a separate unresolved review item.",
+    "reason": "V67 holds the V66 upper and lower 4% open-boundary bands constant while testing a changed panel-to-gusset seam footprint on the native sewn shorts shell. This isolates inner-leg coverage geometry from the prior pin treatment; construction and pose previews only, not avatar fit or motion acceptance. Keep the measured panel seam lengths matched and inspect the full render set for crotch gathering and inner-thigh coverage.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "398d5a414f97d7b5b9e20c44da6d133174c79a8ea46bf05b19099b216d635a06",
+        "evidenceSha256": "5e8bf654ad83be3f4e764a904ab9cfae5c5c43950b4e68764c8ea690d1d2f7ba",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     },

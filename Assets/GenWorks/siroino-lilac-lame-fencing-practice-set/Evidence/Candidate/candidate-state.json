@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v66-shorts-waist-leg-opening-cloth-support-20261205",
+  "revision": "v67-shorts-gusset-lateral-coverage-20261205",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -20,60 +20,52 @@
   "blockingFindings": [
     {
       "severity": "BLOCKER",
-      "code": "V66_SHORTS_SHELL_BULK_AND_CROTCH_BANDING_REMAINS",
-      "description": "The direct front, back, side, three-quarter, neutral, seated, crouched and prone renders still show a broad rounded shorts shell beneath the overskirt with pronounced central crotch gathering/banding. Pinning upper and lower open-boundary bands changed the simulated shorts mesh, but did not produce a visible reduction in shell bulk or central folds.",
+      "code": "V67_REAR_GUSSET_COVERAGE_AND_HANGING_PANELS",
+      "description": "Rear renders show a triangular gray area at the center seat/crotch with radiating folds around it, and two narrow cloth-like strips hanging below. The same area is visible in seated and crouched poses. The renders do not establish whether the gray is an opening, penetration, or a fold-over.",
       "evidence": {
         "paths": [
-          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
-          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
         ],
-        "sourceBlendSha256": "1273471166d1a83603b8508ae2c2876d43e7e1303225bfb983004e9daa671714",
-        "clothObject": "shorts-shell",
-        "cacheBakedActual": true,
-        "pinVertexCount": 104,
-        "pinMethod": "declared upper and lower open-boundary height bands; construction hypothesis only",
-        "preBakeMeshSha256": "ad477341bfbd93147ec7fe07d9539abdf54b0789c7b70fe9cce0515dcd04eb2a",
-        "settledMeshSha256": "efcb104ab7afd0d9c040b2d7c0776a12fd58e9739bbd57ffe6d03c8ae2bd09dd",
-        "geometryChanged": true,
-        "acceptanceBoundary": "Neutral prototype geometry changed; visual review remains rejected; fit and motion remain unverified."
+        "sourceBlendSha256": "5c1ebb79c95c8dca1b04d2ae9dba8722750e1f167dfd9d6375cca6d4ae7bc0f2",
+        "scope": "Direct rendered appearance only; silhouette and coverage interpretation remain pending mesh-level inspection."
       }
     },
     {
       "severity": "BLOCKER",
-      "code": "V66_SHOULDER_AND_SLEEVE_GATHERING_UNCHANGED",
-      "description": "Neutral, arms-up and arm-cross renders retain irregular gathering and wrinkling over both shoulders and upper sleeves. The shorts boundary-pin trial does not address this separate construction defect.",
+      "code": "V67_FRONT_SHORTS_CENTER_GATHERING_REMAINS",
+      "description": "Front and three-quarter renders retain horizontal folds concentrated at the shorts center hem/crotch; the inner leg-opening transition remains visually compressed after the gusset orientation change.",
+      "evidence": {
+        "paths": [
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
+          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png"
+        ],
+        "sourceBlendSha256": "5c1ebb79c95c8dca1b04d2ae9dba8722750e1f167dfd9d6375cca6d4ae7bc0f2",
+        "scope": "Direct rendered appearance only; silhouette and coverage interpretation remain pending mesh-level inspection."
+      }
+    },
+    {
+      "severity": "BLOCKER",
+      "code": "V67_SHOULDER_AND_SLEEVE_GATHERING_REMAINS",
+      "description": "Fine creasing remains concentrated from both shoulders into the upper sleeves in neutral, arms-up, and arm-cross renders; the shorts gusset trial does not address this separate visible defect.",
       "evidence": {
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
         ],
-        "sourceBlendSha256": "1273471166d1a83603b8508ae2c2876d43e7e1303225bfb983004e9daa671714",
-        "scope": "Direct appearance observation only."
-      }
-    },
-    {
-      "severity": "BLOCKER",
-      "code": "V66_INNER_THIGH_COVERAGE_UNRESOLVED",
-      "description": "Seated and crouched renders show gray avatar surface through or around the inner thigh and crotch/gusset area. This visual evidence does not distinguish intended coverage from penetration.",
-      "evidence": {
-        "paths": [
-          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png",
-          "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png"
-        ],
-        "sourceBlendSha256": "1273471166d1a83603b8508ae2c2876d43e7e1303225bfb983004e9daa671714",
-        "scope": "Coverage, penetration and motion clearance remain unmeasured."
+        "sourceBlendSha256": "5c1ebb79c95c8dca1b04d2ae9dba8722750e1f167dfd9d6375cca6d4ae7bc0f2",
+        "scope": "Direct rendered appearance only; silhouette and coverage interpretation remain pending mesh-level inspection."
       }
     },
     {
       "severity": "BLOCKER",
       "code": "FIT_RUNTIME_AND_RELEASE_UNVERIFIED",
-      "description": "This is an editable construction-input prototype only. Avatar fit, continuous clearance/collision, motion acceptance, deform weights, non-neutral Shape-Key compatibility, Unity integration, VRChat runtime, UV creation, customer packaging and release remain unverified.",
+      "description": "Avatar fit, continuous inner-thigh clearance/collision, motion acceptance, deform weights, non-neutral Shape-Key compatibility, Unity integration, VRChat runtime, UV creation, customer packaging and release remain unverified.",
       "evidence": {
-        "scope": "Not established by the bounded neutral cloth solve or direct appearance review."
+        "scope": "Not established by prototype construction, geometry audit, or direct appearance review."
       }
     }
   ],
