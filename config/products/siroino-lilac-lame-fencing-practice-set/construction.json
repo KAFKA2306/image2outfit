@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v71-skin-weighted-fitted-shorts-20261206",
+  "designRevision": "v72-pleat-structure-retention-20261206",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -129,13 +129,13 @@
     },
     "prototypeFrameEnd": 16,
     "remeasureBendingComponentOnInputChange": "pleated-overskirt",
-    "evidence": "Bounded native Blender Cloth solve on the jacket and pleated overskirt; fitted shorts remain part of the sewn, skinned garment without a free-cloth modifier. This is a neutral construction trial, not fit, motion, visual, or release acceptance.",
-    "reason": "V70 increased the shorts-shell solver/collision iteration counts yet direct renders retained the central faceted fold and the cloth report recorded 59 vertices below the nearest-body-normal signed surface estimate. V71 removes only the free-cloth simulation from the fitted shorts underlayer, retaining its pattern panels and explicit seams for skeleton skinning; jacket and overskirt simulations are unchanged. This tests whether free-shell cloth response causes the observed shorts folds. It grants no fit, collision, appearance, pose, or release acceptance.",
+    "evidence": "Bounded native Blender Cloth solve on jacket sleeves and pleated overskirt; fitted shorts remain skinned without free-cloth. Appearance and fit are not accepted.",
+    "reason": "V71 direct renders showed the shorts underlayer less crumpled after removing its free-cloth modifier, but the pleated overskirt still reads as a smooth shell. Its current geometry seed is a 6 mm signed radial pleat profile and its simulated bending stiffness is 8. V72 changes only the pleated-overskirt bending stiffness to 64, then remeasures the same native Blender component. This tests whether low bending compliance is relaxing the explicitly seeded pleat rails. Geometry, panels, other components, and gates remain unchanged; this is a neutral prototype hypothesis, not fit, motion, appearance, or release acceptance.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
-        "stiffness": 8,
+        "stiffness": 64,
         "evidencePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/cloth-bending-remeasurement.json",
-        "evidenceSha256": "ee363c2ea65d58dcdfc5bd78e49b6244f65221d0b7521df141df859d5e6b4f95",
+        "evidenceSha256": "6134a8b9f4882748d68696378878f20f538a50886ac3cdd17ede50e623de3fd1",
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     },
