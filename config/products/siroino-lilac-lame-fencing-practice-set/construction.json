@@ -3,7 +3,7 @@
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "profile": "panel-sewn",
   "target": "SiroinoSotai v1.0 PC; pattern dimensions, ease, shape-key fit, and motion are unverified.",
-  "designRevision": "v70-short-shell-contact-iterations-20261206",
+  "designRevision": "v71-skin-weighted-fitted-shorts-20261206",
   "poseCameraViews": {
     "crouch": "back",
     "sit": "back"
@@ -115,8 +115,7 @@
     "applicability": "REQUIRED",
     "components": [
       "jacket-sleeves",
-      "pleated-overskirt",
-      "shorts-shell"
+      "pleated-overskirt"
     ],
     "prototypePanelGroups": {
       "jacket-sleeves": [
@@ -126,19 +125,12 @@
       "pleated-overskirt": [
         "overskirt-front",
         "overskirt-back"
-      ],
-      "shorts-shell": [
-        "shorts-front-left",
-        "shorts-front-right",
-        "shorts-back-left",
-        "shorts-back-right",
-        "shorts-crotch-gusset"
       ]
     },
     "prototypeFrameEnd": 16,
     "remeasureBendingComponentOnInputChange": "pleated-overskirt",
-    "evidence": "Bounded native Blender Cloth solve on the canonical sewn jacket, overskirt, and five-piece shorts shell; neutral diagnostic only, no fit, motion, or visual acceptance.",
-    "reason": "V70 follows exact Blender 4.4.3 adjudication of the V69 shorts-shell overlap set: 968/972 candidate triangle pairs had non-coplanar segment intersections, and all 739 center-band candidates intersected. This trial raises only the shorts-shell Cloth solver quality from 6 to 12 and collision quality from 5 to 12 while retaining V69 panel geometry, pin fractions, 3 mm self-collision distance, material parameters, and frame count. The objective is more contact-solver iterations at the central seat/crotch fold; this remains a construction hypothesis and grants no fit, penetration, pose, appearance, or release acceptance.",
+    "evidence": "Bounded native Blender Cloth solve on the jacket and pleated overskirt; fitted shorts remain part of the sewn, skinned garment without a free-cloth modifier. This is a neutral construction trial, not fit, motion, visual, or release acceptance.",
+    "reason": "V70 increased the shorts-shell solver/collision iteration counts yet direct renders retained the central faceted fold and the cloth report recorded 59 vertices below the nearest-body-normal signed surface estimate. V71 removes only the free-cloth simulation from the fitted shorts underlayer, retaining its pattern panels and explicit seams for skeleton skinning; jacket and overskirt simulations are unchanged. This tests whether free-shell cloth response causes the observed shorts folds. It grants no fit, collision, appearance, pose, or release acceptance.",
     "prototypeComponentBending": {
       "pleated-overskirt": {
         "stiffness": 8,
@@ -147,27 +139,9 @@
         "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
       }
     },
-    "prototypeOpenBoundaryPinFractions": {
-      "shorts-shell": {
-        "upper": 0.04,
-        "lower": 0.04
-      }
-    },
-    "prototypeSelfCollision": {
-      "shorts-shell": {
-        "distanceMinM": 0.003,
-        "reason": "V69 confirms non-coplanar triangle intersections remain at the 3 mm setting. V70 retains the existing shorts-shell self-collision distance and tests only higher local solver/collision iteration counts; all pin fractions and panel geometry remain unchanged.",
-        "evidenceBoundary": "Bounded Blender 4.4.3 neutral construction hypothesis only. This trial does not establish avatar fit, clearance, penetration, motion acceptance, appearance acceptance, or release."
-      }
-    },
-    "prototypeComponentSolverQuality": {
-      "shorts-shell": {
-        "quality": 12,
-        "collisionQuality": 12,
-        "reason": "V69 exact triangle-intersection measurement confirmed widespread non-coplanar crossings in the settled shorts shell, including all 739 candidates in the central seat/crotch band. V70 tests higher local cloth and collision solver iteration counts while holding geometry, pinning, self-collision distance, stiffness, and frames constant.",
-        "evidenceBoundary": "Blender 4.4.3 neutral solver-resolution trial only. Exact mesh intersections and rendered folds must be remeasured; this does not establish body penetration, fit, motion, visual acceptance, or release."
-      }
-    }
+    "prototypeOpenBoundaryPinFractions": {},
+    "prototypeSelfCollision": {},
+    "prototypeComponentSolverQuality": {}
   },
   "frontClosure": {
     "status": "PROTOTYPE_RETAINED_OVERLAP_CLASP",

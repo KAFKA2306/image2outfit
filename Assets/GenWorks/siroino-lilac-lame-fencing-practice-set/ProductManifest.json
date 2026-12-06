@@ -46,7 +46,7 @@
     "nextAction": "Correct the actual rendered defects recorded in currentVisualReview, starting with panel assembly and target-body fit; then regenerate the weighted candidate and directly inspect its new renders.",
     "lastAttempt": {
       "status": "EXECUTED",
-      "checkedAt": "2026-12-05T22:25:07Z",
+      "checkedAt": "2026-12-06T00:25:17Z",
       "visualAppearanceReview": "FAIL",
       "lastPassedStage": "finalize-candidate",
       "completedStages": {
@@ -101,7 +101,7 @@
       "executionDisposition": "COMPLETED_WITH_QUALITY_REJECT",
       "qualityDecision": "REJECT",
       "reportPath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Evidence/Build/product-build-report.json",
-      "reportSha256": "4d13774ad1cefc74ab9c47b493a6e35e84f00d61df765676224f07266b3096de",
+      "reportSha256": "6aa8708e13ff336f7e8e40bd2893993ecebd41500e4a8ecebf57abdf9241c39e",
       "metrics": {
         "vertices": 26238,
         "triangles": 51284,
@@ -110,56 +110,57 @@
       },
       "grantsQualityAcceptance": false,
       "sourcePath": "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Source/Blender/SiroinoLilacLameFencingPracticeSet.blend",
-      "sourceSha256": "f265e2e024b1478ab03ae9f9efb55b3324de71655cabf5532207b9313644d18f"
+      "sourceSha256": "5853c36a26a5835888df8161b3d1d873137925210217f1fa97831064df740fb9"
     },
     "currentVisualReview": {
       "decision": "REJECT",
       "evidencePath": "config/products/siroino-lilac-lame-fencing-practice-set/visual-review.json",
       "currentInputsMatch": true,
-      "sha256": "c5184ba9a87fb624d5b9b620de71b30515fc5e25262c74edfe033fb9b177a2bc",
+      "sha256": "089247baf676e0196614b4b1b478065ba32ead54fef40110fc87ad3a18c2bf47",
       "findings": [
         {
-          "code": "V70_CENTRAL_SHORTS_FOLD_REMAINS",
+          "code": "V71_SKINNED_SHORTS_BODY_GAP_AND_CENTER_BANDS",
           "severity": "BLOCKER",
-          "description": "The front and rear views still show dense, sharply folded fabric at the center shorts seat/crotch, including a triangular faceted projection below the shell. It remains conspicuous after V70 raised shorts-shell solver and collision quality to 12; the rendered shape still cannot establish whether the gray region is exposed body, an opening, or folded shell.",
+          "description": "The V71 underlayer is less crumpled in neutral after removing free-cloth simulation, but it now reads as a broad, nearly straight-sided shell below the skirt, with stacked horizontal center bands. In the back, crouch, and sit renders, large gray body areas remain visible beneath/through the shell around the inner thighs; the images do not establish clearance, fit, or whether this is garment opening versus body overlap.",
           "evidence": {
-            "scope": "Direct appearance finding only. V70 five-view plus crouch and sit renders show the unresolved central region. The V70 cloth report records 59 vertices with negative nearest-body-normal signed distance, but that proxy diagnostic is not a penetration test or fit acceptance.",
+            "scope": "Direct appearance finding only. The V71 cloth report lists only jacket-sleeves and pleated-overskirt as simulated; the fitted shorts are retained for skinning. No penetration or fit acceptance is inferred.",
             "paths": [
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png"
             ],
-            "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+            "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
           }
         },
         {
-          "code": "V70_FRONT_SHORTS_GATHERING_REMAINS",
+          "code": "V71_OVERSKIRT_PLEATING_NOT_VISUALLY_RESOLVED",
           "severity": "BLOCKER",
-          "description": "The front and three-quarter views retain dense, compressed, irregular folds across the shorts front; the higher contact-solver iteration counts did not resolve the visible surface quality.",
+          "description": "The product is specified as a pleated overskirt, but the V71 front, back, and three-quarter views read as a smooth flared shell with a single uneven hem ruffle; distinct ordered pleats are not visible. The previous dense folds are reduced, but intended pleated construction is not visually demonstrated.",
           "evidence": {
-            "scope": "Directly inspected current V70 front, three-quarter, and neutral images; this is an appearance blocker, not a mesh-intersection or fit claim.",
+            "scope": "Direct appearance comparison of the V71 five-view and neutral render set only; no pattern or topology acceptance is inferred.",
             "paths": [
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
+              "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png"
             ],
-            "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+            "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
           }
         },
         {
-          "code": "V70_SHOULDER_SLEEVE_WRINKLING_REMAINS",
+          "code": "V71_SHOULDER_SLEEVE_WRINKLING_PERSISTS",
           "severity": "BLOCKER",
-          "description": "Shoulder-to-upper-sleeve gathering and longitudinal sleeve wrinkles remain plainly visible in neutral, arms-up, arm-cross, and three-quarter views; these are separate from the shorts defect.",
+          "description": "Shoulder-to-upper-sleeve gathering and longitudinal sleeve wrinkles remain conspicuous in the neutral, arms-up, arm-cross, and three-quarter renders. This is unchanged from the prior trial and separate from the shorts treatment.",
           "evidence": {
-            "scope": "Directly inspected current V70 images. No garment-motion or weight acceptance is inferred.",
+            "scope": "Directly inspected current V71 images. No garment-motion or weight acceptance is inferred.",
             "paths": [
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
               "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
             ],
-            "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+            "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
           }
         },
         {
@@ -167,7 +168,7 @@
           "severity": "BLOCKER",
           "description": "Avatar fit, continuous inner-thigh clearance/collision, motion acceptance, shape-key compatibility, Unity integration, VRChat runtime, UV creation, customer package, and release remain unverified.",
           "evidence": {
-            "scope": "Not established by the neutral cloth run, render evidence, geometry-stage execution, or direct appearance review."
+            "scope": "Not established by neutral cloth simulation, render evidence, geometry-stage execution, or direct appearance review."
           }
         }
       ],
@@ -180,47 +181,48 @@
     "decision": "REJECT",
     "findings": [
       {
-        "code": "V70_CENTRAL_SHORTS_FOLD_REMAINS",
+        "code": "V71_SKINNED_SHORTS_BODY_GAP_AND_CENTER_BANDS",
         "severity": "BLOCKER",
-        "description": "The front and rear views still show dense, sharply folded fabric at the center shorts seat/crotch, including a triangular faceted projection below the shell. It remains conspicuous after V70 raised shorts-shell solver and collision quality to 12; the rendered shape still cannot establish whether the gray region is exposed body, an opening, or folded shell.",
+        "description": "The V71 underlayer is less crumpled in neutral after removing free-cloth simulation, but it now reads as a broad, nearly straight-sided shell below the skirt, with stacked horizontal center bands. In the back, crouch, and sit renders, large gray body areas remain visible beneath/through the shell around the inner thighs; the images do not establish clearance, fit, or whether this is garment opening versus body overlap.",
         "evidence": {
-          "scope": "Direct appearance finding only. V70 five-view plus crouch and sit renders show the unresolved central region. The V70 cloth report records 59 vertices with negative nearest-body-normal signed distance, but that proxy diagnostic is not a penetration test or fit acceptance.",
+          "scope": "Direct appearance finding only. The V71 cloth report lists only jacket-sleeves and pleated-overskirt as simulated; the fitted shorts are retained for skinning. No penetration or fit acceptance is inferred.",
           "paths": [
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png"
           ],
-          "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+          "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
         }
       },
       {
-        "code": "V70_FRONT_SHORTS_GATHERING_REMAINS",
+        "code": "V71_OVERSKIRT_PLEATING_NOT_VISUALLY_RESOLVED",
         "severity": "BLOCKER",
-        "description": "The front and three-quarter views retain dense, compressed, irregular folds across the shorts front; the higher contact-solver iteration counts did not resolve the visible surface quality.",
+        "description": "The product is specified as a pleated overskirt, but the V71 front, back, and three-quarter views read as a smooth flared shell with a single uneven hem ruffle; distinct ordered pleats are not visible. The previous dense folds are reduced, but intended pleated construction is not visually demonstrated.",
         "evidence": {
-          "scope": "Directly inspected current V70 front, three-quarter, and neutral images; this is an appearance blocker, not a mesh-intersection or fit claim.",
+          "scope": "Direct appearance comparison of the V71 five-view and neutral render set only; no pattern or topology acceptance is inferred.",
           "paths": [
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
+            "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png"
           ],
-          "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+          "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
         }
       },
       {
-        "code": "V70_SHOULDER_SLEEVE_WRINKLING_REMAINS",
+        "code": "V71_SHOULDER_SLEEVE_WRINKLING_PERSISTS",
         "severity": "BLOCKER",
-        "description": "Shoulder-to-upper-sleeve gathering and longitudinal sleeve wrinkles remain plainly visible in neutral, arms-up, arm-cross, and three-quarter views; these are separate from the shorts defect.",
+        "description": "Shoulder-to-upper-sleeve gathering and longitudinal sleeve wrinkles remain conspicuous in the neutral, arms-up, arm-cross, and three-quarter renders. This is unchanged from the prior trial and separate from the shorts treatment.",
         "evidence": {
-          "scope": "Directly inspected current V70 images. No garment-motion or weight acceptance is inferred.",
+          "scope": "Directly inspected current V71 images. No garment-motion or weight acceptance is inferred.",
           "paths": [
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
             "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
           ],
-          "sourceBlendSha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+          "sourceBlendSha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
         }
       },
       {
@@ -228,31 +230,31 @@
         "severity": "BLOCKER",
         "description": "Avatar fit, continuous inner-thigh clearance/collision, motion acceptance, shape-key compatibility, Unity integration, VRChat runtime, UV creation, customer package, and release remain unverified.",
         "evidence": {
-          "scope": "Not established by the neutral cloth run, render evidence, geometry-stage execution, or direct appearance review."
+          "scope": "Not established by neutral cloth simulation, render evidence, geometry-stage execution, or direct appearance review."
         }
       }
     ],
     "inspectedImages": {
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png": "5da5511239eabfccecf7be4da6bdf4c103024420e98acd3fcdd01a653fb3a0ac",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png": "202783fdfe5dec39e068ef5eb2bbf78fed0a3c693bcf307b39befd51c3c8861d",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/left.png": "0e387446bd44159a7b18ce0adeda7050dec3d4c52aecc11605740defc7c946e3",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/right.png": "4d792632c30368aa23da615fa991cc4e58b075fcac8abe44a1630f335c28e7f0",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png": "2f9782b545e49d76472a2c738445fda22f9b0511a7dd6da0796fe8faaa625f14",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png": "98f50581c4639416398b6a7855ed757c357e70c1489e1b708b0cf97a1c9c7442",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png": "690927465c26703ce8dce072a9defea74d9466e8c373134f3bd3a44fc09c04a8",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png": "692da00ea35aa9d64c1d6c5c3a328ceccefd0b6a702c5145eba311dec708c22f",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png": "d050a9fcfcf81c74313d6308d0ea4a6abf0708187554ff85d4067cc93584a148",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png": "ced060fead7491648473d6270b375d4e9cf9a5a2165d9dc3a105628202be02f8",
-      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/prone.png": "b8a7ab73c1d65689780b29b0f5e05ea8bbce41d15fd096e0aaa4cb1d988d799d"
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png": "d2f57d6d0034ca6df3f929f45c3e923a9570c987b8b2824c01b159290ce6d2c4",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png": "0ca1dcadae7196713b1b8f308fc846b76cc91d96c6361f373eefc34dca37e117",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/left.png": "77ad59586e0d32d06aaed4c229bef0f576193d4fd17eead0ab8f2e846701744e",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/right.png": "d9441956a0e83af725f974ce50dd5184ef3caef20364cfe190749f60bd0b834d",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png": "6fa2b3aa36f75e113cc351821225567880b2e31c7aeda48af693008254c9b50c",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png": "8a0307ce91c254f78d7a753cc70ff316d222b10b44cca9328ceff1333734252f",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png": "c3d23e29dec48de79d83d76fa1c8bf262f58596d7768a6b4640f5e2b915a8185",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png": "fba76f091315a318f0627d6c135d490fa26ae9a09b5675fe28293abaef98b0f0",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/crouch.png": "3152390a4d839817ac98b6a439b7bf3bcbac11726780bca003e4b322004af23d",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png": "2341edc6df26b4af57527825c6390902657e34eec2e1ee0c4d63ba60a9f63e96",
+      "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/prone.png": "43141a9e0d1e9137860108b04fa0576946a16c2a6b299f1b36b614689ddef435"
     },
     "status": "REJECTED",
     "reviewMethod": "direct-image-inspection",
-    "reviewedRevision": "v70-short-shell-contact-iterations-20261206",
+    "reviewedRevision": "v71-skin-weighted-fitted-shorts-20261206",
     "reviewedSource": {
       "path": ".image2outfit/products/siroino-lilac-lame-fencing-practice-set/skin/weighted-prototype.blend",
-      "sha256": "00289ab6bd015f3d48a5b912453e5a5aaa951ea325aac6299d2b555a8f702bfd"
+      "sha256": "62ddd91933a961f575dcf542bd65696cf1b05a78da8c451a78c10a7bba50db93"
     },
-    "reviewer": "Directly inspected the V70 five-view renders and all six pose renders produced by the current V70 workflow attempt; visual inspection only, 2026-12-06."
+    "reviewer": "Directly inspected the V71 five-view renders and all six pose renders from the current workflow attempt; appearance review only, 2026-12-06."
   },
   "completionGates": {
     "blender": "FAIL",
@@ -283,7 +285,7 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "siroino-lilac-lame-fencing-practice-set: build skipped (explicit-current-preview-reuse); preserved 11 current-preview images",
-    "generatedAt": "2026-12-05T22:27:12.649630+00:00"
+    "generatedAt": "2026-12-06T00:25:27.388620+00:00"
   },
   "blockers": [],
   "outputs": {

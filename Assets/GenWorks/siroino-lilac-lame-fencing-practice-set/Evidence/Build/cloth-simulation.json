@@ -39,40 +39,23 @@
       "evaluatedFrameMeshSha256": "db1941f526769fcc0fa40fc359e454a5be12ff2f0ba752fc8481e5b0d6ba39f4",
       "settledMeshSha256": "db1941f526769fcc0fa40fc359e454a5be12ff2f0ba752fc8481e5b0d6ba39f4",
       "geometryChanged": true
-    },
-    {
-      "object": "shorts-shell",
-      "modifier": "Image2Outfit Cloth",
-      "pinVertexCount": 104,
-      "frameStart": 1,
-      "frameEnd": 16,
-      "selfCollisionEnabled": true,
-      "selfCollisionDistanceMinM": 0.003000000026077032,
-      "selfCollisionReason": "V69 confirms non-coplanar triangle intersections remain at the 3 mm setting. V70 retains the existing shorts-shell self-collision distance and tests only higher local solver/collision iteration counts; all pin fractions and panel geometry remain unchanged.",
-      "selfCollisionEvidenceBoundary": "Bounded Blender 4.4.3 neutral construction hypothesis only. This trial does not establish avatar fit, clearance, penetration, motion acceptance, appearance acceptance, or release.",
-      "pinMethod": "declared upper and lower open-boundary height bands; construction hypothesis only",
-      "cacheBakedActual": true,
-      "preBakeMeshSha256": "9ad9c7961a432f834088170546b457bd679a2f8e5ad661bd0cfe31336e76d3f2",
-      "evaluatedFrameMeshSha256": "6b5b957cfc6ed39eae0fe700c8554494063088db1cdb5ec0305b3bd7212b4fc3",
-      "settledMeshSha256": "6b5b957cfc6ed39eae0fe700c8554494063088db1cdb5ec0305b3bd7212b4fc3",
-      "geometryChanged": true
     }
   ],
-  "sourceBlendSha256": "bdf5a72c20880837b0edcb53c3f375de0a4b63eb36c90025184050c5f5640056",
-  "constructionSha256": "dbe123b49ae9a4203a94d869a2490363fe8498b2b49f5bf7dbb39b3196b63568",
-  "measurementConstructionSha256": "dbe123b49ae9a4203a94d869a2490363fe8498b2b49f5bf7dbb39b3196b63568",
-  "candidateSha256": "60d17720527e15e45b858bde6baeb8f2ad5794aee0b6885549931353eb79bcea",
+  "sourceBlendSha256": "d18e0626ca2e6983699c670a3ae7bd2d55b23120983ee47aa6bed0d1d2842c69",
+  "constructionSha256": "4c50a0a41b6f20ad9cc3f2bfff668e2702874d698c5dea3758e4708c116215a8",
+  "measurementConstructionSha256": "4c50a0a41b6f20ad9cc3f2bfff668e2702874d698c5dea3758e4708c116215a8",
+  "candidateSha256": "8bef684d1395b8dec884cf95a1bb8bd22d2ece88bfefe652185cd8f30c362b14",
   "qualityDecision": "UNVERIFIED",
   "grantsFitAcceptance": false,
   "bendingRemeasurement": {
     "component": "pleated-overskirt",
-    "evidenceSha256": "742d3af42781e134015134ac242d5c212322c2a7d8f5e536db6517b4255e026c",
-    "measurementConstructionSha256": "dbe123b49ae9a4203a94d869a2490363fe8498b2b49f5bf7dbb39b3196b63568",
+    "evidenceSha256": "0b9fbebce01f4a638463a1703e5fdd7f07f3b754620032ff568c620e00ef3bbc",
+    "measurementConstructionSha256": "4c50a0a41b6f20ad9cc3f2bfff668e2702874d698c5dea3758e4708c116215a8",
     "evidenceBoundary": "Direct bounded native Blender Cloth solve on the current sewn prototype; component bending stiffness and exact source/pose/pattern/body hashes recorded. Diagnostic geometry only; no fit, pose, or visual acceptance."
   },
   "evidenceBoundary": "Bounded neutral cloth experiment only; no fit, motion, weights, or rendered appearance acceptance.",
   "evidencePersistence": {
-    "rawEvidenceSha256": "eb6aff457152a94d2cdb65d1938f3ea25df09663e2e28598bf0436217caa604d",
+    "rawEvidenceSha256": "de8c4a43b32cc66d3e416654b50bb6388f4c5abb201644c59184359829e9ff8f",
     "scope": "Public simulation summary; source paths, body measurements, and detailed geometry remain local."
   }
 }
