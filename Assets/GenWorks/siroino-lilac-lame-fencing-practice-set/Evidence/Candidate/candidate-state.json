@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "siroino-lilac-lame-fencing-practice-set",
   "status": "REJECTED",
-  "revision": "v72-pleat-structure-retention-20261206",
+  "revision": "v73-increase-visible-pleat-relief-20261213",
   "gates": {
     "blender": "FAIL",
     "editableSource": "PASS",
@@ -19,11 +19,11 @@
   },
   "blockingFindings": [
     {
-      "code": "V72_PLEAT_RELIEF_STILL_NOT_VISUALLY_RESOLVED",
+      "code": "V73_WAIST_TO_HEM_PLEATS_NOT_VISUALLY_RESOLVED",
       "severity": "BLOCKER",
-      "description": "The overskirt remains mainly a smooth flared shell. Only soft front-hem waves are visible; repeated pleat ridges and valleys do not read from waist to hem, especially at the sides and back.",
+      "description": "Increasing the radial hem amplitude to 10 mm adds a scalloped edge with broad lobes, but the side and back remain smooth above the hem; a regular series of pleat ridges cannot be traced from waist to hem.",
       "evidence": {
-        "scope": "Direct visual inspection of all current views and poses; no fit or cloth-motion acceptance inferred.",
+        "scope": "Direct visual inspection of all views and poses; no fit or cloth-motion acceptance inferred.",
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
@@ -32,35 +32,35 @@
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/three-quarter.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/neutral.png"
         ],
-        "sourceBlendSha256": "8b5e620a55e1ce00987dc93709cf3af4304e8938ec54a61792070c8e0175ba8e"
+        "sourceBlendSha256": "b4681cfe8181402ff3ad90ceeddca8f7e87eba5fe0d3d54af2c7f79be999ea98"
       }
     },
     {
-      "code": "V72_UNDERLAYER_CENTER_STEPS_AND_CROTCH_PROTRUSIONS",
+      "code": "V73_SHORTS_CENTER_STEPS_AND_CROTCH_SLIVERS",
       "severity": "BLOCKER",
-      "description": "Conspicuous horizontal steps remain at the shorts center in front/back, and two narrow protrusions hang below the crotch in the seated pose.",
+      "description": "Stacked horizontal steps persist at the center front and back of the shorts. Two pointed slivers remain below the crotch in the seated rear view.",
       "evidence": {
-        "scope": "Direct appearance observation only; no fit or penetration inferred.",
+        "scope": "Appearance-only finding from current front/back and sit renders; no collision or fit inferred.",
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/front.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/sit.png"
         ],
-        "sourceBlendSha256": "8b5e620a55e1ce00987dc93709cf3af4304e8938ec54a61792070c8e0175ba8e"
+        "sourceBlendSha256": "b4681cfe8181402ff3ad90ceeddca8f7e87eba5fe0d3d54af2c7f79be999ea98"
       }
     },
     {
-      "code": "V72_SHOULDER_AND_ARMHOLE_WRINKLING_PERSISTS",
+      "code": "V73_SLEEVE_HEAD_BUNCHING",
       "severity": "BLOCKER",
-      "description": "Jagged bunching remains pronounced around the shoulder/armhole transitions and upper sleeves, notably from the back, arms-up, and arm-cross views.",
+      "description": "Dense jagged bunching remains around both sleeve heads/armhole transitions, especially in the rear and arms-up views.",
       "evidence": {
-        "scope": "Direct appearance observation; no motion or fit acceptance inferred.",
+        "scope": "Appearance-only finding; no motion or fit acceptance inferred.",
         "paths": [
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/back.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arms-up.png",
           "Assets/GenWorks/siroino-lilac-lame-fencing-practice-set/Previews/Poses/arm-cross.png"
         ],
-        "sourceBlendSha256": "8b5e620a55e1ce00987dc93709cf3af4304e8938ec54a61792070c8e0175ba8e"
+        "sourceBlendSha256": "b4681cfe8181402ff3ad90ceeddca8f7e87eba5fe0d3d54af2c7f79be999ea98"
       }
     },
     {
