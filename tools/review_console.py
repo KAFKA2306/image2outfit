@@ -249,6 +249,191 @@ class Product:
     mesh_uv_status: str | None = None
     mesh_report_href: str | None = None
     mesh_report_sha256: str | None = None
+    selection: dict[str, Any] = field(default_factory=dict)
+
+
+def selection_projection(
+    manifest: dict[str, Any],
+    license_record: dict[str, Any],
+    assets: list[Asset],
+    required_views: list[str],
+    required_poses: list[str],
+    workspace: Path | None = None,
+) -> dict[str, Any]:
+    """Derive a reversible shortlist decision from canonical state and evidence."""
+    state = str(pick(manifest, "state", "status", default="UNKNOWN")).upper()
+    gates = pick(manifest, "technicalGates", "gates", default={})
+    completion = pick(manifest, "completionGates", default={})
+    visual = status_text(
+        pick(gates, "visualAppearanceReview", default=pick(completion, "visualAppearanceReview"))
+    )
+    asset_status = {(asset.kind, asset.name): asset.status for asset in assets}
+    missing_assets = [
+        name
+        for name in required_views
+        if asset_status.get(("view", name)) != "PASS"
+    ] + [
+        name
+        for name in required_poses
+        if asset_status.get(("pose", name)) != "PASS"
+    ]
+    rights_ok = (
+        license_record.get("commercialOutfitAllowed") is True
+        and bool(license_record.get("sourceUrl"))
+        and license_record.get("verifiedRights") is not False
+        and license_record.get("avatarFilesRedistributed") is not True
+    )
+    customer_value = manifest.get("customerValueEvidence", {})
+    purchase_reasons = [
+        item
+        for item in as_list(customer_value.get("purchaseReasons"))
+        if isinstance(item, dict)
+        and item.get("directBuyerReport") is True
+        and str(item.get("sourceUrl", "")).startswith(("https://", "http://"))
+        and bool(str(item.get("summary", "")).strip())
+        and bool(str(item.get("observedAt", "")).strip())
+    ] if isinstance(customer_value, dict) else []
+    wear_experiences = [
+        item
+        for item in as_list(customer_value.get("wearExperiences"))
+        if isinstance(item, dict)
+        and item.get("directWearerReport") is True
+        and str(item.get("sourceUrl", "")).startswith(("https://", "http://"))
+        and bool(str(item.get("summary", "")).strip())
+        and bool(str(item.get("observedAt", "")).strip())
+    ] if isinstance(customer_value, dict) else []
+    value_evidence = {
+        "purchase_reason": (
+            "SUPPORTED"
+            if purchase_reasons
+            else "HYPOTHESIS"
+            if isinstance(customer_value, dict)
+            and bool(as_list(customer_value.get("purchaseHypotheses")))
+            else "MISSING"
+        ),
+        "wear_experience": "SUPPORTED" if wear_experiences else "MISSING",
+    }
+    independent_review = selection_review_projection(manifest, workspace)
+    journey_stage = "IDEA"
+    reasons: list[str] = []
+    if state == "REJECTED" or visual == "FAIL":
+        return {
+            "status": "CANDIDATE_OUT",
+            "journey_stage": "REASSESS",
+            "reversible": True,
+            "reason": "Current manifest records a rejected state or visual failure.",
+            "next_action": "Correct the recorded defect and reassess the same candidate.",
+            "missing_assets": missing_assets,
+            "commercial_rights_supported": rights_ok,
+            "sales_evidence": "NOT_RECORDED",
+            "customer_value_evidence": value_evidence,
+            "independent_review": independent_review,
+            "sales_candidate_ready": False,
+        }
+    if state != "COMPLETE":
+        reasons.append(f"product state is {state}, not COMPLETE")
+    if visual != "PASS":
+        reasons.append(f"visual review is {visual}")
+    if missing_assets:
+        reasons.append("required current preview or pose evidence is missing")
+    if not rights_ok:
+        reasons.append("commercial rights are not supported by the license record")
+    if not wear_experiences:
+        reasons.append("direct wearer-experience evidence is missing")
+    if state != "COMPLETE" or visual != "PASS" or missing_assets or not rights_ok:
+        journey_stage = "PROTOTYPE"
+    elif not wear_experiences:
+        journey_stage = "WEAR_TRIAL"
+    else:
+        journey_stage = "SELECTION"
+    ready = not reasons
+    return {
+        "status": "READY_TO_REVIEW" if ready else "HOLD",
+        "journey_stage": journey_stage,
+        "reversible": True,
+        "reason": "All preliminary shortlist conditions are present." if ready else "; ".join(reasons),
+        "next_action": "Human customer and price review; release remains a separate gate." if ready else "Resolve the listed evidence or quality gaps, then reassess.",
+        "missing_assets": missing_assets,
+        "commercial_rights_supported": rights_ok,
+        "sales_evidence": "NOT_RECORDED",
+        "customer_value_evidence": value_evidence,
+        "independent_review": independent_review,
+        "sales_candidate_ready": ready and independent_review["status"] == "OWNER_APPROVED",
+    }
+
+
+def selection_review_projection(
+    manifest: dict[str, Any], workspace: Path | None
+) -> dict[str, Any]:
+    """Validate separate maker/reviewer and owner approval against one exact candidate version."""
+    record = pick(manifest, "selectionReview", "selection_review", default={})
+    if not isinstance(record, dict) or not record:
+        return {"status": "PENDING", "reason": "Independent review is not recorded.", "next_action": "Record a separate reviewer, exact candidate hash, and evidence images."}
+    candidate = pick(manifest, "candidate", "candidate_manifest", default={})
+    version = pick(
+        candidate,
+        "sha256",
+        "hash",
+        "candidateSha256",
+        default=pick(manifest, "candidateSha256", "candidate_hash"),
+    )
+    if not isinstance(version, str) or re.fullmatch(r"[0-9a-fA-F]{64}", version) is None:
+        return {"status": "PENDING", "reason": "Current candidate version has no SHA-256.", "next_action": "Build and record the candidate version hash before review."}
+    reviewed_version = pick(record, "candidateVersionSha256", "candidate_version_sha256")
+    if reviewed_version != version:
+        return {"status": "STALE", "reason": "Review targets another candidate version.", "next_action": "Review the current candidate version and its current images."}
+    maker = str(pick(record, "maker", "producer", default="")).strip()
+    reviewer = str(pick(record, "reviewer", default="")).strip()
+    decision = str(pick(record, "decision", default="")).strip().upper()
+    reason = str(pick(record, "reason", "decisionReason", default="")).strip()
+    next_action = str(pick(record, "nextAction", "nextRevision", default="")).strip()
+    if not maker or not reviewer:
+        return {"status": "PENDING", "maker": maker, "reviewer": reviewer, "reason": "Maker and independent reviewer are required.", "next_action": "Record both responsible people."}
+    if maker.casefold() == reviewer.casefold():
+        return {"status": "SELF_REVIEW_REJECTED", "maker": maker, "reviewer": reviewer, "reason": "The maker cannot approve their own candidate.", "next_action": "Request a decision from a different reviewer."}
+    evidence_rows = pick(record, "evidenceImages", "evidence", default=[])
+    valid_images: list[dict[str, str]] = []
+    evidence_error = "Review must bind at least one current image by path and SHA-256."
+    if workspace is not None and isinstance(evidence_rows, list):
+        for row in evidence_rows:
+            if not isinstance(row, dict):
+                continue
+            relative = pick(row, "path", "relativePath")
+            claimed_hash = pick(row, "sha256", "hash")
+            if not isinstance(relative, str) or not isinstance(claimed_hash, str):
+                continue
+            target = (workspace / relative).resolve()
+            if workspace.resolve() not in target.parents or target.suffix.lower() not in IMAGE_SUFFIXES:
+                evidence_error = "Review evidence must be an image inside the product workspace."
+                continue
+            actual_hash = digest(target)
+            if actual_hash != claimed_hash:
+                evidence_error = "Review image is missing or its SHA-256 changed."
+                continue
+            valid_images.append({"path": target.relative_to(workspace.resolve()).as_posix(), "sha256": actual_hash})
+    if not valid_images:
+        return {"status": "PENDING", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "reason": evidence_error, "next_action": "Attach and hash the current front/pose review image."}
+    if decision not in {"APPROVED", "RETURNED"} or not reason or not next_action:
+        return {"status": "PENDING", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": "A decision, reason, and next revision action are required.", "next_action": "Complete the independent review record."}
+    if decision == "RETURNED":
+        return {"status": "RETURNED", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": reason, "next_action": next_action}
+    owner = pick(record, "ownerDecision", "owner_decision", default={})
+    if not isinstance(owner, dict) or not owner:
+        return {"status": "AWAITING_OWNER", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": reason, "next_action": "Await the product owner's explicit decision; this review does not create a candidate."}
+    owner_id = str(pick(owner, "owner", "ownerId", default="")).strip()
+    owner_decision = str(pick(owner, "decision", default="")).strip().upper()
+    owner_version = pick(owner, "candidateVersionSha256", "candidate_version_sha256")
+    source_message = str(pick(owner, "sourceMessageId", "source_message_id", default="")).strip()
+    owner_reason = str(pick(owner, "reason", default="")).strip()
+    if owner_version != version:
+        return {"status": "STALE_OWNER_DECISION", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": "Owner decision targets another candidate version.", "next_action": "Request a new owner decision for the current version."}
+    if not owner_id or owner_id.casefold() in {maker.casefold(), reviewer.casefold()} or not source_message or not owner_reason:
+        return {"status": "PENDING_OWNER", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": "Owner identity, source message, and reason are required and must be independent.", "next_action": "Record the owner's explicit message and version-bound decision."}
+    if owner_decision == "RETURNED":
+        return {"status": "RETURNED_BY_OWNER", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": owner_reason, "next_action": str(pick(owner, "nextAction", "nextRevision", default=next_action))}
+    if owner_decision != "APPROVED":
+        return {"status": "PENDING_OWNER", "maker": maker, "reviewer": reviewer, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": "Owner has not explicitly approved this candidate version.", "next_action": "Await owner approval or return instructions."}
+    return {"status": "OWNER_APPROVED", "maker": maker, "reviewer": reviewer, "owner": owner_id, "source_message_id": source_message, "candidate_version_sha256": version, "evidence_images": valid_images, "reason": owner_reason, "next_action": next_action}
 
 
 def parse_gate_rows(
@@ -785,6 +970,12 @@ def collect_product(
                     )
                 )
 
+    license_record = load_json(
+        root / "config" / "products" / workspace.name / "license.json", {}
+    )
+    selection = selection_projection(
+        manifest, license_record, assets, required_views, required_poses, workspace
+    )
     candidate = pick(manifest, "candidate", "candidate_manifest", default={})
     review = pick(manifest, "human_review", "review", default={})
     updated_at = pick(manifest, "updated_at", "last_updated", "generated_at")
@@ -865,21 +1056,22 @@ def collect_product(
         mesh_uv_status=mesh_uv_status,
         mesh_report_href=mesh_report_href,
         mesh_report_sha256=mesh_report_sha256,
+        selection=selection,
     )
 
 
 STYLE = """
-:root{--bg:#f4f7fb;--surface:#fff;--surface-2:#eef3f8;--ink:#111827;--muted:#667085;--line:#d9e1ea;--accent:#1677a8;--accent-soft:#e7f5fb;--danger:#a43b3b;font-family:Inter,'Noto Sans JP',system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}a{color:var(--accent)}button,input,select{font:inherit;min-height:44px}button{cursor:pointer}header,main,footer{width:min(1240px,calc(100% - 24px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}nav{display:flex;gap:12px;flex-wrap:wrap}.hero,.controls,.product-detail{border:1px solid var(--line);border-radius:14px;background:var(--surface)}.hero{padding:clamp(24px,5vw,54px);margin-bottom:14px}.hero-kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;color:var(--accent)}.hero h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;max-width:820px;margin:.25em 0}.hero p{max-width:720px;color:var(--muted)}.controls{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;padding:12px}.catalog-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:24px 0 10px}.catalog-heading h2{margin:0}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.catalog-card{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 6px 24px rgba(15,23,42,.04)}.catalog-card:hover,.catalog-card:focus-visible{border-color:var(--accent);outline:3px solid var(--accent-soft)}.catalog-image,.catalog-placeholder{display:block;width:100%;aspect-ratio:4/5;background:var(--surface-2)}.catalog-image{object-fit:contain}.catalog-placeholder{display:grid;place-items:center;color:var(--muted)}.catalog-copy{display:grid;gap:4px;padding:12px}.catalog-copy strong{font-size:1rem;overflow-wrap:anywhere}.catalog-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.82rem}.product-detail{padding:18px;margin-top:24px;scroll-margin-top:12px}.detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.image-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}.image-card img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--surface-2)}.image-card button{width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--accent)}.gate-grid,.evidence-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.gate-card,.evidence-card,.summary-grid div{padding:10px;background:var(--surface-2);border-radius:9px}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.summary-grid dd{margin:0;overflow-wrap:anywhere}.summary-grid dt,small{color:var(--muted)}.state,.gate-status,.asset-status{font-weight:800}.viewer{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:20}.viewer[hidden]{display:none}.viewer img{max-width:90vw;max-height:80vh}.viewer-controls{position:absolute;top:12px;right:12px;display:flex;gap:6px}.viewer-controls button{background:#fff;border:0;border-radius:8px;padding:0 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;z-index:30}.empty{padding:18px;color:var(--muted)}footer{padding:24px 0;color:var(--muted)}@media(max-width:980px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.controls,.summary-grid,.image-grid,.gate-grid,.evidence-grid{grid-template-columns:1fr}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.catalog-grid{grid-template-columns:1fr}.detail-head{display:block}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+ :root{--bg:#f4f7fb;--surface:#fff;--surface-2:#eef3f8;--ink:#111827;--muted:#667085;--line:#d9e1ea;--accent:#1677a8;--accent-soft:#e7f5fb;--danger:#a43b3b;font-family:Inter,'Noto Sans JP',system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}a{color:var(--accent)}button,input,select{font:inherit;min-height:44px}button{cursor:pointer}header,main,footer{width:min(1240px,calc(100% - 24px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}nav{display:flex;gap:12px;flex-wrap:wrap}.hero,.controls,.product-detail,.journey{border:1px solid var(--line);border-radius:14px;background:var(--surface)}.hero{padding:clamp(24px,5vw,54px);margin-bottom:14px}.hero-kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;color:var(--accent)}.hero h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;max-width:820px;margin:.25em 0}.hero p{max-width:720px;color:var(--muted)}.journey{padding:18px;margin:14px 0}.journey ol{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-left:24px}.journey li{padding:10px;background:var(--surface-2);border-radius:9px}.journey p{margin:.3em 0 0;color:var(--muted)}.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;padding:12px}.catalog-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:24px 0 10px}.catalog-heading h2{margin:0}.catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.catalog-card{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 6px 24px rgba(15,23,42,.04)}.catalog-card:hover,.catalog-card:focus-visible{border-color:var(--accent);outline:3px solid var(--accent-soft)}.catalog-image,.catalog-placeholder{display:block;width:100%;aspect-ratio:4/5;background:var(--surface-2)}.catalog-image{object-fit:contain}.catalog-placeholder{display:grid;place-items:center;color:var(--muted)}.catalog-copy{display:grid;gap:4px;padding:12px}.catalog-copy strong{font-size:1rem;overflow-wrap:anywhere}.catalog-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.82rem}.decision{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent-soft);font-size:.82rem;font-weight:800}.decision-CANDIDATE_OUT{background:#fce8e8;color:var(--danger)}.decision-HOLD{background:#fff4d6;color:#704b00}.product-detail{padding:18px;margin-top:24px;scroll-margin-top:12px}.detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.image-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}.image-card img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--surface-2)}.image-card button{width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--accent)}.gate-grid,.evidence-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.gate-card,.evidence-card,.summary-grid div{padding:10px;background:var(--surface-2);border-radius:9px}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.summary-grid dd{margin:0;overflow-wrap:anywhere}.summary-grid dt,small{color:var(--muted)}.state,.gate-status,.asset-status{font-weight:800}.viewer{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:20}.viewer[hidden]{display:none}.viewer img{max-width:90vw;max-height:80vh}.viewer-controls{position:absolute;top:12px;right:12px;display:flex;gap:6px}.viewer-controls button{background:#fff;border:0;border-radius:8px;padding:0 12px}.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;z-index:30}.empty{padding:18px;color:var(--muted)}footer{padding:24px 0;color:var(--muted)}@media(max-width:980px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.controls,.summary-grid,.image-grid,.gate-grid,.evidence-grid,.journey ol{grid-template-columns:1fr}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.catalog-grid{grid-template-columns:1fr}.detail-head{display:block}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 """
 
 SCRIPT = """
-(()=>{'use strict';const DATA=window.REVIEW_CONSOLE_DATA;const state={q:'',status:'all',blockers:'all',slug:new URLSearchParams(location.search).get('product')||'',assetIndex:0};const $=s=>document.querySelector(s);const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'})[c]);const records=[...(DATA.products||[])].sort((a,b)=>(b.slug===DATA.featured_product)-(a.slug===DATA.featured_product));const bySlug=s=>records.find(r=>r.slug===s);function filtered(){const q=state.q.toLowerCase();return records.filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q))&&(state.status==='all'||r.state===state.status)&&(state.blockers==='all'||(state.blockers==='yes'?r.blocker_count>0:r.blocker_count===0)))}function writeUrl(){const p=new URLSearchParams;if(state.slug)p.set('product',state.slug);history.replaceState(null,'',`${location.pathname}${p.size?'?'+p:''}`)}function badge(v,k='gate'){return`<span class="${k}-status ${k}-status-${esc(v)}">${esc(v)}</span>`}function heroAsset(r){return(r.assets||[]).find(a=>a.href&&/front/i.test(a.name))||(r.assets||[]).find(a=>a.href)}function renderCatalog(){const list=filtered();$('#product-count').textContent=`${list.length}/${records.length}`;$('#catalog-grid').innerHTML=list.map(r=>{const hero=heroAsset(r);return`<button class="catalog-card" data-product="${esc(r.slug)}" aria-label="${esc(r.slug)} を見る">${hero?`<img class="catalog-image" src="${esc(hero.href)}" alt="${esc(r.slug)} ${esc(hero.name)}">`:'<span class="catalog-placeholder">preview unavailable</span>'}<span class="catalog-copy"><strong>${esc(r.slug)}</strong><span class="catalog-meta"><span class="state">${esc(r.state)}</span><span>blocker ${r.blocker_count}</span></span></span></button>`}).join('')||'<div class="empty">該当製品なし</div>';document.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>{state.slug=b.dataset.product;writeUrl();renderDetail();$('#product-detail').scrollIntoView({block:'start',behavior:'smooth'})})}function renderDetail(){const r=bySlug(state.slug);$('#detail-empty').hidden=!!r;$('#detail-content').hidden=!r;if(!r)return;$('#product-title').textContent=r.slug;$('#product-state').textContent=r.state;$('#updated').textContent=r.updated_at;$('#manifest-link').href=r.manifest_href;for(const[k,v]of Object.entries({blockers:r.blocker_count,resume:r.resume_point,hash:r.candidate_hash,review:r.human_review_url||'未登録'}))document.querySelector(`[data-summary="${k}"]`).textContent=v;$('#blockers-list').innerHTML=r.blockers.map(b=>`<li><strong>${esc(b.severity)}</strong> ${esc(b.message)}</li>`).join('')||'<li>未解決blockerなし</li>';$('#image-grid').innerHTML=r.assets.map((a,i)=>`<article class="image-card">${a.href?`<img src="${esc(a.href)}" alt="${esc(a.name)}"><button data-viewer="${i}">拡大</button>`:'<div class="empty">画像なし</div>'}<div>${esc(a.kind)} / ${esc(a.name)} ${badge(a.status,'asset')}</div></article>`).join('');document.querySelectorAll('[data-viewer]').forEach(b=>b.onclick=()=>openViewer(Number(b.dataset.viewer)));$('#gate-grid').innerHTML=r.gates.map(g=>`<article class="gate-card"><strong>${esc(g.name)}</strong> ${badge(g.status)}<div>${esc(g.detail)}</div>${g.href?`<a href="${esc(g.href)}">ログを開く</a>`:''}</article>`).join('');$('#evidence-grid').innerHTML=r.evidence.map(e=>`<article class="evidence-card"><strong>${esc(e.label)}</strong> ${badge(e.status)}${e.sha256?`<small>SHA-256 ${esc(e.sha256)}</small>`:''}${e.href?`<div><a href="${esc(e.href)}">証拠を開く</a></div>`:''}</article>`).join('')}function openViewer(i){const r=bySlug(state.slug),a=(r?.assets||[]).filter(x=>x.href);if(!a.length)return;state.assetIndex=(i+a.length)%a.length;$('#viewer-image').src=a[state.assetIndex].href;$('#viewer').hidden=false}function move(d){openViewer(state.assetIndex+d)}$('#q').oninput=e=>{state.q=e.target.value;renderCatalog()};$('#status-filter').onchange=e=>{state.status=e.target.value;renderCatalog()};$('#blocker-filter').onchange=e=>{state.blockers=e.target.value;renderCatalog()};$('#clear').onclick=()=>{state.q='';state.status='all';state.blockers='all';$('#q').value='';renderCatalog()};$('#viewer-close').onclick=()=>$('#viewer').hidden=true;$('#viewer-prev').onclick=()=>move(-1);$('#viewer-next').onclick=()=>move(1);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').hidden=true;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});for(const s of DATA.states){const o=document.createElement('option');o.value=s;o.textContent=s;$('#status-filter').append(o)}if(!bySlug(state.slug))state.slug=bySlug(DATA.featured_product)?.slug||records[0]?.slug||'';renderCatalog();renderDetail();writeUrl()})();
+(()=>{'use strict';const DATA=window.REVIEW_CONSOLE_DATA;const state={q:'',status:'all',blockers:'all',decision:'all',slug:new URLSearchParams(location.search).get('product')||'',assetIndex:0};const $=s=>document.querySelector(s);const esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'})[c]);const order={READY_TO_REVIEW:0,HOLD:1,CANDIDATE_OUT:2};const records=[...(DATA.products||[])].sort((a,b)=>(order[a.selection?.status]??3)-(order[b.selection?.status]??3)||a.slug.localeCompare(b.slug));const bySlug=s=>records.find(r=>r.slug===s);function filtered(){const q=state.q.toLowerCase();return records.filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q))&&(state.status==='all'||r.state===state.status)&&(state.blockers==='all'||(state.blockers==='yes'?r.blocker_count>0:r.blocker_count===0))&&(state.decision==='all'||r.selection?.status===state.decision))}function writeUrl(){const p=new URLSearchParams;if(state.slug)p.set('product',state.slug);history.replaceState(null,'',`${location.pathname}${p.size?'?'+p:''}`)}function decisionLabel(v){return({READY_TO_REVIEW:'Ready for human review',HOLD:'Hold for evidence',CANDIDATE_OUT:'Temporarily out of shortlist'})[v]||'Unknown'}function stageLabel(v){return({IDEA:'企画',PROTOTYPE:'試作',WEAR_TRIAL:'着用検証',SELECTION:'採否確認',REASSESS:'再判定'})[v]||'企画'}function badge(v,k='gate'){return`<span class="${k}-status ${k}-status-${esc(v)}">${esc(v)}</span>`}function heroAsset(r){return(r.assets||[]).find(a=>a.href&&/front/i.test(a.name))||(r.assets||[]).find(a=>a.href)}function renderCatalog(){const list=filtered();$('#product-count').textContent=`${list.length}/${records.length}`;$('#catalog-grid').innerHTML=list.map(r=>{const hero=heroAsset(r);return`<button class="catalog-card" data-product="${esc(r.slug)}" aria-label="${esc(r.slug)} を見る">${hero?`<img class="catalog-image" src="${esc(hero.href)}" alt="${esc(r.slug)} ${esc(hero.name)}">`:'<span class="catalog-placeholder">preview unavailable</span>'}<span class="catalog-copy"><strong>${esc(r.slug)}</strong><span class="catalog-meta"><span class="state">${esc(r.state)}</span><span class="decision decision-${esc(r.selection?.status)}">${esc(decisionLabel(r.selection?.status))}</span><span>blocker ${r.blocker_count}</span></span></span></button>`}).join('')||'<div class="empty">該当製品なし</div>';document.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>{state.slug=b.dataset.product;writeUrl();renderDetail();$('#product-detail').scrollIntoView({block:'start',behavior:'smooth'})})}function renderDetail(){const r=bySlug(state.slug);$('#detail-empty').hidden=!!r;$('#detail-content').hidden=!r;if(!r)return;$('#product-title').textContent=r.slug;$('#product-state').textContent=r.state;$('#updated').textContent=r.updated_at;$('#manifest-link').href=r.manifest_href;for(const[k,v]of Object.entries({blockers:r.blocker_count,resume:r.resume_point,hash:r.candidate_hash,review:r.human_review_url||'未登録'}))document.querySelector(`[data-summary="${k}"]`).textContent=v;$('#selection-reason').textContent=r.selection?.reason||'No decision evidence';$('#selection-stage').textContent=stageLabel(r.selection?.journey_stage);$('#selection-value').textContent=`購入理由（購入者発言）: ${r.selection?.customer_value_evidence?.purchase_reason||'MISSING'}; 着用経験: ${r.selection?.customer_value_evidence?.wear_experience||'MISSING'}`;$('#selection-next').textContent=[r.selection?.next_action||'Review canonical evidence','独立審査 '+(r.selection?.independent_review?.status||'PENDING'),'対象版 '+(r.selection?.independent_review?.candidate_version_sha256||'MISSING'),'制作 '+(r.selection?.independent_review?.maker||'MISSING'),'判定者 '+(r.selection?.independent_review?.reviewer||'MISSING'),'理由 '+(r.selection?.independent_review?.reason||'MISSING'),'修正点 '+(r.selection?.independent_review?.next_action||'MISSING'),'画像 '+((r.selection?.independent_review?.evidence_images||[]).map(x=>x.path+'#'+x.sha256).join(', ')||'MISSING'),'候補反映 '+(r.selection?.sales_candidate_ready?'OWNER_APPROVED':'NO')].join(' | ');$('#selection-sales').textContent=r.selection?.sales_evidence==='NOT_RECORDED'?'No sales records; hypotheses are not sales':'Sales evidence recorded';$('#selection-missing').textContent=(r.selection?.missing_assets||[]).join(', ')||'No required view/pose image missing';$('#blockers-list').innerHTML=r.blockers.map(b=>`<li><strong>${esc(b.severity)}</strong> ${esc(b.message)}</li>`).join('')||'<li>未解決blockerなし</li>';$('#image-grid').innerHTML=r.assets.map((a,i)=>`<article class="image-card">${a.href?`<img src="${esc(a.href)}" alt="${esc(a.name)}"><button data-viewer="${i}">拡大</button>`:'<div class="empty">画像なし</div>'}<div>${esc(a.kind)} / ${esc(a.name)} ${badge(a.status,'asset')}</div></article>`).join('');document.querySelectorAll('[data-viewer]').forEach(b=>b.onclick=()=>openViewer(Number(b.dataset.viewer)));$('#gate-grid').innerHTML=r.gates.map(g=>`<article class="gate-card"><strong>${esc(g.name)}</strong> ${badge(g.status)}<div>${esc(g.detail)}</div>${g.href?`<a href="${esc(g.href)}">ログを開く</a>`:''}</article>`).join('');$('#evidence-grid').innerHTML=r.evidence.map(e=>`<article class="evidence-card"><strong>${esc(e.label)}</strong> ${badge(e.status)}${e.sha256?`<small>SHA-256 ${esc(e.sha256)}</small>`:''}${e.href?`<div><a href="${esc(e.href)}">証拠を開く</a></div>`:''}</article>`).join('')}function openViewer(i){const r=bySlug(state.slug),a=(r?.assets||[]).filter(x=>x.href);if(!a.length)return;state.assetIndex=(i+a.length)%a.length;$('#viewer-image').src=a[state.assetIndex].href;$('#viewer').hidden=false}function move(d){openViewer(state.assetIndex+d)}$('#q').oninput=e=>{state.q=e.target.value;renderCatalog()};$('#status-filter').onchange=e=>{state.status=e.target.value;renderCatalog()};$('#blocker-filter').onchange=e=>{state.blockers=e.target.value;renderCatalog()};$('#decision-filter').onchange=e=>{state.decision=e.target.value;renderCatalog()};$('#clear').onclick=()=>{state.q='';state.status='all';state.blockers='all';state.decision='all';$('#q').value='';$('#decision-filter').value='all';renderCatalog()};$('#viewer-close').onclick=()=>$('#viewer').hidden=true;$('#viewer-prev').onclick=()=>move(-1);$('#viewer-next').onclick=()=>move(1);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#viewer').hidden=true;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});for(const s of DATA.states){const o=document.createElement('option');o.value=s;o.textContent=s;$('#status-filter').append(o)}if(!bySlug(state.slug))state.slug=bySlug(DATA.featured_product)?.slug||records[0]?.slug||'';renderCatalog();renderDetail();writeUrl()})();
 """
 
 
 def render_html(data: dict[str, Any]) -> str:
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>image2outfit</title><style>{STYLE}</style></head><body><a class="skip" href="#catalog">作品一覧へ移動</a><header><strong>image2outfit</strong><nav><a href="#catalog">作品</a><a href="#assets">画像</a><a href="#gates-section">検証</a><a href="#evidence-section">証拠</a></nav></header><main><section class="hero"><p class="hero-kicker">READ ONLY · 3D OUTFIT CATALOG</p><h1>作品から選ぶ。状態と証拠はあとから確認する。</h1><p>現在のProductManifestとレンダリングを同じ正準projectionから公開しています。まず見た目を確認し、必要ならblocker・gate・evidenceまで掘り下げられます。</p></section><section class="controls" aria-label="作品を絞り込む"><input id="q" type="search" aria-label="作品を検索" placeholder="作品を検索"><select id="status-filter"><option value="all">すべての状態</option></select><select id="blocker-filter"><option value="all">blockerすべて</option><option value="yes">あり</option><option value="no">なし</option></select><button id="clear">条件解除</button></section><section id="catalog"><div class="catalog-heading"><div><p class="hero-kicker">CURRENT OUTPUT</p><h2>作品 <span id="product-count"></span></h2></div><small>レンダリング画像を選ぶと詳細を確認できます</small></div><div class="catalog-grid" id="catalog-grid"></div></section><section class="product-detail" id="product-detail"><div id="detail-empty" class="empty">製品なし</div><div id="detail-content" hidden><div class="detail-head"><div><p class="hero-kicker">PRODUCT DETAIL</p><h2 id="product-title"></h2><span id="product-state" class="state"></span><p id="updated"></p></div><a id="manifest-link">ProductManifestを開く</a></div><dl class="summary-grid"><div><dt>blocker</dt><dd data-summary="blockers"></dd></div><div><dt>再開地点</dt><dd data-summary="resume"></dd></div><div><dt>candidate hash</dt><dd data-summary="hash"></dd></div><div><dt>human review</dt><dd data-summary="review"></dd></div></dl><section class="section" id="assets"><h3>レンダリング</h3><div class="image-grid" id="image-grid"></div></section><section class="section"><h3>未解決blocker</h3><ul id="blockers-list"></ul></section><section class="section" id="gates-section"><h3>release gate</h3><div class="gate-grid" id="gate-grid"></div></section><section class="section" id="evidence-section"><h3>証拠 · QualitySpec release projection</h3><div class="evidence-grid" id="evidence-grid"></div></section></div></section></main><div class="viewer" id="viewer" hidden><img id="viewer-image" alt=""><div class="viewer-controls"><button id="viewer-prev">前</button><button id="viewer-next">次</button><button id="viewer-close">閉じる</button></div></div><footer>image2outfit · canonical renders and release evidence · 読み取り専用。</footer><script>window.REVIEW_CONSOLE_DATA={payload};</script><script>{SCRIPT}</script></body></html>"""
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>image2outfit</title><style>{STYLE}</style></head><body><a class="skip" href="#catalog">作品一覧へ移動</a><header><strong>image2outfit</strong><nav><a href="#catalog">作品</a><a href="#assets">画像</a><a href="#gates-section">検証</a><a href="#evidence-section">証拠</a></nav></header><main><section class="hero"><p class="hero-kicker">READ ONLY · 3D OUTFIT CATALOG</p><h1>作品から選ぶ。状態と証拠はあとから確認する。</h1><p>現在のProductManifestとレンダリングを同じ正準projectionから公開しています。まず見た目を確認し、必要ならblocker・gate・evidenceまで掘り下げられます。</p></section><section class="journey" aria-label="企画から再判定まで"><p class="hero-kicker">IDEA → WEAR TRIAL → DECISION</p><h2>企画から選別まで</h2><ol><li><strong>企画</strong><p>誰が、どの場面で、なぜ着るかを仮説と観測に分ける。</p></li><li><strong>試作</strong><p>編集可能な衣装と角度別画像を作り、形の破綻を探す。</p></li><li><strong>着用検証</strong><p>実アバターと動作の結果を記録。マネキン画像は代用しない。</p></li><li><strong>採否・再判定</strong><p>不足は保留、失敗は候補外。証拠が加わる・撤回されるたび同じ根拠から再評価。</p></li></ol><p>購入者の実績は発売後の判断材料です。発売前は需要仮説と着用観察を別々に示します。</p></section><section class="controls" aria-label="作品を絞り込む"><input id="q" type="search" aria-label="作品を検索" placeholder="作品を検索"><select id="status-filter"><option value="all">すべての状態</option></select><select id="decision-filter" aria-label="Shortlist decision"><option value="all">All decisions</option><option value="READY_TO_REVIEW">Ready for human review</option><option value="HOLD">Hold for evidence</option><option value="CANDIDATE_OUT">Temporarily out of shortlist</option></select><select id="blocker-filter"><option value="all">blockerすべて</option><option value="yes">あり</option><option value="no">なし</option></select><button id="clear">条件解除</button></section><section id="catalog"><div class="catalog-heading"><div><p class="hero-kicker">CURRENT OUTPUT</p><h2>作品 <span id="product-count"></span></h2></div><small>レンダリング画像を選ぶと詳細を確認できます</small></div><div class="catalog-grid" id="catalog-grid"></div></section><section class="product-detail" id="product-detail"><div id="detail-empty" class="empty">製品なし</div><div id="detail-content" hidden><div class="detail-head"><div><p class="hero-kicker">PRODUCT DETAIL</p><h2 id="product-title"></h2><span id="product-state" class="state"></span><p id="updated"></p></div><a id="manifest-link">ProductManifestを開く</a></div><dl class="summary-grid"><div><dt>blocker</dt><dd data-summary="blockers"></dd></div><div><dt>再開地点</dt><dd data-summary="resume"></dd></div><div><dt>candidate hash</dt><dd data-summary="hash"></dd></div><div><dt>human review</dt><dd data-summary="review"></dd></div></dl><section class="section" id="assets"><h3>レンダリング</h3><div class="image-grid" id="image-grid"></div></section><section class="section" id="selection-section"><h3>Shortlist decision and next action</h3><p>現在の段階: <strong id="selection-stage">企画</strong></p><p id="selection-reason"></p><p id="selection-next"></p><p>Missing required previews: <span id="selection-missing"></span></p><p>Customer value: <span id="selection-value"></span></p><p>Demand: <span id="selection-sales"></span></p><small>Exclusion is reversible; reassess from the same manifest and evidence.</small></section><section class="section"><h3>未解決blocker</h3><ul id="blockers-list"></ul></section><section class="section" id="gates-section"><h3>release gate</h3><div class="gate-grid" id="gate-grid"></div></section><section class="section" id="evidence-section"><h3>証拠 · QualitySpec release projection</h3><div class="evidence-grid" id="evidence-grid"></div></section></div></section></main><div class="viewer" id="viewer" hidden><img id="viewer-image" alt=""><div class="viewer-controls"><button id="viewer-prev">前</button><button id="viewer-next">次</button><button id="viewer-close">閉じる</button></div></div><footer>image2outfit · canonical renders and release evidence · 読み取り専用。</footer><script>window.REVIEW_CONSOLE_DATA={payload};</script><script>{SCRIPT}</script></body></html>"""
 
 
 def build(root: Path, output: Path) -> dict[str, Any]:

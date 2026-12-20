@@ -231,6 +231,245 @@ class ReviewConsoleTest(unittest.TestCase):
         self.assertEqual(evidence["topology:geometry-audit:neutral"]["status"], "PASS")
         self.assertEqual(evidence["QualitySpec release projection"]["status"], "FAIL")
 
+    def test_shortlist_accepts_only_complete_supported_candidate(self) -> None:
+        manifest = {
+            "state": "COMPLETE",
+            "technicalGates": {"visualAppearanceReview": "PASS"},
+        }
+        license_record = {
+            "sourceUrl": "https://example.invalid/license",
+            "commercialOutfitAllowed": True,
+            "avatarFilesRedistributed": False,
+        }
+        manifest["customerValueEvidence"] = {
+            "purchaseReasons": [
+                {
+                    "directBuyerReport": True,
+                    "sourceUrl": "https://example.invalid/buyer-review",
+                    "summary": "Bought for the avatar's everyday streetwear options.",
+                    "observedAt": "2026-12-01T00:00:00Z",
+                }
+            ],
+            "wearExperiences": [
+                {
+                    "directWearerReport": True,
+                    "sourceUrl": "https://example.invalid/wear-review",
+                    "summary": "Wore it across multiple sessions and kept it equipped.",
+                    "observedAt": "2026-12-02T00:00:00Z",
+                }
+            ],
+        }
+        assets = [
+            MODULE.Asset("view", "front", "PASS", "front.png", "a"),
+            MODULE.Asset("view", "back", "PASS", "back.png", "b"),
+            MODULE.Asset("pose", "arms-up", "PASS", "arms-up.png", "c"),
+        ]
+
+        decision = MODULE.selection_projection(
+            manifest, license_record, assets, ["front", "back"], ["arms-up"]
+        )
+
+        self.assertEqual(decision["status"], "READY_TO_REVIEW")
+        self.assertEqual(decision["sales_evidence"], "NOT_RECORDED")
+        self.assertEqual(
+            decision["customer_value_evidence"],
+            {"purchase_reason": "SUPPORTED", "wear_experience": "SUPPORTED"},
+        )
+        self.assertIn("release remains a separate gate", decision["next_action"])
+
+    def test_shortlist_rejects_current_visual_failure_reversibly(self) -> None:
+        decision = MODULE.selection_projection(
+            {"state": "REJECTED", "technicalGates": {"visualAppearanceReview": "FAIL"}},
+            {},
+            [],
+            ["front"],
+            ["arms-up"],
+        )
+
+        self.assertEqual(decision["status"], "CANDIDATE_OUT")
+        self.assertEqual(decision["journey_stage"], "REASSESS")
+        self.assertTrue(decision["reversible"])
+        self.assertEqual(decision["missing_assets"], ["front", "arms-up"])
+
+    def test_shortlist_holds_when_required_evidence_is_missing(self) -> None:
+        decision = MODULE.selection_projection(
+            {"state": "COMPLETE", "technicalGates": {"visualAppearanceReview": "PASS"}},
+            {
+                "sourceUrl": "https://example.invalid/license",
+                "commercialOutfitAllowed": True,
+            },
+            [MODULE.Asset("view", "front", "PASS", "front.png", "a")],
+            ["front", "back"],
+            ["arms-up"],
+        )
+
+        self.assertEqual(decision["status"], "HOLD")
+        self.assertEqual(decision["journey_stage"], "PROTOTYPE")
+        self.assertEqual(decision["missing_assets"], ["back", "arms-up"])
+        self.assertIn("missing", decision["reason"])
+        self.assertEqual(decision["sales_evidence"], "NOT_RECORDED")
+        self.assertEqual(
+            decision["customer_value_evidence"],
+            {"purchase_reason": "MISSING", "wear_experience": "MISSING"},
+        )
+
+    def test_customer_evidence_addition_and_withdrawal_reassesses_new_candidate(self) -> None:
+        manifest = {
+            "state": "COMPLETE",
+            "technicalGates": {"visualAppearanceReview": "PASS"},
+            "popularityMetrics": {"likes": 100000},
+            "customerValueEvidence": {
+                "purchaseHypotheses": ["Pair photos with a friend may motivate use."],
+            },
+        }
+        license_record = {
+            "sourceUrl": "https://example.invalid/license",
+            "commercialOutfitAllowed": True,
+            "avatarFilesRedistributed": False,
+        }
+        assets = [
+            MODULE.Asset("view", "front", "PASS", "front.png", "a"),
+            MODULE.Asset("view", "back", "PASS", "back.png", "b"),
+            MODULE.Asset("pose", "arms-up", "PASS", "arms-up.png", "c"),
+        ]
+        requirements = (manifest, license_record, assets, ["front", "back"], ["arms-up"])
+
+        self.assertEqual(MODULE.selection_projection(*requirements)["status"], "HOLD")
+        self.assertEqual(MODULE.selection_projection(*requirements)["journey_stage"], "WEAR_TRIAL")
+        self.assertEqual(
+            MODULE.selection_projection(*requirements)["customer_value_evidence"],
+            {"purchase_reason": "HYPOTHESIS", "wear_experience": "MISSING"},
+        )
+
+        manifest["customerValueEvidence"]["wearExperiences"] = [
+            {
+                "directWearerReport": True,
+                "sourceUrl": "https://example.invalid/wear-review",
+                "summary": "Reported comfortable repeat wear.",
+                "observedAt": "2026-12-02T00:00:00Z",
+            }
+        ]
+        supported = MODULE.selection_projection(*requirements)
+        self.assertEqual(supported["status"], "READY_TO_REVIEW")
+        self.assertEqual(supported["journey_stage"], "SELECTION")
+        self.assertEqual(supported["sales_evidence"], "NOT_RECORDED")
+        self.assertEqual(supported["customer_value_evidence"]["purchase_reason"], "HYPOTHESIS")
+
+        manifest["customerValueEvidence"]["wearExperiences"] = []
+        withdrawn = MODULE.selection_projection(*requirements)
+        self.assertEqual(withdrawn["status"], "HOLD")
+        self.assertEqual(withdrawn["journey_stage"], "WEAR_TRIAL")
+        self.assertIn("wearer-experience evidence is missing", withdrawn["reason"])
+
+    def test_selection_review_rejects_maker_self_approval_and_stale_version(self) -> None:
+        product = self.root / "Assets" / "GenWorks" / "demo-outfit"
+        image_hash = MODULE.digest(product / "Previews" / "front.png")
+        manifest = {
+            "candidateSha256": "a" * 64,
+            "selectionReview": {
+                "candidateVersionSha256": "a" * 64,
+                "maker": "human:maker",
+                "reviewer": "HUMAN:MAKER",
+                "decision": "APPROVED",
+                "reason": "Looks acceptable",
+                "nextAction": "Continue review",
+                "evidenceImages": [{"path": "Previews/front.png", "sha256": image_hash}],
+            },
+        }
+
+        self.assertEqual(
+            MODULE.selection_review_projection(manifest, product)["status"],
+            "SELF_REVIEW_REJECTED",
+        )
+        manifest["selectionReview"]["reviewer"] = "human:reviewer"
+        manifest["selectionReview"]["candidateVersionSha256"] = "b" * 64
+        self.assertEqual(
+            MODULE.selection_review_projection(manifest, product)["status"], "STALE"
+        )
+
+    def test_independent_review_waits_for_owner_and_only_exact_owner_decision_qualifies(self) -> None:
+        product = self.root / "Assets" / "GenWorks" / "demo-outfit"
+        image_hash = MODULE.digest(product / "Previews" / "front.png")
+        version = "a" * 64
+        manifest = {
+            "state": "COMPLETE",
+            "candidateSha256": version,
+            "technicalGates": {"visualAppearanceReview": "PASS"},
+            "customerValueEvidence": {
+                "wearExperiences": [{
+                    "directWearerReport": True,
+                    "sourceUrl": "https://example.invalid/wear",
+                    "summary": "Wore the outfit repeatedly.",
+                    "observedAt": "2026-12-12T00:00:00Z",
+                }]
+            },
+            "selectionReview": {
+                "candidateVersionSha256": version,
+                "maker": "human:maker",
+                "reviewer": "human:reviewer",
+                "decision": "APPROVED",
+                "reason": "Front and pose evidence are clear.",
+                "nextAction": "Wait for owner decision.",
+                "evidenceImages": [{"path": "Previews/front.png", "sha256": image_hash}],
+            },
+        }
+        license_record = {
+            "sourceUrl": "https://example.invalid/license",
+            "commercialOutfitAllowed": True,
+            "avatarFilesRedistributed": False,
+        }
+        assets = [
+            MODULE.Asset("view", "front", "PASS", "front.png", "a"),
+            MODULE.Asset("view", "back", "PASS", "back.png", "b"),
+            MODULE.Asset("pose", "arms-up", "PASS", "arms-up.png", "c"),
+        ]
+        result = MODULE.selection_projection(
+            manifest, license_record, assets, ["front", "back"], ["arms-up"], product
+        )
+        self.assertEqual(result["independent_review"]["status"], "AWAITING_OWNER")
+        self.assertFalse(result["sales_candidate_ready"])
+
+        manifest["selectionReview"]["ownerDecision"] = {
+            "owner": "human:art-director",
+            "decision": "APPROVED",
+            "candidateVersionSha256": version,
+            "sourceMessageId": "msg_owner_approval",
+            "reason": "Reviewed these exact images and approve this version.",
+        }
+        approved = MODULE.selection_projection(
+            manifest, license_record, assets, ["front", "back"], ["arms-up"], product
+        )
+        self.assertEqual(approved["independent_review"]["status"], "OWNER_APPROVED")
+        self.assertTrue(approved["sales_candidate_ready"])
+
+        manifest["candidateSha256"] = "c" * 64
+        changed = MODULE.selection_projection(
+            manifest, license_record, assets, ["front", "back"], ["arms-up"], product
+        )
+        self.assertEqual(changed["independent_review"]["status"], "STALE")
+        self.assertFalse(changed["sales_candidate_ready"])
+
+    def test_returned_independent_review_carries_next_revision_action(self) -> None:
+        product = self.root / "Assets" / "GenWorks" / "demo-outfit"
+        version = "d" * 64
+        review = {
+            "candidateVersionSha256": version,
+            "maker": "human:maker",
+            "reviewer": "human:reviewer",
+            "decision": "RETURNED",
+            "reason": "Sleeve intersects raised arm.",
+            "nextAction": "Rebuild the armhole and rerender arms-up.",
+            "evidenceImages": [{
+                "path": "Previews/front.png",
+                "sha256": MODULE.digest(product / "Previews" / "front.png"),
+            }],
+        }
+        result = MODULE.selection_review_projection(
+            {"candidateSha256": version, "selectionReview": review}, product
+        )
+        self.assertEqual(result["status"], "RETURNED")
+        self.assertEqual(result["next_action"], "Rebuild the armhole and rerender arms-up.")
+
     def test_html_is_read_only_keyboard_operable_and_has_unique_landmarks(self) -> None:
         MODULE.build(self.root, self.output)
         document = (self.output / "index.html").read_text(encoding="utf-8")
@@ -246,6 +485,18 @@ class ReviewConsoleTest(unittest.TestCase):
             "作品から選ぶ。状態と証拠はあとから確認する。",
             "catalog-card",
             "catalog-image",
+            "decision-filter",
+            "selection-section",
+            "selection-stage",
+            "IDEA → WEAR TRIAL → DECISION",
+            "購入者の実績は発売後の判断材料です",
+            "selection-reason",
+            "selection-missing",
+            "selection-sales",
+            "selection-value",
+            "READY_TO_REVIEW",
+            "CANDIDATE_OUT",
+            "reversible",
             "heroAsset(r)",
             "レンダリング",
             "未解決blocker",
