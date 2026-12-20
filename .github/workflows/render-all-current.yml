@@ -8,7 +8,6 @@ on:
       - 'config/products/**/job.json'
       - 'Assets/GenWorks/**/ProductManifest.json'
       - 'Assets/GenWorks/**/Previews/**'
-      - 'Assets/GenWorks/**/Evidence/Rejected/**/Previews/**'
       - 'site/**'
       - 'tools/review_console.py'
   workflow_dispatch:
@@ -141,7 +140,6 @@ jobs:
             .image2outfit/render-current-summary.json
             Assets/GenWorks/**/ProductManifest.json
             Assets/GenWorks/**/Previews/**
-            Assets/GenWorks/**/Evidence/Rejected/**/Previews/**
           if-no-files-found: error
           overwrite: true
           retention-days: 1
