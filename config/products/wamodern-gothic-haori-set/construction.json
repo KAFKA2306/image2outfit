@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "productId": "wamodern-gothic-haori-set",
+  "profile": "panel-sewn",
+  "designRevision": "stage0-initial-spec",
+  "panels": [
+    "haori_front_L",
+    "haori_front_R",
+    "haori_back",
+    "haori_collar_L",
+    "haori_collar_R",
+    "haori_sleeve_L",
+    "haori_sleeve_R",
+    "inner_front",
+    "inner_back"
+  ],
+  "separateGeometry": [
+    "obidome_or_kumihimo_accent"
+  ],
+  "priorityFitZones": [
+    "collar",
+    "shoulders",
+    "sleeves",
+    "hem"
+  ],
+  "prohibitedConstruction": [
+    "body_surface_offset",
+    "patched_gusset_workaround"
+  ],
+  "researchTrial": {
+    "method": "3D panel-sewn pattern from start (no Item 109 body-surface offset or patched gussets)",
+    "review": "human review gate required before Stage 1 -> Stage 2 promotion"
+  },
+  "clothSimulation": {
+    "applicability": "TBD_STAGE_1",
+    "reason": "Stage 0 spec only; cloth simulation components will be finalized after base body verification in Stage 1."
+  },
+  "releaseBoundary": "STAGE_0_ONLY — do not promote to Stage 2 until required views, poses, and Unity/VRChat runtime checks pass."
+}

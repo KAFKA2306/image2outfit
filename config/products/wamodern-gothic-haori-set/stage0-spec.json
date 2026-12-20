@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "productId": "wamodern-gothic-haori-set",
+  "productName": "Wamodern Gothic Haori Set",
+  "brand": "sui",
+  "stage": 0,
+  "status": "STAGE_0_CANONICAL",
+  "sourceDecision": "Item 287 - 1st garment selection by owner",
+  "purchaseReason": "鏡の前で横を向いても和モダン×ゴシックの羽織り襟と袖ラインが一目で決まり、澄んだラムネ水色の差し色で表情まで引き立つ1着。",
+  "priceRangeJpy": {
+    "min": 1000,
+    "max": 1999,
+    "targetLabel": "1,000〜1,999円"
+  },
+  "silhouetteFocus": {
+    "count": 1,
+    "zone": "haori_collar_and_sleeve_line",
+    "description": "和モダン×ゴシックの羽織り襟と袖ラインに特徴を1点集中させ、全身を装飾で埋めない。"
+  },
+  "colorRoles": {
+    "surface": {
+      "color": "white",
+      "role": "白で面を作り、顔を主役にする"
+    },
+    "outline": {
+      "color": "dark-navy-to-jet-black",
+      "role": "ダークネイビー〜漆黒で輪郭を締める"
+    },
+    "accent": {
+      "color": "ramune-cyan",
+      "count": 1,
+      "placement": "obidome-or-kumihimo",
+      "role": "ラムネ水色の澄んだ差し色を1点（帯留め/組紐等）だけ置き視線を導く"
+    }
+  },
+  "materialSeparation": {
+    "fabric": "matte-to-soft-cloth-reflection",
+    "hardware": "distinct-metallic-or-gloss-reflection",
+    "rule": "布と金具の反射特性を明確に分ける"
+  },
+  "gimmick": {
+    "count": 1,
+    "type": "haori-toggle",
+    "targetFramework": "Modular Avatar",
+    "description": "単一実用ギミック＝羽織り着脱トグル（MA想定）"
+  },
+  "prohibitedPatterns": [
+    {
+      "reference": "Item 109",
+      "rule": "体表オフセット＋継ぎ足しガセットの禁止",
+      "requirement": "最初から立体パネル型紙（panel-sewn）で組むこと"
+    }
+  ],
+  "humanReviewGates": {
+    "stage0To1": "一文の購入理由と1着で試せる最小仕様が揃っているか",
+    "stage1To2": "ロゴ・説明を伏せて覚えた特徴（襟と袖ライン）が言え、動きで強まり貫通がないか",
+    "stage2ToAdopt": "次に着たい場面を挙げられ、必須view/pose・Unity/VRChat実証を通過しているか"
+  },
+  "canonicalReferences": {
+    "mission": "MISSION.md",
+    "retrospective": "references/products-retrospective.md",
+    "qualitySpec": "contracts/quality/quality-spec.json",
+    "releasePolicy": "config/release-policy.json"
+  }
+}
