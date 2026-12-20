@@ -2,6 +2,9 @@
 
 全23商品の構想価値・実証結果・採否（2026-12-20 棚卸し時点、`COMPLETE` = 0件）。
 参照が現行 `config/avatar-workflow.v1.json` または `tests/` に残る商品は安全のため一時保持し、無参照の `WORKING` 9商品は Stage 3 として退役済み。
+非ワークフロー3商品（`haolan-bordeaux-knit-set` / `siroino-arc-latch-cocoon-bomber-set` / `siroino-lilac-lame-fencing-practice-set`）の `Assets/GenWorks/<slug>/` 実体（93ファイル）も無参照確認のうえ追加退役し、基準回帰商品としては `siroino-wide-cargo`（12参照）を位置づける。
+
+> **反例教訓（旧 Item 109 / v40〜v49）**: 体表オフセット＋継ぎ足しガセットの無限パッチを禁止する。構造が崩れたら局所補正を重ねず、型紙・設計思想へ戻って1から組み直す。
 
 | Slug | 状態 | 構想・学び（1行） | 採否・理由 |
 |---|---|---|---|
