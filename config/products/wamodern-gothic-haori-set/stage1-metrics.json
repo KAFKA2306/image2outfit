@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "productId": "wamodern-gothic-haori-set",
+  "stage": 1,
+  "renderEngine": "CYCLES_GPU_CUDA",
+  "resolution": "1024x1024",
+  "constructionMethod": "3d-panel-pattern-no-shrinkwrap-no-gusset",
+  "blendPath": ".image2outfit/products/wamodern-gothic-haori-set/stage1/wamodern_gothic_haori_stage1.blend",
+  "outputDir": ".image2outfit/products/wamodern-gothic-haori-set/stage1",
+  "magentaExposureRatio": {
+    "front": 0.000142,
+    "arms_up": 3.5e-05,
+    "seated": 0.000211
+  },
+  "materialSeparation": {
+    "haori": {
+      "color": "#161B26",
+      "roughness": 0.88,
+      "metallic": 0.0
+    },
+    "innerTop": {
+      "color": "#F2F4F7",
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "overlap": "migi-mae (right-over-left y-shape)"
+    },
+    "trousers": {
+      "color": "#161B26",
+      "roughness": 0.86,
+      "metallic": 0.0
+    },
+    "kumihimo": {
+      "color": "#A8DDF4",
+      "roughness": 0.55,
+      "metallic": 0.05
+    },
+    "claspHardware": {
+      "color": "#4A5260",
+      "roughness": 0.22,
+      "metallic": 0.92
+    }
+  }
+}
