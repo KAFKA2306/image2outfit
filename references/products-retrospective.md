@@ -31,3 +31,11 @@
 | `siroino-verdant-ranger-explorer-set` | WORKING | 探検装備のレイヤー構成の基準。 | 保持（avatar-workflow 参照） |
 | `siroino-white-ghost-gown` | WORKING | シアーガウンのシルエット基準。 | 保持（avatar-workflow / `tests/` 1件参照） |
 | `siroino-wide-cargo` | WORKING | ワイドカーゴの実用シルエットと回帰テスト基準。 | 保持（avatar-workflow / `tests/` 6件参照） |
+
+## Item 287 (`wamodern-gothic-haori-set`) Phase 1/2 教訓
+
+- **骨格位置 vs 解剖学的スライス**: `SiroinoSotai_PC.fbx`（110.73 cm, ヘッドレス, T-pose, `-Y`正面）では、`bone.head_local` は真の解剖学的ランドマークより 5〜8 cm 低い（`Neck` は鎖骨位置で肩を巻き込み 37.63 cm に膨張、`Chest` はアンダーバスト、`Spine` は臍下、`Hips` は骨盤最大幅より上）。衣装サイジングは必ず腕・脚を除外した胴体メッシュの断面スライス＋正射影 PNG オーバーレイで確認する。
+- **OpenSew-2 不採用（ライセンス＋不具合）**: GPL-3.0（BOOTH 商用配布リスク）、`CD_Cloth` キャッシュ不一致、レイヤー順逆転（`Trousers over TankTop over Jacket`）、Blender 5.2 API `KeyError`、未適用モディファイアのため退役。
+- **Hunyuan3D-2mv 単一メッシュの限界**: 静止画のシルエット・PBR は良好だが、融合シェルは 4 ポーズ変形（`arms_up` のコウモリ翼、`walk` の太腿貫通・袖口崩壊、`crouch` の三角折れ、`twist` の前立て歪み）に耐えない。融合メッシュへのウェイト補正パッチは禁止。
+- **素朴な Python 箱・パネル生成の禁止**: 段ボール状の袖・足首の X ねじれを生むため禁止。
+- **Stage 1 必須ゲート**: オーナーの VRChat 確認前に、Unity `HumanPoseHandler` 4 ポーズ撮影（`arms_up` / `walk` / `crouch` / `twist`）を通過させること。
