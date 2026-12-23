@@ -28,7 +28,7 @@ import production_contract  # noqa: E402
 
 STATES = production_contract.LIFECYCLE_STATES
 DEFAULT_VIEWS = ("front", "back", "left", "right", "three-quarter")
-FEATURED_PRODUCT = "siroino-lilac-lame-fencing-practice-set"
+FEATURED_PRODUCT = "siroino-wide-cargo"
 IMAGE_SUFFIXES = (".png", ".webp", ".jpg", ".jpeg")
 CANONICAL_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 CANONICAL_ZIP_MODE = 0o100644

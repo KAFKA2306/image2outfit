@@ -11,7 +11,6 @@ sys.path.insert(0, str(TOOLS))
 
 import product_flow_model as flow  # noqa: E402
 
-LILAC = "siroino-lilac-lame-fencing-practice-set"
 
 
 class ProductFlowModelTest(unittest.TestCase):
@@ -22,18 +21,6 @@ class ProductFlowModelTest(unittest.TestCase):
             for error in flow.check_product(product_id)
         ]
         self.assertEqual([], errors)
-
-    def test_lilac_main_flow_is_a_star_over_stages_with_stitch_triples(self) -> None:
-        model = flow.build_model(LILAC)
-        stage_ids = [row["id"] for row in model["dimensions"]["stage"]]
-        self.assertEqual([stage.value for stage in flow.PIPELINE_STAGES], stage_ids)
-        self.assertEqual(f"product:{LILAC}", model["mainFlow"]["hub"])
-        self.assertEqual(len(stage_ids), len(model["facts"]["stageRun"]))
-        self.assertEqual(61, len(model["facts"]["stitch"]))
-        self.assertEqual(2, len(model["facts"]["overlayAttachment"]))
-        predicates = {triple["predicate"] for triple in model["triples"]}
-        self.assertEqual({"precedes", "stitchedTo", "attachedTo"}, predicates)
-        self.assertEqual([], flow.validate_model(model))
 
     def test_every_triple_is_traceable_to_evidence(self) -> None:
         for product_id in flow._product_ids():

@@ -2,7 +2,7 @@
 
 **状態: 未合格（Stage 1 試作）。** 立ち姿と腕上げを目視した結果、肩ヨークを独立した型紙片にしても、腕上げの袖は板のように立って肩から離れたままだった。短パンの腰の縁も、いずれの試作でも V 字の段差が出た。Unity への取り込みは行っていない。
 
-生成元: `tools/build_wamodern_haori_shiroino_v8.py`（Blender 5.2 LTS、headless）。
+生成元: `tools/build_wamodern_haori_shiroino.py`（Blender 5.2 LTS、headless）。
 素体（有料・非公開として扱ってきた FBX）と生成物はリポジトリに含めない。生成物は `.image2outfit/products/wamodern-gothic-haori-set/haori_shiroino_v8/` とその `sweep_v8_*` に出る（gitignore 済み）。
 
 ## v8 で変えた点（型紙）
@@ -55,7 +55,7 @@
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup `
-  -P tools\build_wamodern_haori_shiroino_v8.py -- `
+  -P tools\build_wamodern_haori_shiroino.py -- `
   --out .image2outfit\products\wamodern-gothic-haori-set\haori_shiroino_v8
 ```
 
