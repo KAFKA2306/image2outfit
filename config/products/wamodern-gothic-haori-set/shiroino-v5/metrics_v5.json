@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 5,
+  "sleeve_surround_check": {
+    "L_0.18": true,
+    "R_0.18": true,
+    "L_0.25": true,
+    "R_0.25": true,
+    "L_0.32": true,
+    "R_0.32": true
+  },
+  "haori_verts": 7298,
+  "haori_faces": 7327,
+  "unbound_verts": 0,
+  "max_arm_weight_lower_bodice": 0.10179,
+  "sim_frames": 40,
+  "sim_wall_time_s": 6.72,
+  "penetration_by_pose": {
+    "stand": {
+      "verts": 7298,
+      "penetrating_over_6mm": 24,
+      "max_depth_m": 0.0119
+    },
+    "arms_up": {
+      "verts": 7298,
+      "penetrating_over_6mm": 17,
+      "max_depth_m": 0.0272
+    },
+    "arms_up_mid": {
+      "verts": 7298,
+      "penetrating_over_6mm": 1,
+      "max_depth_m": 0.0069
+    }
+  },
+  "magenta_qa": {
+    "stand": {
+      "magenta_pixels": 82739,
+      "total_pixels": 1048576,
+      "magenta_ratio_pct": 7.8906
+    },
+    "arms_up": {
+      "magenta_pixels": 65573,
+      "total_pixels": 1048576,
+      "magenta_ratio_pct": 6.2535
+    }
+  }
+}
