@@ -46,12 +46,6 @@ def parse_args():
     p.add_argument("--trim", default="#161B26")
     p.add_argument("--lining", default="#DDE1E8")
     p.add_argument(
-        "--hem-drop",
-        type=float,
-        default=0.18,
-        help="hem depth below hip landmark (m); 0.18 puts the hem just above the knee",
-    )
-    p.add_argument(
         "--sleeve-drop",
         type=float,
         default=0.03,
@@ -88,16 +82,16 @@ def parse_args():
         help="extra outward offset at the torso hem (m)",
     )
     p.add_argument(
+        "--hem-z",
+        type=float,
+        default=0.47,
+        help="torso and skirt hem height (m); just above the knee (knee 0.414 m, crotch 0.574 m)",
+    )
+    p.add_argument(
         "--sleeve-root",
         type=float,
         default=0.09,
         help="sleeve shell root |x| (m); inside the torso shell so the shoulder has no gap",
-    )
-    p.add_argument(
-        "--hem-floor",
-        type=float,
-        default=0.74,
-        help="lowest torso hem height (m); above the thigh split so the shell does not wrap the legs",
     )
     p.add_argument(
         "--stand-deg",
@@ -128,7 +122,7 @@ def parse_args():
 ARGS = parse_args()
 OUT_DIR = ARGS.out
 os.makedirs(OUT_DIR, exist_ok=True)
-TAG = "v10"
+TAG = "v11"
 
 
 def hex_to_rgba(h, a=1.0):
@@ -287,7 +281,7 @@ def main():
     bodice_half_w = 0.125
     front_gap_half = 0.028
     z_top = sh_top_z + 0.020
-    z_hem = max(z_hips - ARGS.hem_drop, ARGS.hem_floor)
+    z_hem = ARGS.hem_z
     z_slv_top = arm_b["z_top"] + 0.028
     z_slv_bot = arm_b["z_bot"] - ARGS.sleeve_drop
     x_slv_in = ARGS.sleeve_root
@@ -332,7 +326,7 @@ def main():
             "surface": ARGS.surface,
             "trim": ARGS.trim,
             "lining": ARGS.lining,
-            "hem_drop_m": ARGS.hem_drop,
+            "hem_z_m": ARGS.hem_z,
             "sleeve_drop_m": ARGS.sleeve_drop,
             "hem_flare_m": ARGS.hem_flare,
             "stand_deg": ARGS.stand_deg,
@@ -389,12 +383,63 @@ def main():
         loc, _, _, dist = shell_bvh.ray_cast(o, d)
         return o + d * ((dist if loc is not None else fallback) + off)
 
-    # Torso shell: rows from the hem (v = 0) up to the shoulder top.
+    def hull2d(pts):
+        """Convex hull (monotone chain), counter-clockwise."""
+        pts = sorted(set(pts))
+        if len(pts) < 3:
+            return pts
+
+        def cr(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+        lo, up = [], []
+        for q in pts:
+            while len(lo) >= 2 and cr(lo[-2], lo[-1], q) <= 0:
+                lo.pop()
+            lo.append(q)
+        for q in reversed(pts):
+            while len(up) >= 2 and cr(up[-2], up[-1], q) <= 0:
+                up.pop()
+            up.append(q)
+        return lo[:-1] + up[:-1]
+
+    def section_ring(z, band, xmax, off, angles):
+        """Shell ring at height z: the convex hull of the body's cross-section (vertices with
+        |z - z0| <= band and |x| <= xmax), ray-cast from its centroid at each angle, pushed out
+        by off. Below the crotch the hull covers both legs as one closed section, so the shell
+        never wraps the legs as two tubes and stays outside every body vertex of that slice."""
+        m = (np.abs(body_verts[:, 2] - z) <= band) & (np.abs(body_verts[:, 0]) <= xmax)
+        hull = hull2d([(float(x), float(y)) for x, y in body_verts[m][:, :2]])
+        cx = sum(q[0] for q in hull) / len(hull)
+        cy = sum(q[1] for q in hull) / len(hull)
+        ring = []
+        for a in angles:
+            dx, dy = math.cos(a), math.sin(a)
+            best = None
+            for k in range(len(hull)):
+                pa = hull[k]
+                pb = hull[(k + 1) % len(hull)]
+                ex, ey = pb[0] - pa[0], pb[1] - pa[1]
+                px, py = pa[0] - cx, pa[1] - cy
+                det = -dx * ey + ex * dy
+                if abs(det) < 1e-12:
+                    continue
+                t = (px * (-ey) + ex * py) / det
+                sp = (dx * py - dy * px) / det
+                if t > 0.0 and -1e-9 <= sp <= 1.0 + 1e-9 and (best is None or t < best):
+                    best = t
+            ring.append(Vector((cx + dx * (best + off), cy + dy * (best + off), z)))
+        return ring
+
+    def shell_pt(z, a, extra):
+        return section_ring(z, 0.012, 0.13 if z >= 0.90 else 0.25, SHELL_OFF + extra, [a])[0]
+
+    # Torso and skirt shell: rows from the hem (v = 0) up to the shoulder top, from the hull.
     N_T = 48
-    GAP = 0.20  # rad; centre-front opening half-angle (about 11 degrees)
+    GAP = 0.025  # rad; centre-front seam (the tie closes the front, no see-through gap)
     ang_t = [2.0 * math.pi * i / N_T for i in range(N_T)]
     z_top_b = sh_top_z - 0.005
-    zs_b = [z_hem + (z_top_b - z_hem) * k / 24.0 for k in range(25)]
+    zs_b = [z_hem + (z_top_b - z_hem) * k / 29.0 for k in range(30)]
 
     def torso_offset(z):
         k = max(0.0, min(1.0, (z_hips - z) / (z_hips - z_hem)))
@@ -402,10 +447,8 @@ def main():
 
     rows_b = []
     for z in zs_b:
-        o = Vector((0.0, -0.02, z))
-        rows_b.append(
-            [ray_out(o, Vector((math.cos(a), math.sin(a), 0.0)), torso_offset(z)) for a in ang_t]
-        )
+        xmax = 0.25 if z < 0.90 else 0.13
+        rows_b.append(section_ring(z, 0.012, xmax, torso_offset(z), ang_t))
 
     def in_front_gap(i):
         da = math.atan2(math.sin(ang_t[i] + math.pi / 2), math.cos(ang_t[i] + math.pi / 2))
@@ -637,10 +680,14 @@ def main():
 
     # Knot sits on the right-front panel at the closure edge (x = -gap). A cord loop runs
     # out over the panel and back into the knot; two tassels hang from the knot.
-    K = Vector((-0.040, -0.160, 0.920))
-    L1 = Vector((-0.100, -0.160, 0.935))
-    L2 = Vector((-0.128, -0.156, 0.915))
-    L3 = Vector((-0.100, -0.160, 0.895))
+    # Angles from the front (-90 deg): the knot sits on the right front panel just outside the seam.
+    A_K = -math.pi / 2 - 0.31
+    A_L1 = -math.pi / 2 - 0.55
+    A_L2 = -math.pi / 2 - 0.85
+    K = shell_pt(0.920, A_K, 0.014)
+    L1 = shell_pt(0.935, A_L1, 0.016)
+    L2 = shell_pt(0.915, A_L2, 0.016)
+    L3 = shell_pt(0.895, A_L1, 0.016)
     def catmull(points, per_seg):
         """Catmull-Rom through the control points (open curve, end points kept)."""
         P = [points[0]] + list(points) + [points[-1]]
@@ -697,7 +744,7 @@ def main():
     tassel_ends = []
     for dx in (-0.008, 0.008):
         top = K + Vector((dx, 0.0, -0.012))
-        bot = Vector((K.x + dx * 0.6, -0.165, 0.845))
+        bot = shell_pt(0.80, A_K, 0.020) + Vector((dx * 0.6, 0.0, 0.0))
         tassel_ends.append(bot)
         # wrapped head just below the knot
         add_ball(top, 0.0062)
@@ -769,7 +816,7 @@ def main():
         rings = []
         for z in rows_z:
             ring = []
-            env = radius(z) if mode == "plain" else None
+            env = radius(z) if mode in ("plain", "hull") else None
             for s in range(segs):
                 a = 2.0 * math.pi * s / segs
                 if mode == "ray":
@@ -777,6 +824,8 @@ def main():
                 elif mode == "plain":
                     rx, ry, yc = env
                     p = Vector((rx * math.cos(a), yc + ry * math.sin(a), z))
+                elif mode == "hull":
+                    p = env[s]
                 else:
                     p = Vector((radius * math.cos(a), -0.02 + radius * math.sin(a), z))
                 ring.append(tb.verts.new(p))
@@ -815,17 +864,13 @@ def main():
     # Inner top: torso rows from the waist to the neck base; straight hem at z = 0.80.
     inner_rows = [0.80 + 0.02 * i for i in range(14)]  # 0.80 .. 1.06
     inner = tube_on_body("Inner_Top", inner_rows, 40, 0.095, mat_inner, 0.006, "shrink")
-    # Shorts: plain solid band (z 0.64..0.70). Each row is a plain ellipse that encloses the
-    # body's cross-section at that height (5% margin + 8 mm), with no wrap or ray cast.
-    def hip_envelope(z):
-        pts = body_verts[np.abs(body_verts[:, 2] - z) <= 0.01]
-        yc = 0.5 * float(pts[:, 1].min() + pts[:, 1].max())
-        rx = 1.10 * float(np.abs(pts[:, 0]).max()) + 0.012
-        ry = 1.10 * 0.5 * float(pts[:, 1].max() - pts[:, 1].min()) + 0.012
-        return rx, ry, yc
-
-    shorts_rows = [0.64 + 0.02 * i for i in range(4)]  # 0.64 .. 0.70
-    shorts = tube_on_body("Shorts", shorts_rows, 48, hip_envelope, mat_shorts, 0.0, "plain")
+    # Shorts: a plain band that follows the hips (hull of the body section, 8 mm off the skin),
+    # z 0.60..0.68 (above the crotch at 0.574 m, so the legs are not bridged).
+    ang48 = [2.0 * math.pi * i / 48 for i in range(48)]
+    shorts_rows = [0.60 + 0.02 * i for i in range(5)]
+    shorts = tube_on_body(
+        "Shorts", shorts_rows, 48, lambda z: section_ring(z, 0.012, 0.25, 0.008, ang48), mat_shorts, 0.0, "hull"
+    )
     # Seam partners: sleeve vertices that sit on the shoulder seam at rest
     bodice_idx = [v.index for v in haori.data.vertices if v.index not in arm_bound]
     bk = KDTree(len(bodice_idx))
