@@ -31,3 +31,19 @@
 | `siroino-verdant-ranger-explorer-set` | WORKING | 探検装備のレイヤー構成の基準。 | 保持（avatar-workflow 参照） |
 | `siroino-white-ghost-gown` | WORKING | シアーガウンのシルエット基準。 | 保持（avatar-workflow / `tests/` 1件参照） |
 | `siroino-wide-cargo` | WORKING | ワイドカーゴの実用シルエットと回帰テスト基準。 | 保持（avatar-workflow / `tests/` 6件参照） |
+
+## Item 287 (`wamodern-gothic-haori-set`) Phase 1/2 教訓
+
+- **骨格位置 vs 解剖学的スライス**: `SiroinoSotai_PC.fbx`（110.73 cm, ヘッドレス, T-pose, `-Y`正面）では、`bone.head_local` は真の解剖学的ランドマークより 5〜8 cm 低い（`Neck` は鎖骨位置で肩を巻き込み 37.63 cm に膨張、`Chest` はアンダーバスト、`Spine` は臍下、`Hips` は骨盤最大幅より上）。衣装サイジングは必ず腕・脚を除外した胴体メッシュの断面スライス＋正射影 PNG オーバーレイで確認する。
+- **OpenSew-2 不採用（ライセンス＋不具合）**: GPL-3.0（BOOTH 商用配布リスク）、`CD_Cloth` キャッシュ不一致、レイヤー順逆転（`Trousers over TankTop over Jacket`）、Blender 5.2 API `KeyError`、未適用モディファイアのため退役。
+- **Hunyuan3D-2mv 単一メッシュの限界**: 静止画のシルエット・PBR は良好だが、融合シェルは 4 ポーズ変形（`arms_up` のコウモリ翼、`walk` の太腿貫通・袖口崩壊、`crouch` の三角折れ、`twist` の前立て歪み）に耐えない。融合メッシュへのウェイト補正パッチは禁止。
+- **素朴な Python 箱・パネル生成の禁止**: 段ボール状の袖・足首の X ねじれを生むため禁止。
+- **Stage 1 必須ゲート**: オーナーの VRChat 確認前に、Unity `HumanPoseHandler` 4 ポーズ撮影（`arms_up` / `walk` / `crouch` / `twist`）を通過させること。
+
+### 一次資料に基づく方式役割分担（Item 287 全体最適）
+
+- **`Hunyuan3D-2mv`**（公式 `shape_gen_multiview.py`）: 画像マルチビュー→形状 GLB のみ。身体メッシュ・ボーン入力なし。ラフな意匠確認用であり、VRChat 出荷衣装には不採用。
+- **`TERZI`**（`emirhanbilgic/TERZI`, arXiv:2611.38028v1, TRELLIS.2 基盤）: 身体条件付き衣装生成（4D-DRESS 64フレームで貫通 7.6%→1.65% を報告）。「実体メッシュによる条件付けが必須」という原理証明だが、SMPL-X（非商用 Max Planck ライセンス）・DINOv3 規約・リグ未出力・Siroino 未検証のため研究参照のみ（BOOTH 商用本番には不使用）。
+- **`GarmentCode`**（MIT, arXiv:2306.03642）: 再利用可能な **2D 型紙** と身体寸法を分離。公式物理シムは専用 Warp フォークが必要だが、最小ドレープ検証には不要。
+- **Blender 標準 Cloth Sewing Springs + Body Collision**（4.4.3 / 5.2.2 導入済み、コンパイル不要、`/llama-server` と VRAM 非競合）: 実体 `SiroinoSotai_PC.fbx` 上で直接縫製・ドレープする最小垂直スライスの正本ソルバ。
+- **全体最適ターゲット**: `Siroino 実体メッシュ ＋ 再利用可能な型紙（将来 Manuka/Shinano/Milltina 展開可能） ＋ 本リグ/独立袖ボーン/PhysBone ＋ sui 0トークン自動4ポーズ検証`。画像 AI はデザイン発想に専念する。
