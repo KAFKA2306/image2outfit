@@ -1,4 +1,4 @@
-"""Build a panel-sewn haori on the Shiroino body (v5).
+"""Build a panel-sewn haori on the Shiroino body (v7).
 
 Pattern and sewing follow the v4 slice (bodice + wide sleeves, sewn with
 Blender sewing springs, settled by Blender Cloth against the real body mesh).
@@ -6,8 +6,13 @@ The garment is bound to the avatar by transferring the body's own skin weights
 to each garment vertex (nearest-surface, distance-weighted), not by hand-painted
 weights, so the garment follows the same bones as the skin it sits on.
 
+v7 adds: a four-strand braided kumihimo tie with tassels, a seigaiha texture on
+the hem and cuffs (UV from the panel grid), a straight-hem plain inner top and a
+plain hip brief (both shrink-wrapped onto the body), and an optional shoulder-yoke
+weight band (--yoke-z; off by default because it failed the arms-up check).
+
 Run:
-  blender -b --factory-startup -P build_haori_shiroino_v5.py -- --out <dir> [--surface #F2F4F7] [--hem-drop 0.15]
+  blender -b --factory-startup -P build_wamodern_haori_shiroino_v7.py -- --out <dir>
 """
 
 import argparse
@@ -43,8 +48,8 @@ def parse_args():
     p.add_argument(
         "--hem-drop",
         type=float,
-        default=0.15,
-        help="hem height above hips-minus (m); larger = longer haori",
+        default=0.18,
+        help="hem depth below hip landmark (m); 0.18 puts the hem just above the knee",
     )
     p.add_argument(
         "--sleeve-drop",
@@ -64,7 +69,23 @@ def parse_args():
         default=-55.0,
         help="UpperArm X angle for the standing pose",
     )
-    p.add_argument("--kumihimo", default="#A8DDF4")
+    p.add_argument("--kumihimo", default="#3DBDE6")
+    p.add_argument("--shorts", default="#3A4150")
+    p.add_argument("--seigaiha", default="#8DB4DE", help="seigaiha arc colour on the hem and cuffs")
+    p.add_argument(
+        "--yoke-z",
+        type=float,
+        default=9.9,
+        help="bodice above this height (m) binds with the arm rule (shoulder yoke band); 9.9 = off (rejected in v7 test)",
+    )
+    p.add_argument(
+        "--cap-shoulder",
+        type=float,
+        default=0.45,
+        help="Shoulder bone share on the sleeve cap (0.45 = v6 binding; 0 = UpperArm only, rejected)",
+    )
+    p.add_argument("--yoke-x0", type=float, default=0.07, help="yoke blend start |x| (m, neck side)")
+    p.add_argument("--yoke-x1", type=float, default=0.10, help="yoke fully arm-bound at |x| (m)")
     p.add_argument(
         "--shoulder-drop",
         type=float,
@@ -79,7 +100,7 @@ def parse_args():
 ARGS = parse_args()
 OUT_DIR = ARGS.out
 os.makedirs(OUT_DIR, exist_ok=True)
-TAG = "v6"
+TAG = "v7"
 
 
 def hex_to_rgba(h, a=1.0):
@@ -112,6 +133,9 @@ def make_mat(name, hex_col, roughness=0.84, emission=False):
 
 
 def add_grid(bm, nx, nz, fn, trim_fn=None):
+    """Grid panel. UV = (panel u, panel v): v=0 is the hem / cuff edge, so the
+    seigaiha band in the texture lands on the hem and on the sleeve cuffs."""
+    uv_layer = bm.loops.layers.uv.verify()
     grid = []
     for iz in range(nz + 1):
         vz = iz / nz
@@ -125,13 +149,56 @@ def add_grid(bm, nx, nz, fn, trim_fn=None):
     for iz in range(nz):
         for ix in range(nx):
             v00, u00, w00 = grid[iz][ix]
-            v10, _, _ = grid[iz][ix + 1]
-            v11, _, _ = grid[iz + 1][ix + 1]
-            v01, _, _ = grid[iz + 1][ix]
+            v10, u10, _ = grid[iz][ix + 1]
+            v11, u11, w11 = grid[iz + 1][ix + 1]
+            v01, _, w01 = grid[iz + 1][ix]
             f = bm.faces.new((v00, v10, v11, v01))
             f.smooth = True
             f.material_index = 1 if (trim_fn and trim_fn(u00, w00)) else 0
+            for loop, uv in zip(f.loops, ((u00, w00), (u10, w00), (u11, w11), (u00, w01))):
+                loop[uv_layer].uv = uv
     return grid
+
+
+SEIGAIHA_PX = 512
+SEIGAIHA_BAND = 0.40  # fraction of the panel height (from the hem / cuff edge) that carries the pattern
+
+
+def make_seigaiha_image(name, base_hex, line_hex):
+    """Procedural seigaiha (concentric wave arcs) in the bottom band of a square texture."""
+    n = SEIGAIHA_PX
+    cell = 64.0  # px per arc cell
+    base = [int(base_hex.lstrip("#")[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    line = [int(line_hex.lstrip("#")[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    ys, xs = np.mgrid[0:n, 0:n].astype(np.float64)  # ys = row from bottom (0 = hem)
+    img = np.zeros((n, n, 3))
+    img[:] = base
+    band_px = SEIGAIHA_BAND * n
+    best = np.full((n, n), np.inf)
+    row_h = cell / 2.0
+    for r in range(0, int(band_px / row_h) + 3):
+        cy = r * row_h
+        off = (r % 2) * cell / 2.0
+        for cx in np.arange(-cell, n + cell, cell):
+            cxo = cx + off
+            d = np.sqrt((xs - cxo) ** 2 + (ys - cy) ** 2)
+            # Only the upper half of each cell (above its centre) carries arcs.
+            m = (ys >= cy) & (d < best)
+            best = np.where(m, d, best)
+    t = np.clip(best / cell, 0.0, 1.0)  # 0 at a cell centre, 1 at the cell rim
+    band = np.floor(t * 4.0)  # 4 concentric bands
+    arcs = (band % 2 == 0) & (best < cell)
+    rim = (band == 3) & (best < cell)
+    img[arcs] = line
+    img[rim] = base
+    fade = np.clip((band_px - ys) / 24.0, 0.0, 1.0)  # fade the band out to the surface colour
+    img = img * fade[..., None] + np.array(base) * (1.0 - fade[..., None])
+    im = bpy.data.images.new(name, width=n, height=n, alpha=False)
+    rgba = np.ones((n, n, 4), dtype=np.float32)
+    rgba[..., :3] = img
+    im.pixels.foreach_set(rgba.ravel())
+    im.pack()
+    return im
 
 
 def sew_edges(bm, va, vb):
@@ -420,6 +487,13 @@ def main():
     vg_sleeve.add(sleeve_idx, 1.0, "REPLACE")
 
     mat_white = make_mat("Mat_Haori_Surface", ARGS.surface, roughness=0.86)
+    seig_img = make_seigaiha_image("Haori_Seigaiha", ARGS.surface, ARGS.seigaiha)
+    nt_w = mat_white.node_tree
+    bsdf_w = next(n for n in nt_w.nodes if n.type == "BSDF_PRINCIPLED")
+    tex_w = nt_w.nodes.new("ShaderNodeTexImage")
+    tex_w.image = seig_img
+    tex_w.interpolation = "Linear"
+    nt_w.links.new(tex_w.outputs["Color"], bsdf_w.inputs["Base Color"])
     mat_navy = make_mat("Mat_Haori_Trim", ARGS.trim, roughness=0.88)
     mat_lining = make_mat("Mat_Haori_Lining", ARGS.lining, roughness=0.90)
     mat_skin = make_mat("Mat_Skin_Neutral", "#F2DDD0", roughness=0.60)
@@ -527,13 +601,19 @@ def main():
     x_span = x_slv_out - x_slv_in
 
     def sleeve_weights(ax):
-        """Arm-position weights for sleeve panels (|x| along the arm)."""
+        """Arm-position weights for sleeve panels (|x| along the arm).
+
+        The sleeve cap is bound to the upper arm only (no Shoulder blend). The armhole
+        seam is therefore between two identical UpperArm weights, which is what lets the
+        yoke band below open with the arm instead of pulling the sleeve off the shoulder.
+        """
         t = max(0.0, min(1.0, (ax - x_slv_in) / x_span))
-        if t < 0.28:
+        if t < 0.28 and ARGS.cap_shoulder > 0.0:
             u = 0.5 - 0.5 * math.cos(math.pi * (t / 0.28))
+            s_w = ARGS.cap_shoulder * (1.0 - u)
             return [
-                ("Shoulder_" + side_tag, 0.45 * (1.0 - u)),
-                ("UpperArm_" + side_tag, 0.55 + 0.45 * u),
+                ("Shoulder_" + side_tag, s_w),
+                ("UpperArm_" + side_tag, 1.0 - s_w),
             ]
         if t < 0.65:
             return [("UpperArm_" + side_tag, 1.0)]
@@ -548,13 +628,19 @@ def main():
     # arm-position weights, because the nearest body surface there is the hip or
     # torso and would leave the cuff stuck to the hips when the arm moves.
     SKIN_RANGE = 0.05
+    # Yoke band: above the open underarm (z_armhole_bot) the shoulder top of the bodice
+    # is bound with the same arm-position rule as the sleeve cap. Blend from skin at the
+    # neck side (|x| = YOKE_X0) to pure UpperArm at the armhole (|x| = YOKE_X1).
+    YOKE_X0, YOKE_X1 = ARGS.yoke_x0, ARGS.yoke_x1
+    YOKE_Z = max(ARGS.yoke_z, z_armhole_bot)
     haori_vgs = {}
     arm_bound = set()
     for v in haori.data.vertices:
         p = haori.matrix_world @ v.co
         hits = kd.find_n(p, 8)
         in_sleeve = any(g.group == sleeve_gi and g.weight > 0.5 for g in v.groups)
-        if in_sleeve and hits[0][2] > SKIN_RANGE:
+        yoke_z = v.co.z >= YOKE_Z
+        if in_sleeve and (hits[0][2] > SKIN_RANGE or yoke_z):
             arm_bound.add(v.index)
             side_tag = "L" if v.co.x > 0 else "R"
             haori_vgs[v.index] = sleeve_weights(abs(v.co.x))
@@ -568,9 +654,18 @@ def main():
                 acc[name] = acc.get(name, 0.0) + w * bw
         if wsum <= 0.0 or not acc:
             continue
-        items = sorted(((n, a / wsum) for n, a in acc.items()), key=lambda t: -t[1])[:4]
+        items = sorted(((n, a / wsum) for n, a in acc.items()), key=lambda t: -t[1])
         tot = sum(a for _, a in items)
-        haori_vgs[v.index] = [(n, a / tot) for n, a in items]
+        mix = {n: a / tot for n, a in items}
+        if yoke_z and abs(v.co.x) >= YOKE_X0:
+            side_tag = "L" if v.co.x > 0 else "R"
+            w_arm = max(0.0, min(1.0, (abs(v.co.x) - YOKE_X0) / (YOKE_X1 - YOKE_X0)))
+            mix = {n: a * (1.0 - w_arm) for n, a in mix.items()}
+            up = "UpperArm_" + side_tag
+            mix[up] = mix.get(up, 0.0) + w_arm
+        top = sorted(mix.items(), key=lambda t: -t[1])[:4]
+        tot = sum(a for _, a in top)
+        haori_vgs[v.index] = [(n, a / tot) for n, a in top]
 
     all_names = sorted({n for lst in haori_vgs.values() for n, _ in lst})
     vgs = {n: haori.vertex_groups.new(name=n) for n in all_names}
@@ -632,16 +727,78 @@ def main():
     L1 = Vector((-0.100, -0.160, 0.935))
     L2 = Vector((-0.128, -0.156, 0.915))
     L3 = Vector((-0.100, -0.160, 0.895))
-    add_tube(K, L1, 0.0050)
-    add_tube(L1, L2, 0.0050)
-    add_tube(L2, L3, 0.0050)
-    add_tube(L3, K, 0.0050)
-    add_ball(K, 0.0090)
-    for dx in (-0.006, 0.006):
-        top = K + Vector((dx, 0.0, -0.008))
-        bot = Vector((K.x + dx * 0.5, -0.165, 0.815))
-        add_tube(top, bot, 0.0040)
-        add_ball(bot + Vector((0.0, 0.0, -0.007)), 0.0065)
+    def catmull(points, per_seg):
+        """Catmull-Rom through the control points (open curve, end points kept)."""
+        P = [points[0]] + list(points) + [points[-1]]
+        out = []
+        for i in range(1, len(P) - 2):
+            p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+            for s in range(per_seg):
+                t = s / per_seg
+                t2, t3 = t * t, t * t * t
+                out.append(
+                    0.5
+                    * (
+                        2 * p1
+                        + (-p0 + p2) * t
+                        + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                        + (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+                    )
+                )
+        out.append(points[-1])
+        return out
+
+    def braid(path, r_strand, pitch):
+        """Four-strand round braid: strands spiral around the path with 90 deg offsets.
+        The cord has a real diameter of about 2 * (r_core + r_strand), like kumihimo."""
+        n = len(path)
+        acc = [0.0]
+        for i in range(1, n):
+            acc.append(acc[-1] + (path[i] - path[i - 1]).length)
+        frames = []
+        for i in range(n):
+            a = path[max(i - 1, 0)]
+            b = path[min(i + 1, n - 1)]
+            T = (b - a).normalized()
+            ref = Vector((0.0, 0.0, 1.0)) if abs(T.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+            N = T.cross(ref).normalized()
+            B = T.cross(N).normalized()
+            frames.append((N, B))
+        r_core = r_strand
+        for k in range(4):
+            prev = None
+            for i in range(n):
+                th = 2.0 * math.pi * acc[i] / pitch + k * math.pi / 2.0
+                N, B = frames[i]
+                pt = path[i] + (N * math.cos(th) + B * math.sin(th)) * (r_core + r_strand)
+                if prev is not None:
+                    add_tube(prev, pt, r_strand)
+                prev = pt
+
+    # Loop path: out from the knot over the panel and back into the knot.
+    loop_ctrl = [K, L1, L2, L3, K]
+    loop_path = catmull(loop_ctrl, 14)
+    braid(loop_path, 0.0034, 0.035)
+    add_ball(K, 0.0105)
+    tassel_ends = []
+    for dx in (-0.008, 0.008):
+        top = K + Vector((dx, 0.0, -0.012))
+        bot = Vector((K.x + dx * 0.6, -0.165, 0.845))
+        tassel_ends.append(bot)
+        # wrapped head just below the knot
+        add_ball(top, 0.0062)
+        # bundle of six cords hanging from the head
+        for j in range(6):
+            ang = 2.0 * math.pi * j / 6.0
+            off = Vector((0.0028 * math.cos(ang), 0.0028 * math.sin(ang), 0.0))
+            add_tube(top + off, bot + off, 0.0012)
+        # bead at the bottom of the bundle
+        add_ball(bot + Vector((0.0, 0.0, 0.004)), 0.0070)
+        # fringe skirt: threads hanging from the bead
+        for j in range(12):
+            ang = 2.0 * math.pi * j / 12.0
+            p0 = bot + Vector((0.0055 * math.cos(ang), 0.0055 * math.sin(ang), -0.002))
+            add_tube(p0, p0 + Vector((0.0, 0.0, -0.032)), 0.0008)
     kmesh = bpy.data.meshes.new("Kumihimo_Tie_Mesh")
     kb.to_mesh(kmesh)
     kb.free()
@@ -665,51 +822,64 @@ def main():
 
     # Plain inner top: the body's own skin (same weights) offset 6 mm, torso and upper arms only.
     mat_inner = make_mat("Mat_Inner_Plain", ARGS.inner_color, roughness=0.9)
-    inner = body.copy()
-    inner.data = body.data.copy()
-    inner.name = "Inner_Top"
-    for m in list(inner.modifiers):
-        if m.type == "COLLISION":
-            inner.modifiers.remove(m)
-    scn.collection.objects.link(inner)
-    inner.parent = arm
-    ib = bmesh.new()
-    ib.from_mesh(inner.data)
-    dl = ib.verts.layers.deform.active
-    gname_by_idx = {g.index: g.name for g in inner.vertex_groups}
-    inner_excluded_prefixes = (
-        "UpperLeg",
-        "LowerLeg",
-        "Foot",
-        "Toe",
-        "Hand",
-        "LowerArm",
-        "Neck",
-        "Head",
-        "Index",
-        "Middle",
-        "Ring",
-        "Little",
-        "Thumb",
-    )
-    drop_verts = []
-    for v in ib.verts:
-        keep = False
-        if 0.80 <= v.co.z <= 1.10 and v[dl]:
-            dom = max(v[dl].items(), key=lambda kv: kv[1])[0]
-            keep = not gname_by_idx.get(dom, "").startswith(inner_excluded_prefixes)
-        if not keep:
-            drop_verts.append(v)
-    bmesh.ops.delete(ib, geom=drop_verts, context="VERTS")
-    ib.normal_update()
-    for v in ib.verts:
-        v.co = v.co + v.normal * 0.006
-    ib.to_mesh(inner.data)
-    ib.free()
-    inner.data.update()
-    inner.data.materials.clear()
-    inner.data.materials.append(mat_inner)
-    inner.modifiers.get("Armature").object = arm
+    mat_shorts = make_mat("Mat_Shorts_Plain", ARGS.shorts, roughness=0.9)
+    body_kd = kd  # body vertex KD (world space, index = body vertex index)
+
+    def tube_on_body(name, rows_z, segs, radius, mat, offset):
+        """Open tube of rows around the body axis, shrink-wrapped onto the body surface.
+
+        Rows are straight horizontal rings, so a hem made of one row is a clean cut.
+        The tube is projected to the nearest body surface, then every vertex copies the
+        weights of its nearest body vertex (the body's own skin, no hand painting).
+        """
+        tb = bmesh.new()
+        rings = []
+        for z in rows_z:
+            ring = []
+            for s in range(segs):
+                a = 2.0 * math.pi * s / segs
+                ring.append(
+                    tb.verts.new(
+                        (radius * math.cos(a), -0.02 + radius * math.sin(a), z)
+                    )
+                )
+            rings.append(ring)
+        for r0, r1 in zip(rings[:-1], rings[1:]):
+            for s in range(segs):
+                s2 = (s + 1) % segs
+                tb.faces.new((r0[s], r0[s2], r1[s2], r1[s]))
+        me = bpy.data.meshes.new(name + "_Mesh")
+        tb.to_mesh(me)
+        tb.free()
+        ob = bpy.data.objects.new(name, me)
+        scn.collection.objects.link(ob)
+        ob.data.materials.append(mat)
+        bpy.ops.object.select_all(action="DESELECT")
+        bpy.context.view_layer.objects.active = ob
+        ob.select_set(True)
+        sw = ob.modifiers.new("Wrap", "SHRINKWRAP")
+        sw.target = body
+        sw.wrap_method = "NEAREST_SURFACEPOINT"
+        sw.offset = offset
+        bpy.ops.object.modifier_apply(modifier="Wrap")
+        for g in body.vertex_groups:
+            ob.vertex_groups.new(name=g.name)
+        for v in ob.data.vertices:
+            _, bi, _ = body_kd.find(v.co)
+            for g in body.data.vertices[bi].groups:
+                if g.weight > 0.0:
+                    ob.vertex_groups[body_groups[g.group]].add([v.index], g.weight, "REPLACE")
+        am = ob.modifiers.new("Armature", "ARMATURE")
+        am.object = arm
+        ob.parent = arm
+        return ob
+
+    # Inner top: torso rows from the waist to the neck base; straight hem at z = 0.80.
+    inner_rows = [0.80 + 0.02 * i for i in range(14)]  # 0.80 .. 1.06
+    inner = tube_on_body("Inner_Top", inner_rows, 40, 0.095, mat_inner, 0.006)
+    # Shorts: plain hip brief (upper thighs to hip line), straight hem at z = 0.56.
+    shorts_rows = [0.56 + 0.02 * i for i in range(7)]  # 0.56 .. 0.68
+    shorts = tube_on_body("Shorts", shorts_rows, 48, 0.14, mat_shorts, 0.008)
     # Seam partners: sleeve vertices that sit on the shoulder seam at rest
     bodice_idx = [v.index for v in haori.data.vertices if v.index not in arm_bound]
     bk = KDTree(len(bodice_idx))
@@ -730,6 +900,7 @@ def main():
     haori.select_set(True)
     kumi.select_set(True)
     inner.select_set(True)
+    shorts.select_set(True)
     arm.select_set(True)
     bpy.ops.export_scene.fbx(filepath=fbx_out, use_selection=True, add_leaf_bones=False)
 
@@ -849,7 +1020,23 @@ def main():
             ):
                 n_inner_in += 1
         ie.to_mesh_clear()
+        # Shorts must stay outside the body too
+        se = shorts.evaluated_get(dg)
+        sm_ = se.to_mesh()
+        n_shorts_in = 0
+        for v in sm_.vertices:
+            p = shorts.matrix_world @ v.co
+            loc, nrm, _, dist = bvh.find_nearest(p)
+            if (
+                loc is not None
+                and nrm is not None
+                and (p - loc).dot(nrm) < 0.0
+                and dist > 0.002
+            ):
+                n_shorts_in += 1
+        se.to_mesh_clear()
         return {
+            "shorts_inside_body_over_2mm": n_shorts_in,
             "verts": n,
             "penetrating_over_6mm": n_in,
             "max_depth_m": round(worst, 4),
@@ -883,6 +1070,7 @@ def main():
     for i in range(len(haori.data.materials)):
         haori.data.materials[i] = mat_blk
     inner.data.materials[0] = mat_blk
+    shorts.data.materials[0] = mat_blk
     kumi.data.materials[0] = mat_blk
     if bg:
         bg.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
