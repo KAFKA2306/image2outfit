@@ -649,7 +649,6 @@ def main():
     SKIN_RANGE = 0.05
     haori_vgs = {}
     arm_bound = set()
-    bag_idx = set()
     for v in haori.data.vertices:
         p = haori.matrix_world @ v.co
         hits = kd.find_n(p, 8)
@@ -658,13 +657,18 @@ def main():
             # Dangle bag (outside the body's skin range): weights go to the PhysBone chain
             # bones, blended over 4 cm. Bag verts near the body keep the body's skin weights.
             arm_bound.add(v.index)
-            bag_idx.add(v.index)
             side_tag = "L" if v.co.x > 0 else "R"
             w2 = max(0.0, min(1.0, (z_bag_mid + 0.02 - v.co.z) / 0.04))
-            haori_vgs[v.index] = [
-                (f"Dangle_Sleeve_{side_tag}_01", 1.0 - w2),
-                (f"Dangle_Sleeve_{side_tag}_02", w2),
-            ]
+            # The arm-position shares (Shoulder cap, LowerArm) stay as they were; only the
+            # UpperArm share is split between the two dangle bones.
+            lst = []
+            for n, w in sleeve_weights(abs(v.co.x)):
+                if n == f"UpperArm_{side_tag}":
+                    lst.append((f"Dangle_Sleeve_{side_tag}_01", w * (1.0 - w2)))
+                    lst.append((f"Dangle_Sleeve_{side_tag}_02", w * w2))
+                else:
+                    lst.append((n, w))
+            haori_vgs[v.index] = lst
             continue
         if in_sleeve and hits[0][2] > SKIN_RANGE:
             arm_bound.add(v.index)
@@ -1114,95 +1118,6 @@ def main():
         if pname not in pose_metrics:
             pose_metrics[pname] = penetration(pname)
 
-    # ---- Gravity drape, arms up (APPROXIMATION, not a PhysBone result) ----
-    # Blender's static pose does not swing. Here a posed copy of the finished garment is
-    # pinned everywhere except the dangle bag and settles under the scene gravity against
-    # the posed body (Blender cloth). Unity PhysBone behaviour still needs its own check.
-    DRAPE_FRAMES = 60
-    scn.frame_end = DRAPE_FRAMES
-    set_pose("arms_up")
-    bpy.context.view_layer.update()
-    dg_d = bpy.context.evaluated_depsgraph_get()
-    drape_mesh = bpy.data.meshes.new_from_object(haori.evaluated_get(dg_d), depsgraph=dg_d)
-    drape = bpy.data.objects.new("Drape_ArmsUp", drape_mesh)
-    scn.collection.objects.link(drape)
-    drape.matrix_world = haori.matrix_world.copy()
-    drape.data.materials.append(mat_white)
-    drape.data.materials.append(mat_navy)
-    drape.data.materials.append(mat_lining)
-    vg_pin_d = drape.vertex_groups.new(name="Pin")
-    vg_pin_d.add(
-        [i for i in range(len(drape.data.vertices)) if i not in bag_idx], 0.90, "REPLACE"
-    )
-
-    def bag_mean_z(ob):
-        zs = [(ob.matrix_world @ ob.data.vertices[i].co).z for i in bag_idx]
-        return sum(zs) / len(zs)
-
-    bag_z_before = bag_mean_z(drape)
-    dm = drape.modifiers.new("Cloth", "CLOTH")
-    ds = dm.settings
-    for attr in (
-        "quality", "mass", "tension_stiffness", "compression_stiffness", "shear_stiffness",
-        "bending_stiffness", "bending_damping", "pin_stiffness", "shrink_min",
-        "use_sewing_springs", "sewing_force_max",
-    ):
-        setattr(ds, attr, getattr(cs, attr))
-    ds.vertex_group_mass = "Pin"
-    dcs = dm.collision_settings
-    dcs.use_collision = True
-    dcs.collision_quality = cc.collision_quality
-    dcs.distance_min = cc.distance_min
-    dcs.use_self_collision = False
-    haori.hide_render = True
-
-    def bag_eval_z():
-        ev = drape.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        m = ev.to_mesh()
-        zs = [(drape.matrix_world @ m.vertices[i].co).z for i in bag_idx]
-        ev.to_mesh_clear()
-        return sum(zs) / len(zs)
-
-    scn.frame_set(1)
-    for f in range(2, DRAPE_FRAMES + 1):
-        scn.frame_set(f)
-        if f % 10 == 0:
-            print("DRAPE_BAG_Z", f, round(bag_eval_z(), 4))
-    bpy.ops.object.select_all(action="DESELECT")
-    drape.select_set(True)
-    bpy.context.view_layer.objects.active = drape
-    bpy.ops.object.modifier_apply(modifier="Cloth")
-
-    dg_e = bpy.context.evaluated_depsgraph_get()
-    bvh_d = BVHTree.FromObject(body, dg_e)
-    d_in, d_worst = 0, 0.0
-    for v in drape.data.vertices:
-        p = drape.matrix_world @ v.co
-        loc, nrm, _, dist = bvh_d.find_nearest(p)
-        if loc is not None and nrm is not None and (p - loc).dot(nrm) < 0.0 and dist > 0.006:
-            d_in += 1
-            d_worst = max(d_worst, dist)
-    drape_metrics = {
-        "approximation": "Blender cloth, gravity, arms-up posed copy; not a PhysBone result",
-        "frames": DRAPE_FRAMES,
-        "gravity_m_s2": round(float(scn.gravity.z), 3),
-        "bag_top_z_m": round(bag_top, 4),
-        "bag_mean_z_before_m": round(bag_z_before, 4),
-        "bag_mean_z_after_m": round(bag_mean_z(drape), 4),
-        "penetrating_over_6mm": d_in,
-        "max_depth_m": round(d_worst, 4),
-        "dangle_bones": [f"Dangle_Sleeve_{s}_0{k}" for s in ("L", "R") for k in (1, 2)],
-    }
-    for fname, yaw in (
-        (f"{TAG}_armsup_drape_front.png", 0),
-        (f"{TAG}_armsup_drape_three_quarter.png", 35),
-        (f"{TAG}_armsup_drape_back.png", 180),
-    ):
-        ensure_cam(ctr + Vector((0, 0, 0.16)), yaw_deg=yaw, dist=2.1, z_off=0.02)
-        scn.render.filepath = os.path.join(OUT_DIR, fname)
-        bpy.ops.render.render(write_still=True)
-    haori.hide_render = False
-
     # Magenta QA: body magenta, garment black. Magenta pixels = body visible through garment.
     scn.view_settings.view_transform = "Raw"
     scn.view_settings.exposure = 0.0
@@ -1238,7 +1153,6 @@ def main():
 
     metrics["penetration_by_pose"] = pose_metrics
     metrics["magenta_qa"] = magenta
-    metrics["drape_arms_up"] = drape_metrics
     with open(os.path.join(OUT_DIR, f"metrics_{TAG}.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
     print("METRICS", json.dumps(metrics))

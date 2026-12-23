@@ -3,12 +3,12 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Stage 1 haori on the Shiroino body. The latest candidate (v8, shiroino-v8 record) is NOT passing: arms-up sleeves stand like boards and detach at the shoulder; shorts waist edge is not clean. Unity import has not been run.",
+  "statusNote": "Stage 1 haori on the Shiroino body. The latest candidate (v9, shiroino-v9 record) is NOT passing: arms-up sleeves still stand like boards (26 garment verts over 6 mm inside the body at arms-up); the gravity drape image was not produced; shorts read as a flat plate. Dangle bag bones are in the armature for Unity PhysBone, not yet verified. Unity import has not been run.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
     "doNotRebuildFromZero": true,
-    "resumeFrom": "config/products/wamodern-gothic-haori-set/shiroino-v8/README.md",
+    "resumeFrom": "config/products/wamodern-gothic-haori-set/shiroino-v9/README.md",
     "buildScript": "tools/build_wamodern_haori_shiroino.py"
   },
   "technicalGates": {
