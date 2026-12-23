@@ -1098,6 +1098,8 @@ def main():
         (f"{TAG}_stand_front.png", "stand", 0, 1.9, 0.04),
         (f"{TAG}_stand_back.png", "stand", 180, 1.9, 0.04),
         (f"{TAG}_stand_three_quarter.png", "stand", 35, 1.9, 0.04),
+        (f"{TAG}_stand_left.png", "stand", 90, 1.9, 0.04),
+        (f"{TAG}_stand_right.png", "stand", -90, 1.9, 0.04),
         (f"{TAG}_armsup_front.png", "arms_up", 0, 2.1, 0.16),
         (f"{TAG}_armsup_back.png", "arms_up", 180, 2.1, 0.16),
         (f"{TAG}_armsup_three_quarter.png", "arms_up", 35, 2.1, 0.16),
