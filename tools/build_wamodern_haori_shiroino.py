@@ -1,4 +1,4 @@
-"""Build a panel-sewn haori on the Shiroino body (v8).
+"""Build a panel-sewn haori on the Shiroino body (v9).
 
 Pattern and sewing follow the v4 slice (bodice + wide sleeves, sewn with
 Blender sewing springs, settled by Blender Cloth against the real body mesh).
@@ -6,10 +6,10 @@ The garment is bound to the avatar by transferring the body's own skin weights
 to each garment vertex (nearest-surface, distance-weighted), not by hand-painted
 weights, so the garment follows the same bones as the skin it sits on.
 
-v8 replaces the direct front-to-back shoulder seam with an independent shoulder
-yoke piece per side (sewn to the front and back top edges and to the sleeve top
-corners), keeps the v7 kumihimo, seigaiha, plain inner top, and makes the plain
-hip brief from ray-cast rows. The tie copies the body's skin weights at its position.
+v9 reverts the v8 shoulder yoke (the direct front-to-back shoulder seam is back).
+The lower half of each sleeve is a dangle bag: two bones per side (Dangle_Sleeve_{L,R}_0{1,2})
+hang from UpperArm and take its weights, so a Unity PhysBone chain can swing the bag. The
+shorts are a plain per-row ellipse with no wrap. The tie copies the body's skin weights.
 
 Run:
   blender -b --factory-startup -P build_wamodern_haori_shiroino.py -- --out <dir>
@@ -79,18 +79,6 @@ def parse_args():
         help="Shoulder bone share on the sleeve cap (0.45 = v6 binding; 0 = UpperArm only, rejected)",
     )
     p.add_argument(
-        "--yoke-pin",
-        type=int,
-        default=0,
-        help="1 = pin the yoke to its flat rest shape in the cloth sim; 0 = let it drape",
-    )
-    p.add_argument(
-        "--yoke-neck-x",
-        type=float,
-        default=0.030,
-        help="yoke neck-side edge |x| (m); the yoke runs from here to the armhole at |x| = 0.12",
-    )
-    p.add_argument(
         "--shoulder-drop",
         type=float,
         default=0.07,
@@ -104,7 +92,7 @@ def parse_args():
 ARGS = parse_args()
 OUT_DIR = ARGS.out
 os.makedirs(OUT_DIR, exist_ok=True)
-TAG = "v8"
+TAG = "v9"
 
 
 def hex_to_rgba(h, a=1.0):
@@ -275,6 +263,34 @@ def main():
     y_back = 0.105
     z_armhole_bot = arm_b["z_bot"] - 0.045
 
+    # Dangle bag: the lower half of each sleeve. Two bones per side hang from UpperArm:
+    # _01 from the bag top to mid-depth, _02 from mid-depth to the sleeve bottom. They carry
+    # no pose of their own in Blender (they ride the UpperArm); the swing comes from the
+    # PhysBone component in Unity.
+    bag_top = 0.5 * (z_slv_top + z_slv_bot)
+    z_bag_mid = 0.5 * (bag_top + z_slv_bot)
+
+    def add_dangle_bones():
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="EDIT")
+        ebs = arm.data.edit_bones
+        inv = arm.matrix_world.inverted()
+        xm = 0.5 * (x_slv_in + x_slv_out)
+        ym = 0.5 * (y_slv_front + y_slv_back)
+        for side, sgn in (("L", 1.0), ("R", -1.0)):
+            prev = ebs[f"UpperArm_{side}"]
+            for k, (za, zb) in enumerate(((bag_top, z_bag_mid), (z_bag_mid, z_slv_bot)), start=1):
+                eb = ebs.new(f"Dangle_Sleeve_{side}_0{k}")
+                eb.head = inv @ Vector((sgn * xm, ym, za))
+                eb.tail = inv @ Vector((sgn * xm, ym, zb))
+                eb.parent = prev
+                eb.use_connect = False
+                eb.use_deform = True
+                prev = eb
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    add_dangle_bones()
+
     spec = {
         "schemaVersion": 5,
         "productId": "wamodern-gothic-haori-set",
@@ -392,50 +408,17 @@ def main():
         bm, nx_s, nz_s, lambda u, v: slv_R(u, v, y_slv_back), trim_fn=slv_trim
     )
 
-    # Shoulder yoke: an independent pattern piece per side. It replaces the direct
-    # front-to-back shoulder seam. Its front edge (y = y_front) is sewn to the front
-    # top edge, its back edge (y = y_back) to the back top edge, and its armhole corners
-    # close the sleeve top (the sleeve's front and back plates meet it there). The neck
-    # side is free, so the yoke carries the shoulder line from the armhole to the neck.
-    yk_nx, yk_nz = 12, 12  # yoke columns (neck -> armhole) and rows (front -> back)
-
-    def yoke_fn(sgn):
-        def fn(u, v):
-            x = ARGS.yoke_neck_x + (x_slv_in - ARGS.yoke_neck_x) * u
-            return Vector((sgn * x, y_front + (y_back - y_front) * v, z_top))
-
-        return fn
-
-    yk_L = add_grid(bm, yk_nx, yk_nz, yoke_fn(+1.0))
-    yk_R = add_grid(bm, yk_nx, yk_nz, yoke_fn(-1.0))
-    # Left side (x > 0): front top runs neck -> armhole in increasing index, back top
-    # from the back centre (ix = nx_b/2) outwards.
-    resample_sew(
+    # Over-shoulder seams (front to back, each side), as in v7.
+    sew_edges(
         bm,
+        [g_back[nz_b][i][0] for i in range(nx_b - nx_f, nx_b + 1)],
         [g_fl[nz_f][i][0] for i in range(nx_f + 1)],
-        [yk_L[0][i][0] for i in range(yk_nx + 1)],
     )
-    resample_sew(
+    sew_edges(
         bm,
-        [g_back[nz_b][i][0] for i in range(nx_b // 2, nx_b + 1)],
-        [yk_L[yk_nz][i][0] for i in range(yk_nx + 1)],
+        [g_back[nz_b][i][0] for i in range(nx_f + 1)],
+        [g_fr[nz_f][i][0] for i in range(nx_f + 1)],
     )
-    # Right side (x < 0): index order is mirrored, so reverse both lists to start at the neck.
-    resample_sew(
-        bm,
-        [g_fr[nz_f][nx_f - i][0] for i in range(nx_f + 1)],
-        [yk_R[0][i][0] for i in range(yk_nx + 1)],
-    )
-    resample_sew(
-        bm,
-        [g_back[nz_b][nx_b // 2 - i][0] for i in range(nx_b // 2 + 1)],
-        [yk_R[yk_nz][i][0] for i in range(yk_nx + 1)],
-    )
-    # Armhole corners: yoke corners meet the sleeve top-inner corners of each plate.
-    sew_edges(bm, [yk_L[0][yk_nx][0]], [g_slv_fl[nz_s][0][0]])
-    sew_edges(bm, [yk_L[yk_nz][yk_nx][0]], [g_slv_bl[nz_s][0][0]])
-    sew_edges(bm, [yk_R[0][yk_nx][0]], [g_slv_fr[nz_s][0][0]])
-    sew_edges(bm, [yk_R[yk_nz][yk_nx][0]], [g_slv_br[nz_s][0][0]])
     z_split_idx = int(nz_b * ((z_armhole_bot - z_hem) / (z_top - z_hem)))
     sew_edges(
         bm,
@@ -502,11 +485,6 @@ def main():
                 for g in (g_slv_fl, g_slv_bl, g_slv_fr, g_slv_br)
                 for ix in range(nx_s + 1)
             ]
-            + (
-                [v.index for grid in (yk_L, yk_R) for row in grid for (v, _, _) in row]
-                if ARGS.yoke_pin
-                else []
-            )
         )
     )
     sleeve_idx = [
@@ -675,6 +653,23 @@ def main():
         p = haori.matrix_world @ v.co
         hits = kd.find_n(p, 8)
         in_sleeve = any(g.group == sleeve_gi and g.weight > 0.5 for g in v.groups)
+        if in_sleeve and v.co.z < bag_top and hits[0][2] > SKIN_RANGE:
+            # Dangle bag (outside the body's skin range): weights go to the PhysBone chain
+            # bones, blended over 4 cm. Bag verts near the body keep the body's skin weights.
+            arm_bound.add(v.index)
+            side_tag = "L" if v.co.x > 0 else "R"
+            w2 = max(0.0, min(1.0, (z_bag_mid + 0.02 - v.co.z) / 0.04))
+            # The arm-position shares (Shoulder cap, LowerArm) stay as they were; only the
+            # UpperArm share is split between the two dangle bones.
+            lst = []
+            for n, w in sleeve_weights(abs(v.co.x)):
+                if n == f"UpperArm_{side_tag}":
+                    lst.append((f"Dangle_Sleeve_{side_tag}_01", w * (1.0 - w2)))
+                    lst.append((f"Dangle_Sleeve_{side_tag}_02", w * w2))
+                else:
+                    lst.append((n, w))
+            haori_vgs[v.index] = lst
+            continue
         if in_sleeve and hits[0][2] > SKIN_RANGE:
             arm_bound.add(v.index)
             side_tag = "L" if v.co.x > 0 else "R"
@@ -881,10 +876,14 @@ def main():
         rings = []
         for z in rows_z:
             ring = []
+            env = radius(z) if mode == "plain" else None
             for s in range(segs):
                 a = 2.0 * math.pi * s / segs
                 if mode == "ray":
                     p = ray_point(z, a, offset, 0.20)
+                elif mode == "plain":
+                    rx, ry, yc = env
+                    p = Vector((rx * math.cos(a), yc + ry * math.sin(a), z))
                 else:
                     p = Vector((radius * math.cos(a), -0.02 + radius * math.sin(a), z))
                 ring.append(tb.verts.new(p))
@@ -923,10 +922,17 @@ def main():
     # Inner top: torso rows from the waist to the neck base; straight hem at z = 0.80.
     inner_rows = [0.80 + 0.02 * i for i in range(14)]  # 0.80 .. 1.06
     inner = tube_on_body("Inner_Top", inner_rows, 40, 0.095, mat_inner, 0.006, "shrink")
-    # Shorts: plain hip brief, a 6 cm band around the widest part of the hips (z 0.64..0.70),
-    # shrink-wrapped. Below z 0.64 the legs separate and the wrap would bridge the crotch.
+    # Shorts: plain solid band (z 0.64..0.70). Each row is a plain ellipse that encloses the
+    # body's cross-section at that height (5% margin + 8 mm), with no wrap or ray cast.
+    def hip_envelope(z):
+        pts = body_verts[np.abs(body_verts[:, 2] - z) <= 0.01]
+        yc = 0.5 * float(pts[:, 1].min() + pts[:, 1].max())
+        rx = 1.05 * float(np.abs(pts[:, 0]).max()) + 0.008
+        ry = 1.05 * 0.5 * float(pts[:, 1].max() - pts[:, 1].min()) + 0.008
+        return rx, ry, yc
+
     shorts_rows = [0.64 + 0.02 * i for i in range(4)]  # 0.64 .. 0.70
-    shorts = tube_on_body("Shorts", shorts_rows, 48, 0.14, mat_shorts, 0.008, "shrink")
+    shorts = tube_on_body("Shorts", shorts_rows, 48, hip_envelope, mat_shorts, 0.0, "plain")
     # Seam partners: sleeve vertices that sit on the shoulder seam at rest
     bodice_idx = [v.index for v in haori.data.vertices if v.index not in arm_bound]
     bk = KDTree(len(bodice_idx))
