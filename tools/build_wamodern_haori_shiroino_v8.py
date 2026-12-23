@@ -1,4 +1,4 @@
-"""Build a panel-sewn haori on the Shiroino body (v7).
+"""Build a panel-sewn haori on the Shiroino body (v8).
 
 Pattern and sewing follow the v4 slice (bodice + wide sleeves, sewn with
 Blender sewing springs, settled by Blender Cloth against the real body mesh).
@@ -6,13 +6,13 @@ The garment is bound to the avatar by transferring the body's own skin weights
 to each garment vertex (nearest-surface, distance-weighted), not by hand-painted
 weights, so the garment follows the same bones as the skin it sits on.
 
-v7 adds: a four-strand braided kumihimo tie with tassels, a seigaiha texture on
-the hem and cuffs (UV from the panel grid), a straight-hem plain inner top and a
-plain hip brief (both shrink-wrapped onto the body), and an optional shoulder-yoke
-weight band (--yoke-z; off by default because it failed the arms-up check).
+v8 replaces the direct front-to-back shoulder seam with an independent shoulder
+yoke piece per side (sewn to the front and back top edges and to the sleeve top
+corners), keeps the v7 kumihimo, seigaiha, plain inner top, and makes the plain
+hip brief from ray-cast rows. The tie copies the body's skin weights at its position.
 
 Run:
-  blender -b --factory-startup -P build_wamodern_haori_shiroino_v7.py -- --out <dir>
+  blender -b --factory-startup -P build_wamodern_haori_shiroino_v8.py -- --out <dir>
 """
 
 import argparse
@@ -73,19 +73,23 @@ def parse_args():
     p.add_argument("--shorts", default="#3A4150")
     p.add_argument("--seigaiha", default="#8DB4DE", help="seigaiha arc colour on the hem and cuffs")
     p.add_argument(
-        "--yoke-z",
-        type=float,
-        default=9.9,
-        help="bodice above this height (m) binds with the arm rule (shoulder yoke band); 9.9 = off (rejected in v7 test)",
-    )
-    p.add_argument(
         "--cap-shoulder",
         type=float,
         default=0.45,
         help="Shoulder bone share on the sleeve cap (0.45 = v6 binding; 0 = UpperArm only, rejected)",
     )
-    p.add_argument("--yoke-x0", type=float, default=0.07, help="yoke blend start |x| (m, neck side)")
-    p.add_argument("--yoke-x1", type=float, default=0.10, help="yoke fully arm-bound at |x| (m)")
+    p.add_argument(
+        "--yoke-pin",
+        type=int,
+        default=0,
+        help="1 = pin the yoke to its flat rest shape in the cloth sim; 0 = let it drape",
+    )
+    p.add_argument(
+        "--yoke-neck-x",
+        type=float,
+        default=0.030,
+        help="yoke neck-side edge |x| (m); the yoke runs from here to the armhole at |x| = 0.12",
+    )
     p.add_argument(
         "--shoulder-drop",
         type=float,
@@ -100,7 +104,7 @@ def parse_args():
 ARGS = parse_args()
 OUT_DIR = ARGS.out
 os.makedirs(OUT_DIR, exist_ok=True)
-TAG = "v7"
+TAG = "v8"
 
 
 def hex_to_rgba(h, a=1.0):
@@ -388,17 +392,50 @@ def main():
         bm, nx_s, nz_s, lambda u, v: slv_R(u, v, y_slv_back), trim_fn=slv_trim
     )
 
-    # Over-shoulder, side and sleeve seams (same construction as v4)
-    sew_edges(
+    # Shoulder yoke: an independent pattern piece per side. It replaces the direct
+    # front-to-back shoulder seam. Its front edge (y = y_front) is sewn to the front
+    # top edge, its back edge (y = y_back) to the back top edge, and its armhole corners
+    # close the sleeve top (the sleeve's front and back plates meet it there). The neck
+    # side is free, so the yoke carries the shoulder line from the armhole to the neck.
+    yk_nx, yk_nz = 12, 12  # yoke columns (neck -> armhole) and rows (front -> back)
+
+    def yoke_fn(sgn):
+        def fn(u, v):
+            x = ARGS.yoke_neck_x + (x_slv_in - ARGS.yoke_neck_x) * u
+            return Vector((sgn * x, y_front + (y_back - y_front) * v, z_top))
+
+        return fn
+
+    yk_L = add_grid(bm, yk_nx, yk_nz, yoke_fn(+1.0))
+    yk_R = add_grid(bm, yk_nx, yk_nz, yoke_fn(-1.0))
+    # Left side (x > 0): front top runs neck -> armhole in increasing index, back top
+    # from the back centre (ix = nx_b/2) outwards.
+    resample_sew(
         bm,
-        [g_back[nz_b][i][0] for i in range(nx_b - nx_f, nx_b + 1)],
         [g_fl[nz_f][i][0] for i in range(nx_f + 1)],
+        [yk_L[0][i][0] for i in range(yk_nx + 1)],
     )
-    sew_edges(
+    resample_sew(
         bm,
-        [g_back[nz_b][i][0] for i in range(nx_f + 1)],
-        [g_fr[nz_f][i][0] for i in range(nx_f + 1)],
+        [g_back[nz_b][i][0] for i in range(nx_b // 2, nx_b + 1)],
+        [yk_L[yk_nz][i][0] for i in range(yk_nx + 1)],
     )
+    # Right side (x < 0): index order is mirrored, so reverse both lists to start at the neck.
+    resample_sew(
+        bm,
+        [g_fr[nz_f][nx_f - i][0] for i in range(nx_f + 1)],
+        [yk_R[0][i][0] for i in range(yk_nx + 1)],
+    )
+    resample_sew(
+        bm,
+        [g_back[nz_b][nx_b // 2 - i][0] for i in range(nx_b // 2 + 1)],
+        [yk_R[yk_nz][i][0] for i in range(yk_nx + 1)],
+    )
+    # Armhole corners: yoke corners meet the sleeve top-inner corners of each plate.
+    sew_edges(bm, [yk_L[0][yk_nx][0]], [g_slv_fl[nz_s][0][0]])
+    sew_edges(bm, [yk_L[yk_nz][yk_nx][0]], [g_slv_bl[nz_s][0][0]])
+    sew_edges(bm, [yk_R[0][yk_nx][0]], [g_slv_fr[nz_s][0][0]])
+    sew_edges(bm, [yk_R[yk_nz][yk_nx][0]], [g_slv_br[nz_s][0][0]])
     z_split_idx = int(nz_b * ((z_armhole_bot - z_hem) / (z_top - z_hem)))
     sew_edges(
         bm,
@@ -465,6 +502,11 @@ def main():
                 for g in (g_slv_fl, g_slv_bl, g_slv_fr, g_slv_br)
                 for ix in range(nx_s + 1)
             ]
+            + (
+                [v.index for grid in (yk_L, yk_R) for row in grid for (v, _, _) in row]
+                if ARGS.yoke_pin
+                else []
+            )
         )
     )
     sleeve_idx = [
@@ -603,9 +645,8 @@ def main():
     def sleeve_weights(ax):
         """Arm-position weights for sleeve panels (|x| along the arm).
 
-        The sleeve cap is bound to the upper arm only (no Shoulder blend). The armhole
-        seam is therefore between two identical UpperArm weights, which is what lets the
-        yoke band below open with the arm instead of pulling the sleeve off the shoulder.
+        Arm-position weights: the sleeve cap blends from the Shoulder bone (cap_shoulder
+        share) into the UpperArm; the rest of the sleeve follows the upper arm and forearm.
         """
         t = max(0.0, min(1.0, (ax - x_slv_in) / x_span))
         if t < 0.28 and ARGS.cap_shoulder > 0.0:
@@ -628,19 +669,13 @@ def main():
     # arm-position weights, because the nearest body surface there is the hip or
     # torso and would leave the cuff stuck to the hips when the arm moves.
     SKIN_RANGE = 0.05
-    # Yoke band: above the open underarm (z_armhole_bot) the shoulder top of the bodice
-    # is bound with the same arm-position rule as the sleeve cap. Blend from skin at the
-    # neck side (|x| = YOKE_X0) to pure UpperArm at the armhole (|x| = YOKE_X1).
-    YOKE_X0, YOKE_X1 = ARGS.yoke_x0, ARGS.yoke_x1
-    YOKE_Z = max(ARGS.yoke_z, z_armhole_bot)
     haori_vgs = {}
     arm_bound = set()
     for v in haori.data.vertices:
         p = haori.matrix_world @ v.co
         hits = kd.find_n(p, 8)
         in_sleeve = any(g.group == sleeve_gi and g.weight > 0.5 for g in v.groups)
-        yoke_z = v.co.z >= YOKE_Z
-        if in_sleeve and (hits[0][2] > SKIN_RANGE or yoke_z):
+        if in_sleeve and hits[0][2] > SKIN_RANGE:
             arm_bound.add(v.index)
             side_tag = "L" if v.co.x > 0 else "R"
             haori_vgs[v.index] = sleeve_weights(abs(v.co.x))
@@ -654,18 +689,9 @@ def main():
                 acc[name] = acc.get(name, 0.0) + w * bw
         if wsum <= 0.0 or not acc:
             continue
-        items = sorted(((n, a / wsum) for n, a in acc.items()), key=lambda t: -t[1])
+        items = sorted(((n, a / wsum) for n, a in acc.items()), key=lambda t: -t[1])[:4]
         tot = sum(a for _, a in items)
-        mix = {n: a / tot for n, a in items}
-        if yoke_z and abs(v.co.x) >= YOKE_X0:
-            side_tag = "L" if v.co.x > 0 else "R"
-            w_arm = max(0.0, min(1.0, (abs(v.co.x) - YOKE_X0) / (YOKE_X1 - YOKE_X0)))
-            mix = {n: a * (1.0 - w_arm) for n, a in mix.items()}
-            up = "UpperArm_" + side_tag
-            mix[up] = mix.get(up, 0.0) + w_arm
-        top = sorted(mix.items(), key=lambda t: -t[1])[:4]
-        tot = sum(a for _, a in top)
-        haori_vgs[v.index] = [(n, a / tot) for n, a in top]
+        haori_vgs[v.index] = [(n, a / tot) for n, a in items]
 
     all_names = sorted({n for lst in haori_vgs.values() for n, _ in lst})
     vgs = {n: haori.vertex_groups.new(name=n) for n in all_names}
@@ -805,17 +831,17 @@ def main():
     kumi = bpy.data.objects.new("Kumihimo_Tie", kmesh)
     scn.collection.objects.link(kumi)
     kumi.data.materials.append(kumi_mat)
-    hk = KDTree(len(haori.data.vertices))
-    for hv in haori.data.vertices:
-        hk.insert(hv.co, hv.index)
-    hk.balance()
+    # The tie is tied to the chest, so it copies the body's skin weights at its position
+    # (not the nearest garment vertex, which can be a sleeve vertex that moves with the arm).
     for kv in kumi.data.vertices:
-        _, hidx, _ = hk.find(kv.co)
-        for g in haori.data.vertices[hidx].groups:
-            gname_h = haori.vertex_groups[g.group].name
-            if gname_h not in kumi.vertex_groups:
-                kumi.vertex_groups.new(name=gname_h)
-            kumi.vertex_groups[gname_h].add([kv.index], g.weight, "REPLACE")
+        _, bidx, _ = kd.find(kv.co)
+        for g in body.data.vertices[bidx].groups:
+            if g.weight <= 0.0:
+                continue
+            gname_b = body_groups[g.group]
+            if gname_b not in kumi.vertex_groups:
+                kumi.vertex_groups.new(name=gname_b)
+            kumi.vertex_groups[gname_b].add([kv.index], g.weight, "REPLACE")
     kmod = kumi.modifiers.new("Armature", "ARMATURE")
     kmod.object = arm
     kumi.parent = arm
@@ -825,12 +851,31 @@ def main():
     mat_shorts = make_mat("Mat_Shorts_Plain", ARGS.shorts, roughness=0.9)
     body_kd = kd  # body vertex KD (world space, index = body vertex index)
 
-    def tube_on_body(name, rows_z, segs, radius, mat, offset):
-        """Open tube of rows around the body axis, shrink-wrapped onto the body surface.
+    body_bvh = BVHTree.FromPolygons(
+        body_co_world, [tuple(p.vertices) for p in body.data.polygons]
+    )
 
-        Rows are straight horizontal rings, so a hem made of one row is a clean cut.
-        The tube is projected to the nearest body surface, then every vertex copies the
-        weights of its nearest body vertex (the body's own skin, no hand painting).
+    def ray_point(z, a, offset, cap_x):
+        """Point on the body surface along a horizontal ray from the body axis at height z.
+
+        Each row is one smooth outline (the same angle set for every row), so the hem is a
+        straight cut. Rays that reach the arm are capped at |x| = cap_x.
+        """
+        o = Vector((0.0, -0.02, z))
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        loc, _, _, dist = body_bvh.ray_cast(o, d)
+        t = dist if loc is not None else 0.12
+        if abs(d.x) > 1e-6:
+            t = min(t, cap_x / abs(d.x))
+        return o + d * (t + offset)
+
+    def tube_on_body(name, rows_z, segs, radius, mat, offset, mode):
+        """Open tube of straight rows around the body axis, fitted to the body surface.
+
+        mode "shrink": ring points are projected to the nearest body surface.
+        mode "ray":    ring points are ray-cast from the body axis (smooth outline per row).
+        Either way the rows are horizontal, so a hem made of one row is a clean cut. Every
+        vertex then copies the weights of its nearest body vertex (the body's own skin).
         """
         tb = bmesh.new()
         rings = []
@@ -838,11 +883,11 @@ def main():
             ring = []
             for s in range(segs):
                 a = 2.0 * math.pi * s / segs
-                ring.append(
-                    tb.verts.new(
-                        (radius * math.cos(a), -0.02 + radius * math.sin(a), z)
-                    )
-                )
+                if mode == "ray":
+                    p = ray_point(z, a, offset, 0.20)
+                else:
+                    p = Vector((radius * math.cos(a), -0.02 + radius * math.sin(a), z))
+                ring.append(tb.verts.new(p))
             rings.append(ring)
         for r0, r1 in zip(rings[:-1], rings[1:]):
             for s in range(segs):
@@ -857,11 +902,12 @@ def main():
         bpy.ops.object.select_all(action="DESELECT")
         bpy.context.view_layer.objects.active = ob
         ob.select_set(True)
-        sw = ob.modifiers.new("Wrap", "SHRINKWRAP")
-        sw.target = body
-        sw.wrap_method = "NEAREST_SURFACEPOINT"
-        sw.offset = offset
-        bpy.ops.object.modifier_apply(modifier="Wrap")
+        if mode == "shrink":
+            sw = ob.modifiers.new("Wrap", "SHRINKWRAP")
+            sw.target = body
+            sw.wrap_method = "NEAREST_SURFACEPOINT"
+            sw.offset = offset
+            bpy.ops.object.modifier_apply(modifier="Wrap")
         for g in body.vertex_groups:
             ob.vertex_groups.new(name=g.name)
         for v in ob.data.vertices:
@@ -876,10 +922,11 @@ def main():
 
     # Inner top: torso rows from the waist to the neck base; straight hem at z = 0.80.
     inner_rows = [0.80 + 0.02 * i for i in range(14)]  # 0.80 .. 1.06
-    inner = tube_on_body("Inner_Top", inner_rows, 40, 0.095, mat_inner, 0.006)
-    # Shorts: plain hip brief (upper thighs to hip line), straight hem at z = 0.56.
-    shorts_rows = [0.56 + 0.02 * i for i in range(7)]  # 0.56 .. 0.68
-    shorts = tube_on_body("Shorts", shorts_rows, 48, 0.14, mat_shorts, 0.008)
+    inner = tube_on_body("Inner_Top", inner_rows, 40, 0.095, mat_inner, 0.006, "shrink")
+    # Shorts: plain hip brief, a 6 cm band around the widest part of the hips (z 0.64..0.70),
+    # shrink-wrapped. Below z 0.64 the legs separate and the wrap would bridge the crotch.
+    shorts_rows = [0.64 + 0.02 * i for i in range(4)]  # 0.64 .. 0.70
+    shorts = tube_on_body("Shorts", shorts_rows, 48, 0.14, mat_shorts, 0.008, "shrink")
     # Seam partners: sleeve vertices that sit on the shoulder seam at rest
     bodice_idx = [v.index for v in haori.data.vertices if v.index not in arm_bound]
     bk = KDTree(len(bodice_idx))
