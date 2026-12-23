@@ -612,7 +612,7 @@ class BlenderClothSimulationRebindTests(unittest.TestCase):
 
     def test_cli_subprocess_exits_nonzero_on_invalid_rebind_args(self) -> None:
         script = ROOT / "tools" / "blender_cloth_simulation.py"
-        job = ROOT / "config/products/siroino-lilac-lame-fencing-practice-set/job.json"
+        job = ROOT / "config/products/siroino-wide-cargo/job.json"
         for extra in (
             ["--rebind-bending-component", "pleated-overskirt"],
             [

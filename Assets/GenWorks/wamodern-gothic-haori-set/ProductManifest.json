@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "productId": "wamodern-gothic-haori-set",
+  "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
+  "status": "WORKING",
+  "statusNote": "Stage 1 haori on the Shiroino body. The latest candidate (v8, shiroino-v8 record) is NOT passing: arms-up sleeves stand like boards and detach at the shoulder; shorts waist edge is not clean. Unity import has not been run.",
+  "handoff": {
+    "resumable": true,
+    "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
+    "doNotRebuildFromZero": true,
+    "resumeFrom": "config/products/wamodern-gothic-haori-set/shiroino-v8/README.md",
+    "buildScript": "tools/build_wamodern_haori_shiroino.py"
+  },
+  "technicalGates": {
+    "blender_build": "PASS",
+    "unbound_vertices_zero": "PASS",
+    "sleeve_surrounds_arm": "PASS",
+    "arms_up_visual_review": "FAIL",
+    "penetration_review": "NOT_RUN",
+    "unity_import": "NOT_RUN",
+    "vrchat_runtime_review": "NOT_RUN"
+  }
+}

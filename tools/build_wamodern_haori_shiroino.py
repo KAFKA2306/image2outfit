@@ -12,7 +12,7 @@ corners), keeps the v7 kumihimo, seigaiha, plain inner top, and makes the plain
 hip brief from ray-cast rows. The tie copies the body's skin weights at its position.
 
 Run:
-  blender -b --factory-startup -P build_wamodern_haori_shiroino_v8.py -- --out <dir>
+  blender -b --factory-startup -P build_wamodern_haori_shiroino.py -- --out <dir>
 """
 
 import argparse
