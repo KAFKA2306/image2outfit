@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 5,
+  "sleeve_surround_check": {
+    "L_0.18": true,
+    "R_0.18": true,
+    "L_0.25": true,
+    "R_0.25": true,
+    "L_0.32": true,
+    "R_0.32": true
+  },
+  "haori_verts": 7410,
+  "haori_faces": 7425,
+  "unbound_verts": 0,
+  "max_arm_weight_lower_bodice": 0.0,
+  "sim_frames": 40,
+  "sim_wall_time_s": 10.58,
+  "penetration_by_pose": {
+    "stand": {
+      "shorts_inside_body_over_2mm": 0,
+      "verts": 7410,
+      "penetrating_over_6mm": 13,
+      "max_depth_m": 0.0085,
+      "seam_gap_max_m": 0.0287,
+      "seam_gap_mean_m": 0.0088,
+      "inner_inside_body_over_2mm": 20
+    },
+    "arms_up": {
+      "shorts_inside_body_over_2mm": 0,
+      "verts": 7410,
+      "penetrating_over_6mm": 26,
+      "max_depth_m": 0.0268,
+      "seam_gap_max_m": 0.0436,
+      "seam_gap_mean_m": 0.013,
+      "inner_inside_body_over_2mm": 16
+    },
+    "arms_up_mid": {
+      "shorts_inside_body_over_2mm": 0,
+      "verts": 7410,
+      "penetrating_over_6mm": 2,
+      "max_depth_m": 0.0083,
+      "seam_gap_max_m": 0.0482,
+      "seam_gap_mean_m": 0.0144,
+      "inner_inside_body_over_2mm": 22
+    }
+  },
+  "magenta_qa": {
+    "stand": {
+      "magenta_pixels": 50494,
+      "total_pixels": 1048576,
+      "magenta_ratio_pct": 4.8155
+    },
+    "arms_up": {
+      "magenta_pixels": 39161,
+      "total_pixels": 1048576,
+      "magenta_ratio_pct": 3.7347
+    }
+  }
+}
