@@ -54,14 +54,50 @@ def parse_args():
     p.add_argument(
         "--sleeve-drop",
         type=float,
-        default=0.12,
-        help="sleeve pouch depth below arm (m)",
+        default=0.03,
+        help="sleeve pouch depth below arm (m); v10 slim sleeve: 0.03 (was 0.12)",
     )
     p.add_argument(
-        "--flare",
+        "--sleeve-len",
         type=float,
-        default=0.32,
-        help="bodice hem flare; hem half-width = base*(1+flare)",
+        default=0.24,
+        help="sleeve length from the armhole along the arm (|x|, m); v10 short sleeve ends at the upper arm (was 0.375)",
+    )
+    p.add_argument(
+        "--sleeve-ease",
+        type=float,
+        default=0.016,
+        help="sleeve ease beyond the arm, front/back (m); v10 slim sleeve: 0.016 (was 0.028)",
+    )
+    p.add_argument(
+        "--body-offset",
+        type=float,
+        default=0.012,
+        help="torso shell offset from the skin (m)",
+    )
+    p.add_argument(
+        "--sleeve-offset",
+        type=float,
+        default=0.014,
+        help="sleeve shell offset from the arm skin (m)",
+    )
+    p.add_argument(
+        "--hem-flare",
+        type=float,
+        default=0.03,
+        help="extra outward offset at the torso hem (m)",
+    )
+    p.add_argument(
+        "--sleeve-root",
+        type=float,
+        default=0.09,
+        help="sleeve shell root |x| (m); inside the torso shell so the shoulder has no gap",
+    )
+    p.add_argument(
+        "--hem-floor",
+        type=float,
+        default=0.74,
+        help="lowest torso hem height (m); above the thigh split so the shell does not wrap the legs",
     )
     p.add_argument(
         "--stand-deg",
@@ -92,7 +128,7 @@ def parse_args():
 ARGS = parse_args()
 OUT_DIR = ARGS.out
 os.makedirs(OUT_DIR, exist_ok=True)
-TAG = "v9"
+TAG = "v10"
 
 
 def hex_to_rgba(h, a=1.0):
@@ -250,18 +286,14 @@ def main():
 
     bodice_half_w = 0.125
     front_gap_half = 0.028
-    front_panel_w = bodice_half_w - front_gap_half
     z_top = sh_top_z + 0.020
-    z_hem = z_hips - ARGS.hem_drop
+    z_hem = max(z_hips - ARGS.hem_drop, ARGS.hem_floor)
     z_slv_top = arm_b["z_top"] + 0.028
     z_slv_bot = arm_b["z_bot"] - ARGS.sleeve_drop
-    x_slv_in = bodice_half_w - 0.005
-    x_slv_out = 0.375
-    y_slv_front = arm_b["y_front"] - 0.028
-    y_slv_back = arm_b["y_back"] + 0.028
-    y_front = -0.145
-    y_back = 0.105
-    z_armhole_bot = arm_b["z_bot"] - 0.045
+    x_slv_in = ARGS.sleeve_root
+    x_slv_out = ARGS.sleeve_len
+    y_slv_front = arm_b["y_front"] - ARGS.sleeve_ease
+    y_slv_back = arm_b["y_back"] + ARGS.sleeve_ease
 
     # Dangle bag: the lower half of each sleeve. Two bones per side hang from UpperArm:
     # _01 from the bag top to mid-depth, _02 from mid-depth to the sleeve bottom. They carry
@@ -302,7 +334,7 @@ def main():
             "lining": ARGS.lining,
             "hem_drop_m": ARGS.hem_drop,
             "sleeve_drop_m": ARGS.sleeve_drop,
-            "flare": ARGS.flare,
+            "hem_flare_m": ARGS.hem_flare,
             "stand_deg": ARGS.stand_deg,
         },
         "queriedArmBoundsM": arm_b,
@@ -326,183 +358,87 @@ def main():
     with open(os.path.join(OUT_DIR, "pattern_spec.json"), "w", encoding="utf-8") as f:
         json.dump(spec, f, indent=2, ensure_ascii=False)
 
+    # ---- v10 shell garment (no cloth simulation) ----
+    # Each part is a shell ray-cast from the body surface, so it cannot sink into the body
+    # and cannot stand off as a board. Torso rows follow the torso skin (front centre open).
+    # Sleeve rows follow the arm skin; every sleeve vertex is bound to the arm bones, so the
+    # sleeve rotates with the arm.
+    SHELL_OFF = ARGS.body_offset
+    scn = bpy.context.scene
+    shell_bvh = BVHTree.FromPolygons(body_co_world, [tuple(p.vertices) for p in body.data.polygons])
     bm = bmesh.new()
-    nx_b, nz_b = 24, 32
-    nx_f, nz_f = 12, 32
-    nx_s, nz_s = 22, 22
+    uvl = bm.loops.layers.uv.verify()
 
-    def flare(v):
-        return 1.0 + ARGS.flare * (1.0 - v)
+    def add_surface(rows, skip=None):
+        R, N = len(rows), len(rows[0])
+        vv = [[bm.verts.new(p) for p in row] for row in rows]
+        for r in range(R - 1):
+            for i in range(N):
+                if skip is not None and skip(i):
+                    continue
+                j = (i + 1) % N
+                f = bm.faces.new((vv[r][i], vv[r][j], vv[r + 1][j], vv[r + 1][i]))
+                f.smooth = True
+                u0, u1 = i / N, (i + 1) / N
+                w0, w1 = r / (R - 1), (r + 1) / (R - 1)
+                for loop, uv in zip(f.loops, ((u0, w0), (u1, w0), (u1, w1), (u0, w1))):
+                    loop[uvl].uv = uv
+        return vv
 
-    g_back = add_grid(
-        bm,
-        nx_b,
-        nz_b,
-        lambda u, v: Vector(
-            (
-                (-bodice_half_w + 2 * bodice_half_w * u) * flare(v),
-                y_back,
-                z_hem + (z_top - z_hem) * v,
-            )
-        ),
-        trim_fn=lambda u, v: v < 0.055,
-    )
-    g_fl = add_grid(
-        bm,
-        nx_f,
-        nz_f,
-        lambda u, v: Vector(
-            (
-                front_gap_half + front_panel_w * u * flare(v),
-                y_front,
-                z_hem + (z_top - z_hem) * v,
-            )
-        ),
-        trim_fn=lambda u, v: u < 0.16 or v < 0.055,
-    )
-    g_fr = add_grid(
-        bm,
-        nx_f,
-        nz_f,
-        lambda u, v: Vector(
-            (
-                -front_gap_half - front_panel_w * (1.0 - u) * flare(v),
-                y_front,
-                z_hem + (z_top - z_hem) * v,
-            )
-        ),
-        trim_fn=lambda u, v: u > 0.84 or v < 0.055,
-    )
+    def ray_out(o, d, off, fallback=0.2):
+        loc, _, _, dist = shell_bvh.ray_cast(o, d)
+        return o + d * ((dist if loc is not None else fallback) + off)
 
-    def slv_L(u, v, y_const):
-        return Vector(
-            (
-                x_slv_in + (x_slv_out - x_slv_in) * u,
-                y_const,
-                z_slv_bot + (z_slv_top - z_slv_bot) * v,
-            )
+    # Torso shell: rows from the hem (v = 0) up to the shoulder top.
+    N_T = 48
+    GAP = 0.20  # rad; centre-front opening half-angle (about 11 degrees)
+    ang_t = [2.0 * math.pi * i / N_T for i in range(N_T)]
+    z_top_b = sh_top_z - 0.005
+    zs_b = [z_hem + (z_top_b - z_hem) * k / 24.0 for k in range(25)]
+
+    def torso_offset(z):
+        k = max(0.0, min(1.0, (z_hips - z) / (z_hips - z_hem)))
+        return SHELL_OFF + ARGS.hem_flare * k
+
+    rows_b = []
+    for z in zs_b:
+        o = Vector((0.0, -0.02, z))
+        rows_b.append(
+            [ray_out(o, Vector((math.cos(a), math.sin(a), 0.0)), torso_offset(z)) for a in ang_t]
         )
 
-    def slv_R(u, v, y_const):
-        return Vector(
-            (
-                -x_slv_in - (x_slv_out - x_slv_in) * u,
-                y_const,
-                z_slv_bot + (z_slv_top - z_slv_bot) * v,
-            )
-        )
+    def in_front_gap(i):
+        da = math.atan2(math.sin(ang_t[i] + math.pi / 2), math.cos(ang_t[i] + math.pi / 2))
+        return abs(da) < GAP
 
-    def slv_trim(u, v):
-        return u > 0.90 or v < 0.065
+    add_surface(rows_b, skip=in_front_gap)
 
-    g_slv_fl = add_grid(
-        bm, nx_s, nz_s, lambda u, v: slv_L(u, v, y_slv_front), trim_fn=slv_trim
-    )
-    g_slv_bl = add_grid(
-        bm, nx_s, nz_s, lambda u, v: slv_L(u, v, y_slv_back), trim_fn=slv_trim
-    )
-    g_slv_fr = add_grid(
-        bm, nx_s, nz_s, lambda u, v: slv_R(u, v, y_slv_front), trim_fn=slv_trim
-    )
-    g_slv_br = add_grid(
-        bm, nx_s, nz_s, lambda u, v: slv_R(u, v, y_slv_back), trim_fn=slv_trim
-    )
-
-    # Over-shoulder seams (front to back, each side), as in v7.
-    sew_edges(
-        bm,
-        [g_back[nz_b][i][0] for i in range(nx_b - nx_f, nx_b + 1)],
-        [g_fl[nz_f][i][0] for i in range(nx_f + 1)],
-    )
-    sew_edges(
-        bm,
-        [g_back[nz_b][i][0] for i in range(nx_f + 1)],
-        [g_fr[nz_f][i][0] for i in range(nx_f + 1)],
-    )
-    z_split_idx = int(nz_b * ((z_armhole_bot - z_hem) / (z_top - z_hem)))
-    sew_edges(
-        bm,
-        [g_back[iz][nx_b][0] for iz in range(z_split_idx + 1)],
-        [g_fl[iz][nx_f][0] for iz in range(z_split_idx + 1)],
-    )
-    sew_edges(
-        bm,
-        [g_back[iz][0][0] for iz in range(z_split_idx + 1)],
-        [g_fr[iz][0][0] for iz in range(z_split_idx + 1)],
-    )
-    for g_f, g_b in ((g_slv_fl, g_slv_bl), (g_slv_fr, g_slv_br)):
-        sew_edges(
-            bm,
-            [g_f[nz_s][ix][0] for ix in range(nx_s + 1)],
-            [g_b[nz_s][ix][0] for ix in range(nx_s + 1)],
-        )
-        # Underarm seam stops one column short of the armhole corner (u=0): sewing the
-        # corner too makes a four-face edge at the armpit after remove_doubles.
-        sew_edges(
-            bm,
-            [g_f[0][ix][0] for ix in range(1, nx_s + 1)],
-            [g_b[0][ix][0] for ix in range(1, nx_s + 1)],
-        )
-
-    # Armhole seam only over the shoulder cap (top ARGS.shoulder_drop). The sleeve is
-    # hung from the shoulder point and its underarm stays open (open-underarm style), so the
-    # seam does not have to stretch when the arm is raised.
-    def row_at(z, z0, z1, n):
-        return max(0, min(n, int(math.ceil(n * (z - z0) / (z1 - z0)))))
-
-    sh_b = row_at(z_top - ARGS.shoulder_drop, z_hem, z_top, nz_b)
-    sh_f = row_at(z_top - ARGS.shoulder_drop, z_hem, z_top, nz_f)
-    sh_s = row_at(z_slv_top - ARGS.shoulder_drop, z_slv_bot, z_slv_top, nz_s)
-    resample_sew(
-        bm,
-        [g_fl[iz][nx_f][0] for iz in range(sh_f, nz_f + 1)],
-        [g_slv_fl[iz][0][0] for iz in range(sh_s, nz_s + 1)],
-    )
-    resample_sew(
-        bm,
-        [g_back[iz][nx_b][0] for iz in range(sh_b, nz_b + 1)],
-        [g_slv_bl[iz][0][0] for iz in range(sh_s, nz_s + 1)],
-    )
-    resample_sew(
-        bm,
-        [g_fr[iz][0][0] for iz in range(sh_f, nz_f + 1)],
-        [g_slv_fr[iz][0][0] for iz in range(sh_s, nz_s + 1)],
-    )
-    resample_sew(
-        bm,
-        [g_back[iz][0][0] for iz in range(sh_b, nz_b + 1)],
-        [g_slv_br[iz][0][0] for iz in range(sh_s, nz_s + 1)],
-    )
+    # Sleeve shells: one per side, from the cuff (x = sleeve_len, v = 0) to the armhole.
+    N_S = 36
+    SL_ROWS = 12
+    arm_yc = 0.5 * (arm_b["y_front"] + arm_b["y_back"])
+    arm_zc = 0.5 * (arm_b["z_top"] + arm_b["z_bot"])
+    sleeve_vv = []
+    for sgn in (1.0, -1.0):
+        rows = []
+        for r in range(SL_ROWS):
+            x = x_slv_out - (x_slv_out - x_slv_in) * r / (SL_ROWS - 1)
+            o = Vector((sgn * x, arm_yc, arm_zc))
+            row = []
+            for i in range(N_S):
+                a = 2.0 * math.pi * i / N_S
+                row.append(ray_out(o, Vector((0.0, math.cos(a), math.sin(a))), ARGS.sleeve_offset, 0.03))
+            rows.append(row)
+        sleeve_vv.append(add_surface(rows))
 
     bm.verts.index_update()
-    pin_indices = list(
-        set(
-            [v[0].index for v in g_back[nz_b]]
-            + [v[0].index for v in g_fl[nz_f]]
-            + [v[0].index for v in g_fr[nz_f]]
-            + [
-                g[nz_s][ix][0].index
-                for g in (g_slv_fl, g_slv_bl, g_slv_fr, g_slv_br)
-                for ix in range(nx_s + 1)
-            ]
-        )
-    )
-    sleeve_idx = [
-        v[0].index
-        for g in (g_slv_fl, g_slv_bl, g_slv_fr, g_slv_br)
-        for row in g
-        for v in row
-    ]
-
-    mesh = bpy.data.meshes.new("Haori_Slice_v5_Mesh")
+    sleeve_idx = [v.index for vv in sleeve_vv for row in vv for v in row]
+    mesh = bpy.data.meshes.new("Haori_Shell_v10_Mesh")
     bm.to_mesh(mesh)
     bm.free()
-    haori = bpy.data.objects.new("Haori_Slice_v5", mesh)
+    haori = bpy.data.objects.new("Haori_Shell_v10", mesh)
     bpy.context.scene.collection.objects.link(haori)
-    vg_pin = haori.vertex_groups.new(name="Pin_Shoulders")
-    vg_pin.add(pin_indices, 0.90, "REPLACE")
-    # Helper membership (removed before export): sleeve panels bind by arm position,
-    # bodice panels bind to the body's own skin weights.
+    # Helper membership (removed before export): sleeve shells bind to the arm bones.
     vg_sleeve = haori.vertex_groups.new(name="vg_sleeve")
     vg_sleeve.add(sleeve_idx, 1.0, "REPLACE")
 
@@ -525,55 +461,10 @@ def main():
     body.data.materials.clear()
     body.data.materials.append(mat_skin)
 
-    body.modifiers.new("BodyCollision", "COLLISION")
-    body.collision.thickness_outer = 0.005
-    body.collision.thickness_inner = 0.002
-
-    cloth_mod = haori.modifiers.new("Cloth", "CLOTH")
-    cs = cloth_mod.settings
-    cs.use_sewing_springs = True
-    cs.sewing_force_max = 12.0
-    cs.shrink_min = 0.0
-    cs.vertex_group_mass = "Pin_Shoulders"
-    cs.pin_stiffness = 0.92
-    cs.quality = 8
-    cs.mass = 0.35
-    cs.tension_stiffness = 30.0
-    cs.compression_stiffness = 30.0
-    cs.shear_stiffness = 12.0
-    cs.bending_stiffness = 14.0
-    cs.bending_damping = 1.2
-    cc = cloth_mod.collision_settings
-    cc.use_collision = True
-    cc.collision_quality = 4
-    cc.distance_min = 0.005
-    cc.use_self_collision = False
-
-    scn = bpy.context.scene
-    scn.frame_start = 1
-    scn.frame_end = 40
-    for f in range(1, 41):
-        scn.frame_set(f)
-
+    # Solidify: give the shell a 2.5 mm thickness (the garment is a single surface).
     bpy.ops.object.select_all(action="DESELECT")
     haori.select_set(True)
     bpy.context.view_layer.objects.active = haori
-    bpy.ops.object.modifier_apply(modifier="Cloth")
-
-    sm = haori.modifiers.new("Smooth", "SMOOTH")
-    sm.factor = 0.5
-    sm.iterations = 3
-    bpy.ops.object.modifier_apply(modifier="Smooth")
-
-    bm = bmesh.new()
-    bm.from_mesh(haori.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0025)
-    for f in bm.faces:
-        f.smooth = True
-    bm.to_mesh(haori.data)
-    bm.free()
-    haori.data.update()
-
     sol = haori.modifiers.new("Solidify", "SOLIDIFY")
     sol.thickness = 0.0025
     sol.offset = 0.0
@@ -582,10 +473,13 @@ def main():
     sol.material_offset = 2
     bpy.ops.object.modifier_apply(modifier="Solidify")
 
+
+
+
     # Sleeves must still enclose the arm at rest (numeric assertion, as in v4)
     hv = np.array([list(haori.matrix_world @ v.co) for v in haori.data.vertices])
     sleeve_check = {}
-    for x_abs in (0.18, 0.25, 0.32):
+    for x_abs in (x_slv_in + 0.02, 0.5 * (x_slv_in + x_slv_out), x_slv_out - 0.02):
         for side, sgn in (("L", 1.0), ("R", -1.0)):
             am = (
                 (body_verts[:, 0] * sgn >= x_abs - 0.02)
@@ -646,14 +540,13 @@ def main():
     # (armpit, shoulder, bodice). Vertices farther out (sleeve pouch and cuff) take
     # arm-position weights, because the nearest body surface there is the hip or
     # torso and would leave the cuff stuck to the hips when the arm moves.
-    SKIN_RANGE = 0.05
     haori_vgs = {}
     arm_bound = set()
     for v in haori.data.vertices:
         p = haori.matrix_world @ v.co
         hits = kd.find_n(p, 8)
         in_sleeve = any(g.group == sleeve_gi and g.weight > 0.5 for g in v.groups)
-        if in_sleeve and v.co.z < bag_top and hits[0][2] > SKIN_RANGE:
+        if in_sleeve and v.co.z < bag_top:
             # Dangle bag (outside the body's skin range): weights go to the PhysBone chain
             # bones, blended over 4 cm. Bag verts near the body keep the body's skin weights.
             arm_bound.add(v.index)
@@ -670,7 +563,7 @@ def main():
                     lst.append((n, w))
             haori_vgs[v.index] = lst
             continue
-        if in_sleeve and hits[0][2] > SKIN_RANGE:
+        if in_sleeve:
             arm_bound.add(v.index)
             side_tag = "L" if v.co.x > 0 else "R"
             haori_vgs[v.index] = sleeve_weights(abs(v.co.x))
@@ -709,7 +602,7 @@ def main():
                 if n in arm_names:
                     max_arm_low_bodice = max(max_arm_low_bodice, g.weight)
 
-    for helper in ("vg_sleeve", "Pin_Shoulders"):
+    for helper in ("vg_sleeve",):
         haori.vertex_groups.remove(haori.vertex_groups[helper])
     arm_mod = haori.modifiers.new("Armature", "ARMATURE")
     arm_mod.object = arm
@@ -927,8 +820,8 @@ def main():
     def hip_envelope(z):
         pts = body_verts[np.abs(body_verts[:, 2] - z) <= 0.01]
         yc = 0.5 * float(pts[:, 1].min() + pts[:, 1].max())
-        rx = 1.05 * float(np.abs(pts[:, 0]).max()) + 0.008
-        ry = 1.05 * 0.5 * float(pts[:, 1].max() - pts[:, 1].min()) + 0.008
+        rx = 1.10 * float(np.abs(pts[:, 0]).max()) + 0.012
+        ry = 1.10 * 0.5 * float(pts[:, 1].max() - pts[:, 1].min()) + 0.012
         return rx, ry, yc
 
     shorts_rows = [0.64 + 0.02 * i for i in range(4)]  # 0.64 .. 0.70
