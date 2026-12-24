@@ -155,11 +155,16 @@ namespace Image2Outfit.Editor
         {
             public string pose;
             public string renderer;
+            public string meshAssetPath;
             public int edgeSamples;
             public int edgesAboveDouble;
             public float percentile95;
             public float maximum;
             public Vector3 worstRestLocal;
+            public float worstRestLengthMm;
+            public float worstPosedLengthMm;
+            public string worstVertexAWeights;
+            public string worstVertexBWeights;
         }
 
         [Serializable]
@@ -376,7 +381,13 @@ namespace Image2Outfit.Editor
             var rest = neutralHaoriVertices ?? throw new InvalidOperationException("Neutral bake is required");
             var triangles = renderer.sharedMesh.triangles;
             var ratios = new List<float>();
-            var record = new StretchRecord { pose = pose, renderer = renderer.name };
+            var record = new StretchRecord {
+                pose = pose,
+                renderer = renderer.name,
+                meshAssetPath = AssetDatabase.GetAssetPath(renderer.sharedMesh)
+            };
+            var worstA = -1;
+            var worstB = -1;
             for (var i = 0; i < triangles.Length; i += 3)
             {
                 for (var j = 0; j < 3; j++)
@@ -385,21 +396,42 @@ namespace Image2Outfit.Editor
                     var b = triangles[i + (j + 1) % 3];
                     var length = Vector3.Distance(rest[a], rest[b]);
                     if (length < 0.0001f) continue;
-                    var ratio = Vector3.Distance(posed[a], posed[b]) / length;
+                    var posedLength = Vector3.Distance(posed[a], posed[b]);
+                    var ratio = posedLength / length;
                     ratios.Add(ratio);
                     if (ratio > 2f) record.edgesAboveDouble++;
                     if (ratio > record.maximum)
                     {
                         record.maximum = ratio;
                         record.worstRestLocal = (rest[a] + rest[b]) * 0.5f;
+                        record.worstRestLengthMm = length * 1000f;
+                        record.worstPosedLengthMm = posedLength * 1000f;
+                        worstA = a;
+                        worstB = b;
                     }
                 }
             }
             ratios.Sort();
             record.edgeSamples = ratios.Count;
             if (ratios.Count > 0) record.percentile95 = ratios[Mathf.CeilToInt(ratios.Count * 0.95f) - 1];
+            if (worstA >= 0)
+            {
+                var weights = renderer.sharedMesh.boneWeights;
+                var bones = renderer.bones;
+                record.worstVertexAWeights = DescribeWeights(weights[worstA], bones);
+                record.worstVertexBWeights = DescribeWeights(weights[worstB], bones);
+            }
             Result.garmentStretch.Add(record);
             UnityEngine.Object.Destroy(baked);
+        }
+
+        private static string DescribeWeights(BoneWeight weight, Transform[] bones)
+        {
+            var indices = new[] { weight.boneIndex0, weight.boneIndex1, weight.boneIndex2, weight.boneIndex3 };
+            var values = new[] { weight.weight0, weight.weight1, weight.weight2, weight.weight3 };
+            return string.Join(", ", indices.Select((index, i) => (index, value: values[i]))
+                .Where(item => item.value > 0f)
+                .Select(item => $"{bones[item.index].name}={item.value:F4}"));
         }
 
         private static void Photograph(string pose)
