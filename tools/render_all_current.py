@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -175,7 +176,19 @@ def render_mesh_showcase(blender: str, job_path: Path, reports: Path) -> None:
     local_skin_report = (
         ROOT / ".image2outfit" / "products" / str(job["id"]) / "skin/skin-export-report.json"
     )
-    if mesh_preview.is_file() and not local_skin_report.is_file():
+    local_candidate = ROOT / ".image2outfit/products" / str(job["id"]) / "candidate/candidate-manifest.json"
+    candidate_current = False
+    if job.get("meshShowcaseSource") == "local-garment-roles" and local_candidate.is_file():
+        candidate = json.loads(local_candidate.read_text(encoding="utf-8"))
+        runtime_job = local_candidate.parent.parent / "job.json"
+        materialized = json.loads(runtime_job.read_text(encoding="utf-8")) if runtime_job.is_file() else {}
+        candidate_current = (
+            candidate.get("jobId") == job["id"]
+            and all(materialized.get(key) == value for key, value in job.items())
+            and runtime_job.is_file()
+            and candidate.get("inputHashes", {}).get("job") == hashlib.sha256(runtime_job.read_bytes()).hexdigest()
+        )
+    if mesh_preview.is_file() and not local_skin_report.is_file() and not candidate_current:
         try:
             existing = json.loads(mesh_preview.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -234,12 +247,24 @@ def render_one(
         if any((ROOT / ".image2outfit").glob(".pwb-*")):
             raise RuntimeError("cannot publish current previews during a PWB transaction")
         checkpoint_path = runtime / "pipeline-state.json"
-        checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
-        if (
-            checkpoint.get("status") != "EXECUTED"
-            or checkpoint.get("current_stage") != "finalize-candidate"
-            or "finalize-candidate" not in checkpoint.get("completed_stages", [])
-        ):
+        if job.get("meshShowcaseSource") == "local-garment-roles":
+            receipt = json.loads((runtime / "candidate/candidate-manifest.json").read_text(encoding="utf-8"))
+            runtime_job = runtime / "job.json"
+            materialized = json.loads(runtime_job.read_text(encoding="utf-8"))
+            completed = (
+                receipt.get("jobId") == product_id
+                and all(materialized.get(key) == value for key, value in job.items())
+                and receipt.get("inputHashes", {}).get("job") == hashlib.sha256(runtime_job.read_bytes()).hexdigest()
+                and receipt.get("releaseDecision") == "REVIEW_REQUIRED"
+            )
+        else:
+            checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            completed = (
+                checkpoint.get("status") == "EXECUTED"
+                and checkpoint.get("current_stage") == "finalize-candidate"
+                and "finalize-candidate" in checkpoint.get("completed_stages", [])
+            )
+        if not completed:
             raise RuntimeError("current preview reuse requires a completed product checkpoint")
 
     resolution = resolve(

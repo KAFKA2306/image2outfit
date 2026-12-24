@@ -37,8 +37,9 @@ def main():
         root / ".image2outfit/products" / job["id"] / "skin/skin-export-report.json"
     )
     build_report_path = root / job["productRoot"] / "Evidence/Build/product-build-report.json"
-    build_report = json.loads(build_report_path.read_text(encoding="utf-8"))
-    if build_report.get("productId") != job["id"]:
+    local_garment = job.get("meshShowcaseSource") == "local-garment-roles"
+    build_report = {} if local_garment else json.loads(build_report_path.read_text(encoding="utf-8"))
+    if not local_garment and build_report.get("productId") != job["id"]:
         raise ValueError("Mesh showcase build report belongs to another product")
     plastron_report = build_report.get("prototypeSurfaceMotifs", {}).get("plastron", {})
     design_uv_status = plastron_report.get("uvStatus")
@@ -53,12 +54,12 @@ def main():
         for o in bpy.context.scene.objects
         if o.type == "MESH"
         and o.get("prototypeRole")
-        in {"weighted-unfit-sewn-prototype", "unfitted-unweighted-sewn-pattern"}
+        in ({"garment"} if local_garment else {"weighted-unfit-sewn-prototype", "unfitted-unweighted-sewn-pattern"})
     ]
     out = root / job["productRoot"] / "Previews/Mesh"
     out.mkdir(parents=True, exist_ok=True)
     source_relative = source.relative_to(root).as_posix()
-    source_is_local_runtime = source_relative.startswith((".image2outfit/", "Assets/_Local/"))
+    source_is_local_runtime = local_garment or source_relative.startswith((".image2outfit/", "Assets/_Local/"))
     report = {
         "schemaVersion": 1,
         "productId": job["id"],

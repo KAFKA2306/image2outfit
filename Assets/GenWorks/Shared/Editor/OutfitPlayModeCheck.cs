@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -85,6 +86,11 @@ namespace Image2Outfit.Editor
             },
             new Pose
             {
+                name = "arms-back-bent",
+                muscles = { { "* Arm Down-Up", -0.5f }, { "* Arm Front-Back", 0.45f }, { "* Forearm Stretch", -0.8f } },
+            },
+            new Pose
+            {
                 name = "sit",
                 height = 0.62f,
                 muscles =
@@ -124,6 +130,8 @@ namespace Image2Outfit.Editor
             public string prefabAssetPath;
             public string integratedPrefabAssetPath;
             public string productRoot;
+            public string poseInspectionBodyRenderer;
+            public string fbxAssetPath;
         }
 
         [Serializable]
@@ -135,6 +143,24 @@ namespace Image2Outfit.Editor
             public int triangles;
             public List<string> errors = new List<string>();
             public List<string> images = new List<string>();
+            public List<string> inspectionImages = new List<string>();
+            public string candidateManifestSha256;
+            public string outfitFbxSha256;
+            public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
+        }
+
+        [Serializable]
+        private sealed class InspectionRecord
+        {
+            public string path;
+            public string sha256;
+        }
+
+        private static string FileHash(string path)
+        {
+            using (var sha = SHA256.Create())
+            using (var stream = File.OpenRead(path))
+                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
         }
 
         private static readonly Report Result = new Report();
@@ -142,6 +168,7 @@ namespace Image2Outfit.Editor
         private static string[] outfitRenderers;
         private static string output;
         private static string delivery;
+        private static string inspectionBody;
         private static int shot;
 
         static OutfitPlayModeCheck()
@@ -263,6 +290,16 @@ namespace Image2Outfit.Editor
         {
             var job = ReadJob();
             output = Path.GetFullPath($".image2outfit/products/{job.id}/reports/play-check");
+            inspectionBody = job.poseInspectionBodyRenderer;
+            if (!string.IsNullOrEmpty(inspectionBody))
+            {
+                // The candidate is created only after the technical checks. A later
+                // inspection binds to the finalized candidate manifest as well.
+                var candidatePath = Path.GetFullPath(
+                    $".image2outfit/products/{job.id}/candidate/candidate-manifest.json");
+                Result.candidateManifestSha256 = File.Exists(candidatePath) ? FileHash(candidatePath) : null;
+                Result.outfitFbxSha256 = FileHash(Path.GetFullPath(job.fbxAssetPath));
+            }
             Directory.CreateDirectory(output);
             delivery = job.productRoot + "/Previews/Poses";
             Directory.CreateDirectory(delivery);
@@ -339,15 +376,57 @@ namespace Image2Outfit.Editor
                 var name = $"{pose}_{view}.png";
                 var png = image.EncodeToPNG();
                 File.WriteAllBytes(Path.Combine(output, name), png);
-                if (view == "three-quarter")
+                if (view == "three-quarter" && pose != "arms-back-bent")
                     File.WriteAllBytes($"{delivery}/{pose}.png", png);
                 Result.images.Add(name);
                 UnityEngine.Object.Destroy(image);
+                if (!string.IsNullOrEmpty(inspectionBody) &&
+                    (pose == "arms-up" || pose == "arms-back" || pose == "arms-back-bent") &&
+                    (view == "front" || view == "left" || view == "back"))
+                    PhotographBodyMask(camera, target, pose, view);
             }
             RenderTexture.active = null;
             camera.targetTexture = null;
             target.Release();
             UnityEngine.Object.Destroy(camera.gameObject);
+        }
+
+        // Local inspection only. Red is the posed body and black is the garment.
+        private static void PhotographBodyMask(Camera camera, RenderTexture target, string pose, string view)
+        {
+            var renderers = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if (renderers.Count(r => r.name == inspectionBody) != 1)
+                throw new InvalidOperationException("Pose inspection body renderer must resolve exactly once: " + inspectionBody);
+            var shader = Shader.Find("Unlit/Color");
+            if (shader == null)
+                throw new InvalidOperationException("Unlit/Color is required for pose inspection");
+            var bodyMaterial = new Material(shader) { color = Color.red };
+            var otherMaterial = new Material(shader) { color = Color.black };
+            var originals = renderers.Select(r => r.sharedMaterials).ToArray();
+            var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            try
+            {
+                for (var i = 0; i < renderers.Length; i++)
+                    renderers[i].sharedMaterials = Enumerable.Repeat(
+                        renderers[i].name == inspectionBody ? bodyMaterial : otherMaterial, originals[i].Length).ToArray();
+                camera.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                image.Apply();
+                var name = $"{pose}_{view}_body-mask.png";
+                var path = Path.Combine(output, name);
+                File.WriteAllBytes(path, image.EncodeToPNG());
+                Result.inspectionImages.Add(name);
+                Result.inspectionImageHashes.Add(new InspectionRecord { path = name, sha256 = FileHash(path) });
+            }
+            finally
+            {
+                for (var i = 0; i < renderers.Length; i++)
+                    renderers[i].sharedMaterials = originals[i];
+                UnityEngine.Object.Destroy(image);
+                UnityEngine.Object.Destroy(bodyMaterial);
+                UnityEngine.Object.Destroy(otherMaterial);
+            }
         }
     }
 }

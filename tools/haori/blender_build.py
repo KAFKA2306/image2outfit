@@ -184,6 +184,8 @@ def ramp(t):
     return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
 
+sleeve_influence = F["sleeve_influence"]
+
 for i in range(n):
     sd = "L" if F["side"][i] > 0 else "R"
     base, half, full = W[i]
@@ -201,6 +203,9 @@ for i in range(n):
                 put(i, f"Haori_Skirt_{names[c]}_{k + 1}", sk * wc * lv[k])
     put(i, f"Haori_HalfArm_{sd}", half)
     el = 0.35 * ramp((abs(rest[i, 0]) - (P["sleeveOut"] - 0.045)) / 0.05) * full
+    # Keep the back of the cuff on the upper arm when the elbow bends.
+    if sleeve_influence[i] > 1e-5:
+        el *= 1 - 0.8 * sleeve_influence[i] * ramp((rest[i, 1] - 0.002) / 0.035)
     put(i, f"LowerArm_{sd}", el)
     put(i, f"UpperArm_{sd}", full - el)
 
@@ -463,6 +468,8 @@ for q in (A.out, A.previews, *map(os.path.dirname, (A.fbx_out, A.blend_out, A.te
     os.makedirs(q, exist_ok=True)
 set_pose(0)
 OUT = [haori, himo, top, shorts]
+for garment in OUT:
+    garment["prototypeRole"] = "garment"
 bpy.ops.object.select_all(action="DESELECT")
 for o in [*OUT, arm]:
     o.select_set(True)

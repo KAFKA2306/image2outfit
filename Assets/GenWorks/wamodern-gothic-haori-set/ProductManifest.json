@@ -3,7 +3,7 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Open knee-length haori with short slim sleeves and a two-tassel cord on the Shiroino body (multipose-drape-r1). The agent's direct visual inspection passes in Blender (standing, arms up) and in Unity play mode (neutral, arms up, arm cross, crouch, sit, prone, step, one arm, arms forward, arms back). Known defect: skin shows through the back of the sleeve when a strongly bent elbow is drawn far back. Not verified: the look inside the VRChat client (no VRChat SDK login on the build machine) and the owner's visual review.",
+  "statusNote": "Open knee-length haori with short slim sleeves and a two-tassel cord on the Shiroino body (multipose-drape-r5-clearance-fit). The fitted mesh measured zero vertices deeper than 1 mm inside the body at seven tested arm angles. Unity still images show continuous cuffs in the inspected raised-arm and bent-elbow poses. Motion between poses, the owner's visual review, VRChat runtime and customer release remain unverified.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
@@ -20,5 +20,12 @@
     "unity_import": "PASS",
     "unity_play_mode": "PASS",
     "vrchat_runtime_review": "NOT_RUN"
-  }
+  },
+  "currentRenderAttempt": {
+    "status": "PASS",
+    "stage": "preserve",
+    "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
+    "generatedAt": "2026-12-24T11:26:36.884516+00:00"
+  },
+  "blockers": []
 }

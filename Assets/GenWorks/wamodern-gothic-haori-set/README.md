@@ -23,8 +23,8 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 ## State
 
 - Numbers: `Evidence/drape-metrics.json` (0 vertices deeper than 1 mm inside the body in seven arm angles).
-- Known defect: skin shows through the back of the sleeve when a strongly bent elbow is drawn far back.
+- Unity body-mask photographs cover raised arms and a strongly bent elbow drawn back. The inspected sleeve cuffs remain continuous. Motion between poses is unverified.
 - Not verified: the look inside the VRChat client and the owner's visual review.
-- Next action: sign in to the VRChat SDK in this Unity project, then upload `Assets/UnityMCP_CAU/wamodern-gothic-haori.asset` with Continuous Avatar Uploader. A new avatar is created as private.
+- Next action: review the current candidate's appearance and pose evidence, then verify installation and movement in the VRChat client before release.
 - Earlier candidates that failed: `config/products/wamodern-gothic-haori-set/shiroino-v8` to `shiroino-v11`.
 - Rights: `config/products/wamodern-gothic-haori-set/license.json` (Shiroino body, CC0).

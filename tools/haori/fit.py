@@ -175,6 +175,17 @@ if __name__ == "__main__":
 
     reach = ease((st[:, 2] - (zu - a.reach_down)) / a.reach_down) * ease((np.abs(st[:, 0]) - 0.015) / 0.05)
     p, w, L = fit(X, ang, omega, S["quads"], side, fr, a.smooth, reach)
+    # Include sleeve following in the clearance solve so its geometry and
+    # exported skin weights describe the same deformation.
+    sleeve_influence = np.zeros(len(p))
+    sleeve_influence[np.unique(S["quads"][np.isin(S["panel"], (2, 3))])] = 1
+    for _ in range(12):
+        sleeve_influence -= 0.5 * (L @ sleeve_influence) / np.maximum(L.diagonal(), 1)
+    follow = 0.85 * sleeve_influence * ease((np.abs(p[:, 0]) - (pt["sideHalf"] - 0.045)) /
+                                            ((pt["sleeveOut"] - pt["sideHalf"]) * 0.7))
+    transfer = w[:, :2].sum(axis=1) * follow
+    w[:, :2] *= 1 - follow[:, None]
+    w[:, 2] += transfer
     p = clear_body(p, w, side, fr, L, a.body, a.gap, [-72.5, -55, -40, -20, 0, 20, 40, 60, 80, 100])
     Y, _ = skin(p, w, ang, side, fr)
     rep = {}
@@ -182,6 +193,6 @@ if __name__ == "__main__":
         d = np.linalg.norm(Y[j] - X[j], axis=1) * 1000
         rep[x] = {"mean_mm": round(float(d.mean()), 2), "p95_mm": round(float(np.percentile(d, 95)), 2)}
     print(rep)
-    np.savez(a.out, rest=p, weights=w, fracs=fr, side=side, angles=np.array(ang), shapes=Y, sim=X,
+    np.savez(a.out, rest=p, weights=w, sleeve_influence=sleeve_influence, fracs=fr, side=side, angles=np.array(ang), shapes=Y, sim=X,
              quads=S["quads"], uv=S["uv"], panel=S["panel"], qside=S["side"], himo=S["himo"], eri_grid=S["eri_grid"], start=S["start"])
     json.dump({"fracs": fr, "residual": {str(k): v for k, v in rep.items()}}, open(a.out.replace(".npz", ".json"), "w"), indent=1)
