@@ -2,20 +2,19 @@
   "schemaVersion": 1,
   "productId": "wamodern-gothic-haori-set",
   "profile": "panel-sewn",
-  "designRevision": "stage0-initial-spec",
+  "designRevision": "multipose-drape-r1",
   "panels": [
+    "haori_back",
     "haori_front_L",
     "haori_front_R",
-    "haori_back",
-    "haori_collar_L",
-    "haori_collar_R",
     "haori_sleeve_L",
     "haori_sleeve_R",
-    "inner_front",
-    "inner_back"
+    "haori_eri_band",
+    "inner_top",
+    "inner_shorts"
   ],
   "separateGeometry": [
-    "obidome_or_kumihimo_accent"
+    "himo_cord_and_two_tassels"
   ],
   "priorityFitZones": [
     "collar",
@@ -30,12 +29,15 @@
   "clothSimulation": {
     "applicability": "REQUIRED",
     "components": [
-      "haori_shell_panels",
-      "haori_sleeve_panels",
-      "shoulder_yoke_panels"
+      "haori_back",
+      "haori_front_L",
+      "haori_front_R",
+      "haori_sleeve_L",
+      "haori_sleeve_R",
+      "haori_eri_band"
     ],
-    "evidence": "config/products/wamodern-gothic-haori-set/shiroino-v11/metrics_v11.json",
-    "reason": "Blender cloth (40 frames, sewing springs) settles the sewn panels against the body in every candidate build (v8 record)."
+    "evidence": "Assets/GenWorks/wamodern-gothic-haori-set/Evidence/drape-metrics.json",
+    "reason": "The flat pattern is draped on the body with NVIDIA Warp (XPBD) through one continuous sweep of arm angles from -72 to 100 degrees; the rest shape and skin weights are then solved against all drapes at once (tools/haori/)."
   },
-  "releaseBoundary": "STAGE_0_ONLY — do not promote to Stage 2 until required views, poses, and Unity/VRChat runtime checks pass."
+  "releaseBoundary": "WORKING — do not promote to a customer release until all required poses, the owner's visual review and the in-client VRChat review pass."
 }

@@ -111,6 +111,17 @@ namespace Image2Outfit.Editor
             }
         }
 
+        /// <summary>
+        /// Mesh Settings applies the bounds relative to the avatar's root bone, which has unit scale. The outfit's own
+        /// root bone may carry the FBX unit scale (100), so convert or the garment is culled as a 1 cm box.
+        /// </summary>
+        internal static Bounds AvatarSpaceBounds(SkinnedMeshRenderer renderer)
+        {
+            var bounds = renderer.localBounds;
+            var scale = renderer.rootBone.lossyScale;
+            return new Bounds(Vector3.Scale(bounds.center, scale), Vector3.Scale(bounds.size, scale));
+        }
+
         private static bool ConfigurePrefab(string assetPath)
         {
             if (!IsGeneratedOutfitPrefab(assetPath))
@@ -295,8 +306,9 @@ namespace Image2Outfit.Editor
                 changed = true;
             }
 
-            var bounds = renderers[0].localBounds;
-            if (!settings.Bounds.Equals(bounds))
+            var bounds = AvatarSpaceBounds(renderers[0]);
+            // Approximate on purpose: an exact comparison rewrites prefabs for float rounding alone.
+            if (settings.Bounds.center != bounds.center || settings.Bounds.extents != bounds.extents)
             {
                 settings.Bounds = bounds;
                 changed = true;

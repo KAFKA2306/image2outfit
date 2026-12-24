@@ -3,21 +3,22 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Stage 1 haori on the Shiroino body. The latest candidate (v11, shiroino-v11 record) is NOT passing: knee-length closed shell with slim short sleeves; the garment reads as a sheath, not an open haori, and has no natural fall (no drape: the cloth settle diverged in v10 and was not repeated). Unity import has not been run.",
+  "statusNote": "Open knee-length haori with short slim sleeves and a two-tassel cord on the Shiroino body (multipose-drape-r1). The agent's direct visual inspection passes in Blender (standing, arms up) and in Unity play mode (neutral, arms up, arm cross, crouch, sit, prone, step, one arm, arms forward, arms back). Known defect: skin shows through the back of the sleeve when a strongly bent elbow is drawn far back. Not verified: the look inside the VRChat client (no VRChat SDK login on the build machine) and the owner's visual review.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
     "doNotRebuildFromZero": true,
-    "resumeFrom": "config/products/wamodern-gothic-haori-set/shiroino-v11/README.md",
+    "resumeFrom": "Assets/GenWorks/wamodern-gothic-haori-set/README.md",
     "buildScript": "tools/build_wamodern_haori_shiroino.py"
   },
   "technicalGates": {
     "blender_build": "PASS",
     "unbound_vertices_zero": "PASS",
     "sleeve_surrounds_arm": "PASS",
-    "arms_up_visual_review": "FAIL",
-    "penetration_review": "NOT_RUN",
-    "unity_import": "NOT_RUN",
+    "arms_up_visual_review": "PASS",
+    "penetration_review": "UNVERIFIED",
+    "unity_import": "PASS",
+    "unity_play_mode": "PASS",
     "vrchat_runtime_review": "NOT_RUN"
   }
 }
