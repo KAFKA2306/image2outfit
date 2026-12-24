@@ -25,35 +25,256 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-24T14:58:03.631636+00:00"
+    "generatedAt": "2026-12-24T16:56:53.728952+00:00"
   },
   "poseDeformation": {
     "buildRevision": "multipose-drape-r9-front-weighted-hip",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
     "outfitFbxSha256": "ff4174532da15e3ae7e8476bcc93ce36174b81b4b8a4238930106ab0e275cd0e",
     "candidateManifestSha256": "1a9ca5690ed4ac18100d3e0348af744eacdbfbbd27279e2b410932fd4144ee18",
-    "reportSha256": "1392c9cd2f565f40d9d282b45a223aba7dda991d9cb1d091f0721ae2892ed587",
+    "reportSha256": "ff327590031ea625dd945a214e763999eabd5d8f0cdd899a64d685b6bd518385",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
-    "worstArmsUpEdgeMm": { "neutral": 1.942074, "posed": 27.775572 },
+    "worstArmsUpEdgeMm": {
+      "neutral": 1.9420740604400635,
+      "posed": 27.775571823120117
+    },
     "edgeSamplesPerPose": 99336,
     "poses": {
-      "crouch": {
-        "percentile95": 1.204536,
-        "maximum": 2.058157,
-        "edgesAboveDouble": 48
-      },
-      "sit": {
-        "percentile95": 1.171393,
-        "maximum": 2.014642,
-        "edgesAboveDouble": 6
+      "neutral": {
+        "percentile95": 1.0,
+        "maximum": 1.0,
+        "edgesAboveDouble": 0
       },
       "arms-up": {
-        "percentile95": 1.411986,
-        "maximum": 14.302015,
+        "percentile95": 1.411986231803894,
+        "maximum": 14.30201530456543,
         "edgesAboveDouble": 2746
+      },
+      "step": {
+        "percentile95": 1.0209112167358398,
+        "maximum": 1.2455556392669678,
+        "edgesAboveDouble": 0
+      },
+      "one-arm": {
+        "percentile95": 1.1286894083023071,
+        "maximum": 10.586710929870605,
+        "edgesAboveDouble": 1376
+      },
+      "arm-cross": {
+        "percentile95": 1.1463335752487183,
+        "maximum": 7.8819193840026855,
+        "edgesAboveDouble": 670
+      },
+      "arms-forward": {
+        "percentile95": 1.1780202388763428,
+        "maximum": 7.9172821044921875,
+        "edgesAboveDouble": 1262
+      },
+      "arms-back": {
+        "percentile95": 1.0794429779052734,
+        "maximum": 5.187978267669678,
+        "edgesAboveDouble": 184
+      },
+      "arms-back-bent": {
+        "percentile95": 1.1058329343795776,
+        "maximum": 5.188052177429199,
+        "edgesAboveDouble": 184
+      },
+      "sit": {
+        "percentile95": 1.1713926792144775,
+        "maximum": 2.014641761779785,
+        "edgesAboveDouble": 6
+      },
+      "crouch": {
+        "percentile95": 1.2045358419418335,
+        "maximum": 2.058156728744507,
+        "edgesAboveDouble": 48
+      },
+      "prone": {
+        "percentile95": 1.256822943687439,
+        "maximum": 9.609885215759277,
+        "edgesAboveDouble": 1886
       }
-    }
+    },
+    "halfArmMotion": [
+      {
+        "pose": "neutral",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 0.0,
+        "helperAngleDegrees": 0.0,
+        "expectedHalfAngleErrorDegrees": 0.0
+      },
+      {
+        "pose": "neutral",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 0.0,
+        "helperAngleDegrees": 0.0,
+        "expectedHalfAngleErrorDegrees": 0.0
+      },
+      {
+        "pose": "arms-up",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 144.99998474121094,
+        "helperAngleDegrees": 73.01573181152344,
+        "expectedHalfAngleErrorDegrees": 0.5157394409179688
+      },
+      {
+        "pose": "arms-up",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 144.99998474121094,
+        "helperAngleDegrees": 73.0157470703125,
+        "expectedHalfAngleErrorDegrees": 0.5157546997070312
+      },
+      {
+        "pose": "step",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 0.0,
+        "helperAngleDegrees": 0.0,
+        "expectedHalfAngleErrorDegrees": 0.0
+      },
+      {
+        "pose": "step",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 0.0,
+        "helperAngleDegrees": 0.0,
+        "expectedHalfAngleErrorDegrees": 0.0
+      },
+      {
+        "pose": "one-arm",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 144.99998474121094,
+        "helperAngleDegrees": 73.01573181152344,
+        "expectedHalfAngleErrorDegrees": 0.5157394409179688
+      },
+      {
+        "pose": "one-arm",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 0.0,
+        "helperAngleDegrees": 0.0,
+        "expectedHalfAngleErrorDegrees": 0.0
+      },
+      {
+        "pose": "arm-cross",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 62.68703842163086,
+        "helperAngleDegrees": 33.83835220336914,
+        "expectedHalfAngleErrorDegrees": 2.494832992553711
+      },
+      {
+        "pose": "arm-cross",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 62.68705368041992,
+        "helperAngleDegrees": 33.838375091552734,
+        "expectedHalfAngleErrorDegrees": 2.4948482513427734
+      },
+      {
+        "pose": "arms-forward",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 76.10873413085938,
+        "helperAngleDegrees": 40.53070831298828,
+        "expectedHalfAngleErrorDegrees": 2.4763412475585938
+      },
+      {
+        "pose": "arms-forward",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 76.10873413085938,
+        "helperAngleDegrees": 40.53070831298828,
+        "expectedHalfAngleErrorDegrees": 2.4763412475585938
+      },
+      {
+        "pose": "arms-back",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 46.0008544921875,
+        "helperAngleDegrees": 24.04659080505371,
+        "expectedHalfAngleErrorDegrees": 1.046163558959961
+      },
+      {
+        "pose": "arms-back",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 46.0008544921875,
+        "helperAngleDegrees": 24.04659080505371,
+        "expectedHalfAngleErrorDegrees": 1.046163558959961
+      },
+      {
+        "pose": "arms-back-bent",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 46.0008544921875,
+        "helperAngleDegrees": 24.04659080505371,
+        "expectedHalfAngleErrorDegrees": 1.046163558959961
+      },
+      {
+        "pose": "arms-back-bent",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 46.0008544921875,
+        "helperAngleDegrees": 24.04659080505371,
+        "expectedHalfAngleErrorDegrees": 1.046163558959961
+      },
+      {
+        "pose": "sit",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 8.99986457824707,
+        "helperAngleDegrees": 4.544039249420166,
+        "expectedHalfAngleErrorDegrees": 0.04410696029663086
+      },
+      {
+        "pose": "sit",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 9.000125885009766,
+        "helperAngleDegrees": 4.543867111206055,
+        "expectedHalfAngleErrorDegrees": 0.043804168701171875
+      },
+      {
+        "pose": "crouch",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 8.99986457824707,
+        "helperAngleDegrees": 4.543867111206055,
+        "expectedHalfAngleErrorDegrees": 0.04393482208251953
+      },
+      {
+        "pose": "crouch",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 9.000125885009766,
+        "helperAngleDegrees": 4.544039249420166,
+        "expectedHalfAngleErrorDegrees": 0.0439763069152832
+      },
+      {
+        "pose": "prone",
+        "side": "L",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 104.99998474121094,
+        "helperAngleDegrees": 52.90322494506836,
+        "expectedHalfAngleErrorDegrees": 0.4032325744628906
+      },
+      {
+        "pose": "prone",
+        "side": "R",
+        "status": "MEASURED",
+        "sourceAngleDegrees": 104.99998474121094,
+        "helperAngleDegrees": 52.903236389160156,
+        "expectedHalfAngleErrorDegrees": 0.4032440185546875
+      }
+    ]
   },
   "blockers": [
     "Compare the imported garment and NDMF-generated shoulder weights and verify the half-arm constraint during motion.",

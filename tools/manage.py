@@ -23,6 +23,7 @@ import runtime_paths  # noqa: E402
 import avatar_workflow  # noqa: E402
 import batch_execution  # noqa: E402
 import technical_candidate  # noqa: E402
+import product_manifest_state  # noqa: E402
 
 AUDITS = {
     "toolchain": "audit_toolchain.py",
@@ -85,6 +86,22 @@ def _play_check(product_id: str) -> int:
         job = method_selection.read_json(job_path)
         reports = runtime_paths.for_job(ROOT, job).reports
         result = technical_candidate.run_play_check(job_path, reports)
+        # Only a standalone successful replay of the existing checkpoint may
+        # refresh its diagnostics. Candidate transactions retain their own state.
+        manifest_path = ROOT / job["productManifestPath"]
+        manifest = product_manifest_state.read_json(manifest_path)
+        if result["passed"] and manifest.get("poseDeformation", {}).get(
+            "buildRevision"
+        ) == job.get("buildRevision") and job.get("buildRevision"):
+            runtime_job_path = reports.parent / "job.json"
+            runtime_job = product_manifest_state.read_json(runtime_job_path)
+            if not all(runtime_job.get(key) == value for key, value in job.items()):
+                raise ValueError("play check runtime job differs from the canonical job")
+            product_manifest_state.record_pose_deformation(
+                manifest_path, runtime_job, reports / "play-check/play-check.json",
+                reports.parent / "candidate/candidate-manifest.json", runtime_job_path,
+                product_manifest_state.digest(manifest_path), root=ROOT,
+            )
     except (OSError, ValueError, json.JSONDecodeError, RuntimeError) as exc:
         print(f"image2outfit play-check: {exc}", file=sys.stderr)
         return 1

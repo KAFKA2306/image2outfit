@@ -148,6 +148,18 @@ namespace Image2Outfit.Editor
             public string outfitFbxSha256;
             public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
+            public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
+        }
+
+        [Serializable]
+        private sealed class HalfArmMotionRecord
+        {
+            public string pose;
+            public string side;
+            public string status;
+            public float sourceAngleDegrees;
+            public float helperAngleDegrees;
+            public float expectedHalfAngleErrorDegrees;
         }
 
         [Serializable]
@@ -188,6 +200,8 @@ namespace Image2Outfit.Editor
         private static string delivery;
         private static string inspectionBody;
         private static Vector3[] neutralHaoriVertices;
+        private static readonly Dictionary<string, Quaternion> neutralArmRotations =
+            new Dictionary<string, Quaternion>();
         private static int shot;
 
         static OutfitPlayModeCheck()
@@ -352,6 +366,8 @@ namespace Image2Outfit.Editor
         /// <summary>Vertices outside the culling bounds make the garment vanish at some camera angles.</summary>
         private static void CheckBounds(string pose)
         {
+            if (!string.IsNullOrEmpty(inspectionBody))
+                MeasureHalfArmMotion(pose);
             foreach (var renderer in Outfit())
             {
                 var mesh = new Mesh();
@@ -365,6 +381,39 @@ namespace Image2Outfit.Editor
                 UnityEngine.Object.Destroy(mesh);
                 if (!string.IsNullOrEmpty(inspectionBody) && renderer.name == "Haori")
                     MeasureStretch(renderer, pose);
+            }
+        }
+
+        // Inspect the actual baked avatar's helper motion. A static helper can
+        // make a fitted half-arm skin stretch even when its weights are smooth.
+        private static void MeasureHalfArmMotion(string pose)
+        {
+            var animator = avatar.GetComponent<Animator>();
+            foreach (var side in new[] { "L", "R" })
+            {
+                var source = animator.GetBoneTransform(side == "L"
+                    ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                var helper = Outfit().SelectMany(renderer => renderer.bones)
+                    .FirstOrDefault(bone => bone != null && bone.name.StartsWith("Haori_HalfArm_" + side, StringComparison.Ordinal));
+                var record = new HalfArmMotionRecord { pose = pose, side = side, status = "MISSING_BONE" };
+                if (source != null && helper != null)
+                {
+                    if (pose == "neutral")
+                    {
+                        neutralArmRotations[side + "_source"] = source.localRotation;
+                        neutralArmRotations[side + "_helper"] = helper.localRotation;
+                    }
+                    if (neutralArmRotations.TryGetValue(side + "_source", out var sourceRest) &&
+                        neutralArmRotations.TryGetValue(side + "_helper", out var helperRest))
+                    {
+                        record.status = "MEASURED";
+                        record.sourceAngleDegrees = Quaternion.Angle(sourceRest, source.localRotation);
+                        record.helperAngleDegrees = Quaternion.Angle(helperRest, helper.localRotation);
+                        record.expectedHalfAngleErrorDegrees =
+                            Mathf.Abs(record.helperAngleDegrees - 0.5f * record.sourceAngleDegrees);
+                    }
+                }
+                Result.halfArmMotion.Add(record);
             }
         }
 

@@ -14,6 +14,68 @@ from contract_io import digest, read_json, relative, repo_path, write_json
 import production_contract
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def record_pose_deformation(
+    manifest_path: Path, job: dict[str, Any], report_path: Path,
+    candidate_path: Path, job_path: Path, expected_manifest_sha256: str, *, root: Path = ROOT,
+) -> dict[str, Any]:
+    """Record measured pose diagnostics without changing any quality or release gate."""
+    root = root.resolve()
+    manifest_path = manifest_path.resolve()
+    if digest(manifest_path) != expected_manifest_sha256:
+        raise ValueError("pose diagnostic update is stale")
+    current = read_json(manifest_path)
+    prior = current.get("poseDeformation", {})
+    report = read_json(report_path)
+    candidate = read_json(candidate_path)
+    if (
+        candidate.get("jobId") != job.get("id")
+        or read_json(job_path) != job
+        or candidate.get("inputHashes", {}).get("job") != digest(job_path)
+        or report.get("candidateManifestSha256") != digest(candidate_path)
+        or report.get("outfitFbxSha256") != digest(repo_path(root, job["fbxAssetPath"]))
+        or report.get("passed") is not True
+        or prior.get("buildRevision") != job.get("buildRevision")
+    ):
+        raise ValueError("pose diagnostic identity or execution mismatch")
+    stretches = report.get("garmentStretch", [])
+    poses = {p["pose"]: {
+        "percentile95": p["percentile95"], "maximum": p["maximum"],
+        "edgesAboveDouble": p["edgesAboveDouble"],
+    } for p in stretches}
+    if not {"neutral", "arms-up", "crouch", "sit"} <= poses.keys():
+        raise ValueError("pose diagnostic is incomplete")
+    arms_up = next(p for p in stretches if p["pose"] == "arms-up")
+    updated = copy.deepcopy(current)
+    updated["poseDeformation"] = {
+        "buildRevision": job["buildRevision"],
+        "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
+        "outfitFbxSha256": report["outfitFbxSha256"],
+        "candidateManifestSha256": report["candidateManifestSha256"],
+        "reportSha256": digest(report_path),
+        "renderer": arms_up["renderer"],
+        "runtimeMeshOrigin": "NDMF generated avatar",
+        "worstArmsUpEdgeMm": {
+            "neutral": arms_up["worstRestLengthMm"],
+            "posed": arms_up["worstPosedLengthMm"],
+        },
+        "edgeSamplesPerPose": arms_up["edgeSamples"],
+        "poses": poses,
+        "halfArmMotion": report.get("halfArmMotion", []),
+    }
+    errors = _validate_workflow_handoff(updated, job, root)
+    if errors:
+        raise ValueError("invalid pose diagnostic checkpoint: " + "; ".join(errors))
+    staged = manifest_path.with_name(f".ProductManifest.pose-{uuid.uuid4().hex}.tmp")
+    try:
+        write_json(staged, updated)
+        if digest(manifest_path) != expected_manifest_sha256:
+            raise ValueError("pose diagnostic update became stale")
+        os.replace(staged, manifest_path)
+    finally:
+        staged.unlink(missing_ok=True)
+    return read_json(manifest_path)
 UNITY_GATE_NAMES = (
     "unityImport",
     "prefabSerialized",
