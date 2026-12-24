@@ -142,6 +142,17 @@ def ramp(t):
     return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
 
+# Keep the shoulder's torso contribution on two bones. Otherwise the four
+# influence export can switch between chest, spine and opposite shoulder
+# across adjacent vertices, even when the fitted weights are continuous.
+shoulder_mix = ramp((rest[:, 2] - 0.88) / 0.06)
+for col, keep in ((0, 0), (1, 0),
+                  (3, ramp((rest[:, 0] - 0.005) / 0.055)),
+                  (4, ramp((-rest[:, 0] - 0.005) / 0.055))):
+    removed = B[:, col] * shoulder_mix * (1 - keep)
+    B[:, col] -= removed
+    B[:, 2] += removed
+
 sleeve_influence = F["sleeve_influence"]
 
 for i in range(n):

@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def record_pose_deformation(
     manifest_path: Path, job: dict[str, Any], report_path: Path,
-    candidate_path: Path, job_path: Path, expected_manifest_sha256: str, *, root: Path = ROOT,
+    candidate_path: Path, job_path: Path, expected_manifest_sha256: str, *,
+    root: Path = ROOT, promote_from_revision: str | None = None,
 ) -> dict[str, Any]:
     """Record measured pose diagnostics without changing any quality or release gate."""
     root = root.resolve()
@@ -29,6 +30,10 @@ def record_pose_deformation(
     prior = current.get("poseDeformation", {})
     report = read_json(report_path)
     candidate = read_json(candidate_path)
+    canonical_job = read_json(root / "config/products" / str(job["id"]) / "job.json")
+    if not all(job.get(key) == value for key, value in canonical_job.items()):
+        raise ValueError("pose diagnostic canonical job mismatch")
+    expected_revision = promote_from_revision or job.get("buildRevision")
     if (
         candidate.get("jobId") != job.get("id")
         or read_json(job_path) != job
@@ -36,7 +41,11 @@ def record_pose_deformation(
         or report.get("candidateManifestSha256") != digest(candidate_path)
         or report.get("outfitFbxSha256") != digest(repo_path(root, job["fbxAssetPath"]))
         or report.get("passed") is not True
-        or prior.get("buildRevision") != job.get("buildRevision")
+        or prior.get("buildRevision") != expected_revision
+        or (promote_from_revision is not None and (
+            current.get("status") != "WORKING"
+            or candidate.get("releaseDecision") != "REVIEW_REQUIRED"
+        ))
     ):
         raise ValueError("pose diagnostic identity or execution mismatch")
     stretches = report.get("garmentStretch", [])
@@ -64,6 +73,16 @@ def record_pose_deformation(
         "poses": poses,
         "halfArmMotion": report.get("halfArmMotion", []),
     }
+    if promote_from_revision is not None:
+        updated["statusNote"] = (
+            f"Working candidate {job['buildRevision']}. Raised-arm edges above double "
+            f"relative to neutral: {arms_up['edgesAboveDouble']} of {arms_up['edgeSamples']}. "
+            "Visual acceptance, penetration review, VRChat runtime and release remain unverified."
+        )
+        updated["blockers"] = [
+            "Inspect the remaining shoulder stretch and underarm folds during motion.",
+            "Owner visual approval, pose penetration review and VRChat runtime verification remain outstanding.",
+        ]
     errors = _validate_workflow_handoff(updated, job, root)
     if errors:
         raise ValueError("invalid pose diagnostic checkpoint: " + "; ".join(errors))

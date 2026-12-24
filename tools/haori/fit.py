@@ -133,7 +133,7 @@ def clear_body(p, w, side, fracs, L, body_npz, gap, angles, iters=60):
         for j, m in enumerate(ms):
             # Raised arms fold the shoulder into itself; clearing those hidden folds fully would
             # puff the standing shoulder, so the required gap fades out above 40 degrees.
-            g = gap * float(np.interp(angles[j], [40, 90], [1.0, 0.1]))
+            g = gap * float(np.interp(angles[j], [40, 90], [1.0, 0.25]))
             wp.launch(query, len(p), [m.id, wp.array(Y[j], dtype=wp.vec3), out, g])
             c = np.linalg.solve(R[j] + 1e-3 * np.eye(3), out.numpy().astype(float)[..., None])[..., 0]
             length = np.linalg.norm(c, axis=1)

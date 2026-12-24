@@ -24,9 +24,9 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 - The current build uses continuous hip and upper-leg weights for the lower haori. The tassels retain their PhysBones.
 - `Evidence/drape-metrics.json` records body clearance at seven arm angles. This does not establish clearance in every pose.
-- The Unity pose check records edge stretch against the neutral bake. Crouch and sit have much less stretching in the lower haori. Raised-arm stills show continuous seams, but one short runtime edge stretches from 1.94 mm to 27.78 mm.
+- The Unity pose check records edge stretch against the neutral bake. The current refit reduces the number of edges stretching above twice their neutral length from 2,746 to 2,382 in the raised-arm pose and from 670 to 160 when crossing the arms. The raised-arm 95th percentile increased from 1.41 to 1.44, and the maximum remains 14.53. Crouch and sit retain low skirt stretch.
 - The candidate remains WORKING. Owner appearance approval, complete penetration review, VRChat runtime verification and release are outstanding.
 - The baked half-arm helper turns approximately 73° for a 145° upper-arm rotation in the raised-arm pose. The pose check records both sides and the angle error for each pose. This measurement does not establish motion or appearance acceptance.
-- Next action: reduce the weight discontinuity at the right shoulder identified by the pose check, then compare the full pose set and inspect the worn renders.
+- Next action: inspect the right shoulder's highest-stretch edge and the underarm fold through motion. Separate the apparent forearm/thigh overlap in the crouch render from garment penetration before changing the cloth.
 - Earlier candidates that failed: `config/products/wamodern-gothic-haori-set/shiroino-v8` to `shiroino-v11`.
 - Rights: `config/products/wamodern-gothic-haori-set/license.json` (Shiroino body, CC0).

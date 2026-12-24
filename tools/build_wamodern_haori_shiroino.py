@@ -68,7 +68,7 @@ def main() -> None:
               "-P", STAGES / "blender_body.py", "--", BODY_FBX, body)
         stage(py, STAGES / "sim.py", "--body", body, "--pattern", pattern, "--fabric", fabric, "--out", sim)
         stamp.write_text(key)
-    stage(py, STAGES / "fit.py", "--sim", sim, "--body", body, "--pattern", pattern, "--smooth", "0.8", "--out", fit)
+    stage(py, STAGES / "fit.py", "--sim", sim, "--body", body, "--pattern", pattern, "--smooth", "6.4", "--out", fit)
     stage(py, STAGES / "texture.py", pattern, tex)
 
     product = ROOT / job["productRoot"]

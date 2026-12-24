@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
@@ -16,6 +17,52 @@ import production_contract  # noqa: E402
 
 
 class ProductManifestStateTest(unittest.TestCase):
+    def test_pose_checkpoint_requires_matching_candidate_and_preserves_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest_path, job, _ = self._fixture(root)
+            job["fbxAssetPath"] = "outfit.fbx"
+            (root / "outfit.fbx").write_bytes(b"garment")
+            job_path = root / "config/products/demo/job.json"
+            job_path.write_text(json.dumps(job), encoding="utf-8")
+            manifest = state.read_json(manifest_path)
+            manifest.update(status="WORKING", poseDeformation={"buildRevision": "r6"})
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            candidate = root / "candidate.json"
+            candidate.write_text(json.dumps({
+                "jobId": "demo", "releaseDecision": "REVIEW_REQUIRED",
+                "inputHashes": {"job": state.digest(job_path)},
+            }), encoding="utf-8")
+            report = root / "play.json"
+            poses = [{
+                "pose": pose, "renderer": "Haori", "percentile95": 1.2,
+                "maximum": 2.0, "edgesAboveDouble": 1, "edgeSamples": 10,
+                "worstRestLengthMm": 1.0, "worstPosedLengthMm": 2.0,
+            } for pose in ("neutral", "arms-up", "crouch", "sit")]
+            evidence = {
+                "passed": True, "candidateManifestSha256": "stale",
+                "outfitFbxSha256": state.digest(root / "outfit.fbx"),
+                "garmentStretch": poses,
+            }
+            report.write_text(json.dumps(evidence), encoding="utf-8")
+            before = manifest_path.read_bytes()
+            with self.assertRaisesRegex(ValueError, "identity or execution mismatch"):
+                state.record_pose_deformation(
+                    manifest_path, job, report, candidate, job_path,
+                    state.digest(manifest_path), root=root, promote_from_revision="r6",
+                )
+            self.assertEqual(manifest_path.read_bytes(), before)
+            evidence["candidateManifestSha256"] = state.digest(candidate)
+            report.write_text(json.dumps(evidence), encoding="utf-8")
+            with patch.object(state, "_validate_workflow_handoff", return_value=[]):
+                result = state.record_pose_deformation(
+                    manifest_path, job, report, candidate, job_path,
+                    state.digest(manifest_path), root=root, promote_from_revision="r6",
+                )
+            self.assertEqual(result["technicalGates"], manifest["technicalGates"])
+            self.assertEqual(result["poseDeformation"]["buildRevision"], "r7")
+            self.assertEqual(result["poseDeformation"]["reportSha256"], state.digest(report))
+
     def _fixture(self, root: Path) -> tuple[Path, dict, dict]:
         job = {
             "id": "demo",
