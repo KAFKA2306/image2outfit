@@ -63,6 +63,7 @@ def main():
     report = {
         "schemaVersion": 1,
         "productId": job["id"],
+        "buildRevision": job.get("buildRevision"),
         # Preserve content identity without publishing the machine-local runtime path.
         "sourcePath": None if source_is_local_runtime else source_relative,
         "sourceSha256": digest(source),

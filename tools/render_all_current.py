@@ -276,6 +276,25 @@ def render_one(
     )
     env_map = dict(resolution.environment)
     skip_reason = resolution.reason
+    # The published drawings are the only distributable evidence for a local-only
+    # garment source. A clean Pages checkout cannot reproduce its GPU/body build.
+    mesh_report = ROOT / str(job["productRoot"]) / "Previews/Mesh/mesh-showcase.json"
+    local_candidate = ROOT / ".image2outfit/products" / product_id / "candidate/candidate-manifest.json"
+    if job.get("meshShowcaseSource") == "local-garment-roles" and not local_candidate.is_file() and mesh_report.is_file():
+        mesh = json.loads(mesh_report.read_text(encoding="utf-8"))
+        if (
+            mesh.get("productId") != product_id
+            or mesh.get("buildRevision") != job.get("buildRevision")
+            or mesh.get("sourceAvailability") != "LOCAL_ONLY_NOT_DISTRIBUTED"
+            or mesh.get("status") != "GENERATED_UNVERIFIED"
+            or not mesh.get("records")
+            or any(not (ROOT / record["path"]).is_file()
+                   or hashlib.sha256((ROOT / record["path"]).read_bytes()).hexdigest() != record["sha256"]
+                   for record in mesh["records"])
+        ):
+            raise RuntimeError(f"{product_id}: published local-only mesh evidence is stale")
+        env_map["SKIP_PRODUCT_BUILD"] = "true"
+        skip_reason = "verified-local-only-preview-evidence"
     if reuse_current:
         env_map["SKIP_PRODUCT_BUILD"] = "true"
         skip_reason = "explicit-current-preview-reuse"
