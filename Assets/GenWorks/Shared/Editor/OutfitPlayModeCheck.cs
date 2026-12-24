@@ -147,6 +147,19 @@ namespace Image2Outfit.Editor
             public string candidateManifestSha256;
             public string outfitFbxSha256;
             public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
+            public List<StretchRecord> garmentStretch = new List<StretchRecord>();
+        }
+
+        [Serializable]
+        private sealed class StretchRecord
+        {
+            public string pose;
+            public string renderer;
+            public int edgeSamples;
+            public int edgesAboveDouble;
+            public float percentile95;
+            public float maximum;
+            public Vector3 worstRestLocal;
         }
 
         [Serializable]
@@ -169,6 +182,7 @@ namespace Image2Outfit.Editor
         private static string output;
         private static string delivery;
         private static string inspectionBody;
+        private static Vector3[] neutralHaoriVertices;
         private static int shot;
 
         static OutfitPlayModeCheck()
@@ -344,7 +358,48 @@ namespace Image2Outfit.Editor
                 if (outside > 0)
                     Result.errors.Add($"{pose}: {renderer.name} has {outside} vertices outside its culling bounds");
                 UnityEngine.Object.Destroy(mesh);
+                if (!string.IsNullOrEmpty(inspectionBody) && renderer.name == "Haori")
+                    MeasureStretch(renderer, pose);
             }
+        }
+
+        // Diagnostic edge lengths in mesh-local space, using the live baked pose.
+        // This does not establish visual acceptance or a release gate.
+        private static void MeasureStretch(SkinnedMeshRenderer renderer, string pose)
+        {
+            var baked = new Mesh();
+            renderer.BakeMesh(baked);
+            var posed = baked.vertices;
+            // Imported FBX coordinates can use different units from BakeMesh.
+            // Compare two baked poses in the same coordinate system.
+            if (pose == "neutral") neutralHaoriVertices = posed;
+            var rest = neutralHaoriVertices ?? throw new InvalidOperationException("Neutral bake is required");
+            var triangles = renderer.sharedMesh.triangles;
+            var ratios = new List<float>();
+            var record = new StretchRecord { pose = pose, renderer = renderer.name };
+            for (var i = 0; i < triangles.Length; i += 3)
+            {
+                for (var j = 0; j < 3; j++)
+                {
+                    var a = triangles[i + j];
+                    var b = triangles[i + (j + 1) % 3];
+                    var length = Vector3.Distance(rest[a], rest[b]);
+                    if (length < 0.0001f) continue;
+                    var ratio = Vector3.Distance(posed[a], posed[b]) / length;
+                    ratios.Add(ratio);
+                    if (ratio > 2f) record.edgesAboveDouble++;
+                    if (ratio > record.maximum)
+                    {
+                        record.maximum = ratio;
+                        record.worstRestLocal = (rest[a] + rest[b]) * 0.5f;
+                    }
+                }
+            }
+            ratios.Sort();
+            record.edgeSamples = ratios.Count;
+            if (ratios.Count > 0) record.percentile95 = ratios[Mathf.CeilToInt(ratios.Count * 0.95f) - 1];
+            Result.garmentStretch.Add(record);
+            UnityEngine.Object.Destroy(baked);
         }
 
         private static void Photograph(string pose)
@@ -381,8 +436,9 @@ namespace Image2Outfit.Editor
                 Result.images.Add(name);
                 UnityEngine.Object.Destroy(image);
                 if (!string.IsNullOrEmpty(inspectionBody) &&
-                    (pose == "arms-up" || pose == "arms-back" || pose == "arms-back-bent") &&
-                    (view == "front" || view == "left" || view == "back"))
+                    (pose == "arms-up" || pose == "arms-back" || pose == "arms-back-bent" ||
+                     pose == "crouch" || pose == "sit" || pose == "prone") &&
+                    (view == "front" || view == "left" || view == "back" || view == "three-quarter"))
                     PhotographBodyMask(camera, target, pose, view);
             }
             RenderTexture.active = null;

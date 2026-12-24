@@ -13,8 +13,8 @@ Open, knee-length haori with short slim sleeves and a cord with two tassels, on 
 1. `pattern/haori_flat_pattern.json` in `config/products/wamodern-gothic-haori-set/` is a flat haori cut: back, two fronts, two sleeves and one collar band. `pattern/fabric.json` holds the cloth.
 2. `tools/haori/sim.py` drapes that flat cloth on the body while the arms move from hanging (-72 degrees) to raised (100 degrees).
 3. `tools/haori/fit.py` solves one rest shape and one set of skin weights that match every one of those drapes. A helper bone turns half as far as the upper arm, so the armpit folds instead of standing up as a board.
-4. `tools/haori/blender_build.py` adds the cord, the inner wear, the hem bones, the texture and the previews.
-5. `config/products/wamodern-gothic-haori-set/unity-setup.json` declares the material, the half-turn constraint, the PhysBones and the leg colliders.
+4. `tools/haori/blender_build.py` adds the cord, inner wear, texture and previews. The lower haori uses continuous hip and upper-leg weights.
+5. `config/products/wamodern-gothic-haori-set/unity-setup.json` declares the material, the half-turn constraint, the tassel PhysBones and the leg colliders.
 
 ## Reuse the pattern
 
@@ -22,9 +22,10 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
-- Numbers: `Evidence/drape-metrics.json` (0 vertices deeper than 1 mm inside the body in seven arm angles).
-- Unity body-mask photographs cover raised arms and a strongly bent elbow drawn back. The inspected sleeve cuffs remain continuous. Motion between poses is unverified.
-- Not verified: the look inside the VRChat client and the owner's visual review.
-- Next action: review the current candidate's appearance and pose evidence, then verify installation and movement in the VRChat client before release.
+- The current build uses continuous hip and upper-leg weights for the lower haori. The tassels retain their PhysBones.
+- `Evidence/drape-metrics.json` records body clearance at seven arm angles. This does not establish clearance in every pose.
+- The Unity pose check records edge stretch against the neutral bake. Crouch and sit have much less stretching in the lower haori. Raised-arm shoulder edges still require inspection.
+- The candidate remains WORKING. Owner appearance approval, complete penetration review, VRChat runtime verification and release are outstanding.
+- Next action: inspect the worst raised-arm shoulder edges, adjust the deformation if needed, then recapture and review the full pose set.
 - Earlier candidates that failed: `config/products/wamodern-gothic-haori-set/shiroino-v8` to `shiroino-v11`.
 - Rights: `config/products/wamodern-gothic-haori-set/license.json` (Shiroino body, CC0).

@@ -3,7 +3,7 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Open knee-length haori with short slim sleeves and a two-tassel cord on the Shiroino body (multipose-drape-r5-clearance-fit). The fitted mesh measured zero vertices deeper than 1 mm inside the body at seven tested arm angles. Unity still images show continuous cuffs in the inspected raised-arm and bent-elbow poses. Motion between poses, the owner's visual review, VRChat runtime and customer release remain unverified.",
+  "statusNote": "Open knee-length haori with short slim sleeves and a two-tassel cord on the Shiroino body (multipose-drape-r9-front-weighted-hip). Continuous hip and upper-leg weights reduce the crouch and sit spikes visible in the previous candidate. Shoulder deformation still needs review; motion, owner approval, VRChat runtime and release remain unverified.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
@@ -15,7 +15,7 @@
     "blender_build": "PASS",
     "unbound_vertices_zero": "PASS",
     "sleeve_surrounds_arm": "PASS",
-    "arms_up_visual_review": "PASS",
+    "arms_up_visual_review": "UNVERIFIED",
     "penetration_review": "UNVERIFIED",
     "unity_import": "PASS",
     "unity_play_mode": "PASS",
@@ -25,7 +25,24 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-24T11:35:24.907929+00:00"
+    "generatedAt": "2026-12-24T12:50:56.626907+00:00"
   },
-  "blockers": []
+  "poseDeformation": {
+    "buildRevision": "multipose-drape-r9-front-weighted-hip",
+    "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
+    "outfitFbxSha256": "ff4174532da15e3ae7e8476bcc93ce36174b81b4b8a4238930106ab0e275cd0e",
+    "candidateManifestSha256": "1a9ca5690ed4ac18100d3e0348af744eacdbfbbd27279e2b410932fd4144ee18",
+    "reportSha256": "7a40cfb8941fcfcd667de8820c3685174aa45b237b052108229b35115b0cc75c",
+    "renderer": "Haori",
+    "edgeSamplesPerPose": 99336,
+    "poses": {
+      "crouch": { "percentile95": 1.204536, "maximum": 2.058157, "edgesAboveDouble": 48 },
+      "sit": { "percentile95": 1.171393, "maximum": 2.014642, "edgesAboveDouble": 6 },
+      "arms-up": { "percentile95": 1.411986, "maximum": 14.302015, "edgesAboveDouble": 2746 }
+    }
+  },
+  "blockers": [
+    "Inspect shoulder deformation at the worst arms-up edges and verify the complete pose range.",
+    "Owner visual approval, pose penetration review and VRChat runtime verification remain outstanding."
+  ]
 }

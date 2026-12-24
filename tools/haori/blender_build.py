@@ -60,39 +60,8 @@ rest, W, fr = F["rest"], F["weights"], F["fracs"]
 quads, uv, panel = F["quads"], F["uv"], F["panel"]
 n = len(rest)
 stand = F["shapes"][list(F["angles"]).index(-55.0)]
-zh, z_top_skirt = P["zHem"], 0.74
-levels = np.linspace(z_top_skirt, zh + 0.03, 4)
-
-# s in [-1, 1]: 0 = centre back, +-1 = front edges, measured along the flat pattern.
-vuv = np.zeros((n, 2))
-is_front = np.zeros(n, bool)
-in_eri = np.zeros(n, bool)
-for q, u, pn in zip(quads, uv, panel):
-    for i, c in zip(q, u):
-        if pn == 4:
-            in_eri[i] = True
-        else:
-            vuv[i] = c
-            is_front[i] |= pn in (1, 3)
-for q, pn in zip(quads, panel):
-    if pn in (0, 2):
-        is_front[q] = False
+z_top_skirt = 0.74
 eg = F["eri_grid"]
-for row in eg:
-    vuv[row[1:]] = vuv[row[0]]
-    is_front[row[1:]] = is_front[row[0]] or stand[row[0], 1] < 0
-s_par = np.zeros(n)
-for i in range(n):
-    ax, z = abs(vuv[i, 0]), vuv[i, 1]
-    t = np.clip((z - zh) / (P["zUnderarm"] - zh), 0, 1)
-    hb = P["hemHalfBack"] * (1 - t) + P["sideHalf"] * t
-    hf = P["hemHalfFront"] * (1 - t) + P["sideHalf"] * t
-    tot = hb + hf - P["neckHalf"]
-    s = ax if not is_front[i] else hb + max(0.0, hf - ax)
-    s_par[i] = np.sign(rest[i, 0]) * min(s / tot, 1.0)
-# Closer together than a thigh is wide: legs slip between chains that are further apart.
-nodes = np.linspace(-0.9, 0.9, 11)
-names = [f"R{k}" for k in range(5, 0, -1)] + ["C"] + [f"L{k}" for k in range(1, 6)]
 
 bpy.context.view_layer.objects.active = arm
 bpy.ops.object.mode_set(mode="EDIT")
@@ -109,19 +78,8 @@ for sd in "LR":
     up = eb[f"UpperArm_{sd}"]
     b = eb.new(f"Haori_HalfArm_{sd}")
     b.head, b.tail, b.roll, b.parent = up.head, up.head + (up.tail - up.head) * 0.6, up.roll, up.parent
-# One parent per group, so Unity needs one PhysBone component for all skirt chains and one for the tassels.
+# Hip position anchors the continuous lower-panel skin weights.
 hip = arm.matrix_world @ eb["Hips"].head
-add_bone("Haori_Skirt", (hip.x, hip.y, z_top_skirt + 0.06), (hip.x, hip.y, z_top_skirt + 0.01), "Hips")
-for nm, s in zip(names, nodes):
-    pts = []
-    for z in levels:
-        m = (np.abs(s_par - s) < 0.09) & (np.abs(rest[:, 2] - z) < 0.02) & ~in_eri
-        c = rest[m].mean(0)
-        pts.append((c[0], c[1], z))
-    prev = "Haori_Skirt"
-    for k in range(3):
-        add_bone(f"Haori_Skirt_{nm}_{k + 1}", pts[k], pts[k + 1], prev)
-        prev = f"Haori_Skirt_{nm}_{k + 1}"
 
 # Cord geometry is laid out in the standing drape, between the two collar points.
 hl, hr = stand[F["himo"][0]], stand[F["himo"][1]]
@@ -194,13 +152,13 @@ for i in range(n):
     for nm, w in zip(torso, B[i]):
         put(i, nm, w * (base - sk))
     if sk > 0:
-        f = np.interp(s_par[i], nodes, np.arange(len(nodes)))
-        j = min(int(f), len(nodes) - 2)
-        lv = np.array([1 - ramp((levels[1] + 0.03 - z) / 0.06), 0, ramp((levels[2] + 0.03 - z) / 0.06)])
-        lv[1] = 1 - lv[0] - lv[2]
-        for c, wc in ((j, 1 - (f - j)), (j + 1, f - j)):
-            for k in range(3):
-                put(i, f"Haori_Skirt_{names[c]}_{k + 1}", sk * wc * lv[k])
+        # Continuous hip and thigh weights keep adjacent panels connected
+        # through deep flexion without competing independently simulated chains.
+        leg = sk * (0.05 + 0.75 * ramp((hip.y - rest[i, 1] + 0.15) / 0.30)) * ramp((0.94 - z) / 0.48)
+        left = ramp((rest[i, 0] + 0.20) / 0.40)
+        put(i, "UpperLeg_L", leg * left)
+        put(i, "UpperLeg_R", leg * (1 - left))
+        put(i, "Hips", sk - leg)
     put(i, f"Haori_HalfArm_{sd}", half)
     el = 0.35 * ramp((abs(rest[i, 0]) - (P["sleeveOut"] - 0.045)) / 0.05) * full
     # Keep the back of the cuff on the upper arm when the elbow bends.
