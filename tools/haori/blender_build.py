@@ -9,7 +9,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 ap = argparse.ArgumentParser()
@@ -179,7 +179,11 @@ def put(i, nm, w):
         weights[i][nm] = weights[i].get(nm, 0) + float(w)
 
 
-ramp = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
+def ramp(t):
+    return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
+
 for i in range(n):
     sd = "L" if F["side"][i] > 0 else "R"
     base, half, full = W[i]
@@ -321,7 +325,9 @@ def twisted(path, r, wfun, pitch=0.013):
         tube(q, [r * 0.62] * len(q), 6, wfun)
 
 
-chest = lambda p: {"Chest": 1.0}
+
+def chest(p):
+    return {"Chest": 1.0}
 
 
 def cloth_w(vi):
@@ -483,9 +489,9 @@ def bake_fold_shading():
     sc.collection.objects.link(tmp)
     luv = tmp.data.uv_layers.active.data
     for f in tmp.data.polygons:
-        if all(luv[l].uv.y < 0.5 for l in f.loop_indices):
-            for l in f.loop_indices:
-                luv[l].uv = (-1, -1)
+        if all(luv[loop].uv.y < 0.5 for loop in f.loop_indices):
+            for loop in f.loop_indices:
+                luv[loop].uv = (-1, -1)
     haori.hide_render = True
     bpy.ops.object.select_all(action="DESELECT")
     tmp.select_set(True)
@@ -523,8 +529,8 @@ def inside(ob, eps):
     cnt, worst = 0, 0.0
     for v in m.vertices:
         p = ob.matrix_world @ v.co
-        l, nn, _, d = t.find_nearest(p)
-        if l is not None and (p - l).dot(nn) < 0 and d > eps:
+        near, nn, _, d = t.find_nearest(p)
+        if near is not None and (p - near).dot(nn) < 0 and d > eps:
             cnt += 1
             worst = max(worst, d)
     ev.to_mesh_clear()
@@ -549,12 +555,12 @@ bg.inputs[0].default_value, bg.inputs[1].default_value = (0.42, 0.45, 0.50, 1), 
 rig = bpy.data.objects.new("LightRig", None)
 sc.collection.objects.link(rig)
 for loc_, en, size in (((-1.9, -1.3, 1.5), 52, 0.6), ((1.8, -1.6, 0.3), 5, 2.0), ((1.0, 1.8, 1.4), 22, 1.0)):
-    l = bpy.data.objects.new("L", bpy.data.lights.new("L", "AREA"))
-    l.data.energy, l.data.size = en, size
-    sc.collection.objects.link(l)
-    l.parent = rig
-    l.location = loc_
-    l.rotation_euler = (-Vector(loc_)).to_track_quat("-Z", "Y").to_euler()
+    lamp = bpy.data.objects.new("L", bpy.data.lights.new("L", "AREA"))
+    lamp.data.energy, lamp.data.size = en, size
+    sc.collection.objects.link(lamp)
+    lamp.parent = rig
+    lamp.location = loc_
+    lamp.rotation_euler = (-Vector(loc_)).to_track_quat("-Z", "Y").to_euler()
 rig.location = (0, 0, 0.85)
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
 cam.data.lens = 85

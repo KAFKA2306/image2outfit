@@ -115,9 +115,9 @@ def clear_body(p, w, side, fracs, L, body_npz, gap, angles, iters=60):
         if q.result:
             c = wp.mesh_eval_position(mesh, q.face, q.u, q.v)
             v = x[i] - c
-            l = wp.length(v)
-            if l > 1.0e-6 and l * q.sign < g:
-                out[i] = v * (q.sign / l) * (g - l * q.sign)
+            length = wp.length(v)
+            if length > 1.0e-6 and length * q.sign < g:
+                out[i] = v * (q.sign / length) * (g - length * q.sign)
 
     ms = []
     for a in angles:
@@ -136,9 +136,9 @@ def clear_body(p, w, side, fracs, L, body_npz, gap, angles, iters=60):
             g = gap * float(np.interp(angles[j], [40, 90], [1.0, 0.1]))
             wp.launch(query, len(p), [m.id, wp.array(Y[j], dtype=wp.vec3), out, g])
             c = np.linalg.solve(R[j] + 1e-3 * np.eye(3), out.numpy().astype(float)[..., None])[..., 0]
-            l = np.linalg.norm(c, axis=1)
-            t = l > big
-            acc[t], big[t] = c[t], l[t]
+            length = np.linalg.norm(c, axis=1)
+            t = length > big
+            acc[t], big[t] = c[t], length[t]
         k = np.linalg.norm(acc, axis=1)
         acc *= np.minimum(1, 0.004 / np.maximum(k, 1e-9))[:, None]
         if it % 20 == 0 or it == iters - 1:
@@ -169,7 +169,10 @@ if __name__ == "__main__":
     pt = json.load(open(a.pattern, encoding="utf-8"))
     st = S["start"]
     zu, sh = pt["zUnderarm"], pt["sideHalf"]
-    ease = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
+    def ease(t):
+        return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
     reach = ease((st[:, 2] - (zu - a.reach_down)) / a.reach_down) * ease((np.abs(st[:, 0]) - 0.015) / 0.05)
     p, w, L = fit(X, ang, omega, S["quads"], side, fr, a.smooth, reach)
     p = clear_body(p, w, side, fr, L, a.body, a.gap, [-72.5, -55, -40, -20, 0, 20, 40, 60, 80, 100])

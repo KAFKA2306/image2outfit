@@ -36,9 +36,9 @@ def stretch(x: wp.array(dtype=wp.vec3), e: wp.array(dtype=wp.vec2i), rest: wp.ar
     a = e[k][0]
     b = e[k][1]
     d = x[a] - x[b]
-    l = wp.length(d)
-    if l > 1.0e-9:
-        c = d * ((l - rest[k]) / (l * (2.0 + alpha[k])))
+    length = wp.length(d)
+    if length > 1.0e-9:
+        c = d * ((length - rest[k]) / (length * (2.0 + alpha[k])))
         x[a] = x[a] - c
         x[b] = x[b] + c
 
@@ -91,15 +91,15 @@ def self_collide(grid: wp.uint64, x: wp.array(dtype=wp.vec3), xp: wp.array(dtype
     for j in wp.hash_grid_query(grid, xi, r):
         if j != i:
             d = xi - x[j]
-            l = wp.length(d)
-            if l < r and l > 1.0e-7:
+            length = wp.length(d)
+            if length < r and length > 1.0e-7:
                 skip = int(0)
                 for k in range(nb.shape[1]):
                     if nb[i, k] == j:
                         skip = 1
                 if skip == 0:
-                    u = d / l
-                    push = 0.5 * (r - l)
+                    u = d / length
+                    push = 0.5 * (r - length)
                     acc = acc + u * push
                     rel = (xi - xp[i]) - (x[j] - xp[j])
                     t = rel - u * wp.dot(rel, u)
@@ -124,9 +124,9 @@ def himo_limit(x: wp.array(dtype=wp.vec3), a: wp.array(dtype=int), b: wp.array(d
     """The cord is an inequality: it only pulls when the two collars are farther apart than its length."""
     k = wp.tid()
     d = x[a[k]] - x[b[k]]
-    l = wp.length(d)
-    if l > mx:
-        c = d * (0.1 * (l - mx) / l)
+    length = wp.length(d)
+    if length > mx:
+        c = d * (0.1 * (length - mx) / length)
         x[a[k]] = x[a[k]] - c
         x[b[k]] = x[b[k]] + c
 

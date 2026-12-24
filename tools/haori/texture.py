@@ -50,7 +50,10 @@ def plane(p, front):
     d_hem = z - p["zHem"] - p["hemSideRise"] * np.minimum(ax / half, 1.1) ** 2
     cuff = p["sleeveOut"] - ax
     sleeve = (z > p["zUnderarm"] - 0.02) & (ax > p["sideHalf"])
-    smooth = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
+    def smooth(t):
+        return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+
     mix(np.where(sleeve, 0, smooth((0.21 - d_hem) / 0.19)), BLUE)
     mix(np.where(sleeve, smooth((0.085 - cuff) / 0.075), 0), BLUE)
     wave = seigaiha(x, d_hem - 0.012) * smooth((0.115 - d_hem) / 0.03) * ~sleeve
