@@ -76,7 +76,10 @@ namespace Image2Outfit.Editor
             return File.Exists(path) ? JsonUtility.FromJson<Spec>(File.ReadAllText(path)) : null;
         }
 
-        /// <summary>Creates the declared materials and maps the FBX material slots onto them.</summary>
+        /// <summary>
+        /// Creates the declared materials and maps the FBX material slots onto them. The import options are the ones the
+        /// VRChat SDK panel demands; with other values "Build &amp; Publish" stops until the user presses Auto Fix.
+        /// </summary>
         internal static void ConfigureMaterials(
             ModelImporter importer,
             string productRoot,
@@ -95,6 +98,11 @@ namespace Image2Outfit.Editor
                 var shader = Shader.Find(item.shader);
                 var texturePath = productRoot + "/" + item.texture;
                 AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
+                if (AssetImporter.GetAtPath(texturePath) is TextureImporter { streamingMipmaps: false } textureImporter)
+                {
+                    textureImporter.streamingMipmaps = true;
+                    textureImporter.SaveAndReimport();
+                }
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
                 if (shader == null || texture == null)
                 {
@@ -124,6 +132,8 @@ namespace Image2Outfit.Editor
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), item.name), material);
             }
             AssetDatabase.SaveAssets();
+            importer.isReadable = true;
+            importer.importBlendShapeNormals = ModelImporterNormals.Import;
             importer.SaveAndReimport();
         }
 
