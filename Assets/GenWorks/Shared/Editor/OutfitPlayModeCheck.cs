@@ -177,6 +177,14 @@ namespace Image2Outfit.Editor
             public float worstPosedLengthMm;
             public string worstVertexAWeights;
             public string worstVertexBWeights;
+            public int worstVertexAIndex;
+            public int worstVertexBIndex;
+            public Vector2 worstVertexAUv;
+            public Vector2 worstVertexBUv;
+            public bool weightProbeMeasured;
+            public float worstWeightDrivenDisplacementMm;
+            public float worstSameWeightsPosedLengthMm;
+            public float worstProbeBakeResidualMm;
         }
 
         [Serializable]
@@ -469,9 +477,47 @@ namespace Image2Outfit.Editor
                 var bones = renderer.bones;
                 record.worstVertexAWeights = DescribeWeights(weights[worstA], bones);
                 record.worstVertexBWeights = DescribeWeights(weights[worstB], bones);
+                record.worstVertexAIndex = worstA;
+                record.worstVertexBIndex = worstB;
+                var uv = renderer.sharedMesh.uv;
+                if (uv.Length == rest.Length)
+                {
+                    record.worstVertexAUv = uv[worstA];
+                    record.worstVertexBUv = uv[worstB];
+                }
+                if (pose == "arms-up" || pose == "one-arm" || pose == "arm-cross")
+                    ProbeEdgeWeights(renderer, posed, weights, worstA, worstB, record);
             }
             Result.garmentStretch.Add(record);
             UnityEngine.Object.Destroy(baked);
+        }
+
+        private static void ProbeEdgeWeights(SkinnedMeshRenderer renderer, Vector3[] posed,
+            BoneWeight[] weights, int a, int b, StretchRecord record)
+        {
+            var original = renderer.sharedMesh;
+            var probe = UnityEngine.Object.Instantiate(original);
+            var baked = new Mesh();
+            try
+            {
+                renderer.sharedMesh = probe;
+                renderer.BakeMesh(baked);
+                var baseline = baked.vertices;
+                record.worstProbeBakeResidualMm = Vector3.Distance(baseline[b], posed[b]) * 1000f;
+                weights[b] = weights[a];
+                probe.boneWeights = weights;
+                renderer.BakeMesh(baked);
+                var changed = baked.vertices;
+                record.worstWeightDrivenDisplacementMm = Vector3.Distance(changed[b], posed[b]) * 1000f;
+                record.worstSameWeightsPosedLengthMm = Vector3.Distance(changed[a], changed[b]) * 1000f;
+                record.weightProbeMeasured = true;
+            }
+            finally
+            {
+                renderer.sharedMesh = original;
+                UnityEngine.Object.Destroy(probe);
+                UnityEngine.Object.Destroy(baked);
+            }
         }
 
         private static string DescribeWeights(BoneWeight weight, Transform[] bones)
