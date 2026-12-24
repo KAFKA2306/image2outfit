@@ -100,6 +100,19 @@ tasks:
         uv run --no-cache --locked --no-default-groups
         python tools/manage.py explain --product "{{.PRODUCT}}"
 
+  play:check:
+    desc: Play the integrated avatar in Unity through fixed poses, photograph it and check bones, materials and bounds.
+    requires:
+      vars: [PRODUCT]
+    env:
+      UV_CACHE_DIR: '{{.ROOT_DIR}}/Assets/_Local/.uv-cache'
+      UV_PYTHON_INSTALL_DIR: '{{.ROOT_DIR}}/Assets/_Local/.uv-python'
+      UV_PROJECT_ENVIRONMENT: '{{.ROOT_DIR}}/Assets/_Local/.venv'
+    cmds:
+      - >-
+        uv run --no-cache --locked --no-default-groups
+        python tools/manage.py play-check --product "{{.PRODUCT}}"
+
   booth:audit:setup:
     desc: Install the pinned local CPU D1-2B audit candidate and runtime.
     platforms: [windows]

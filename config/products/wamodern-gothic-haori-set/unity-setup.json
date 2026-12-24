@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "description": "Unity setup of the outfit prefab: materials, helper-bone constraints and PhysBones. Lengths in metres.",
+  "boundsExtent": 1.0,
+  "materials": [
+    {
+      "name": "Haori",
+      "shader": "lilToon",
+      "texture": "Textures/Haori_BaseColor.png",
+      "shadowColor": "#C4D0E6",
+      "shadowBorder": 0.5,
+      "shadowBlur": 0.35
+    }
+  ],
+  "halfRotations": [
+    {
+      "bone": "Haori_HalfArm_L",
+      "source": "UpperArm_L",
+      "weight": 0.5
+    },
+    {
+      "bone": "Haori_HalfArm_R",
+      "source": "UpperArm_R",
+      "weight": 0.5
+    }
+  ],
+  "colliders": [
+    {
+      "bone": "UpperLeg_L",
+      "radius": 0.07,
+      "length": 0.27
+    },
+    {
+      "bone": "UpperLeg_R",
+      "radius": 0.07,
+      "length": 0.27
+    }
+  ],
+  "physBones": [
+    {
+      "root": "Haori_Skirt",
+      "pull": 0.22,
+      "spring": 0.35,
+      "stiffness": 0.25,
+      "gravity": 0.12,
+      "gravityFalloff": 1.0,
+      "immobile": 0.35,
+      "maxAngle": 50,
+      "radius": 0.004,
+      "useColliders": true,
+      "handCollision": false
+    },
+    {
+      "root": "Himo_Root",
+      "pull": 0.15,
+      "spring": 0.45,
+      "stiffness": 0.05,
+      "gravity": 0.25,
+      "gravityFalloff": 1.0,
+      "immobile": 0.2,
+      "maxAngle": 60,
+      "radius": 0.006,
+      "useColliders": false,
+      "handCollision": false
+    }
+  ]
+}

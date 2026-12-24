@@ -264,6 +264,7 @@ namespace Image2Outfit.Editor
                 return report;
             }
 
+            OutfitSetupConfigurator.ConfigureMaterials(importer, job.productRoot, job.id, report.errors);
             var originalReadable = importer.isReadable;
             if (!originalReadable)
             {
@@ -288,7 +289,7 @@ namespace Image2Outfit.Editor
                 ValidateMeshes(model, report);
 
                 if (!report.errors.Any())
-                    CreatePrefab(model, job.prefabAssetPath, GetTargetArmatureName(job.targetAvatarAssetPath), report);
+                    CreatePrefab(model, job, GetTargetArmatureName(job.targetAvatarAssetPath), report);
 
                 ValidateTarget(model, job, report);
                 if (!report.errors.Any())
@@ -713,10 +714,11 @@ namespace Image2Outfit.Editor
 
         private static void CreatePrefab(
             GameObject model,
-            string prefabPath,
+            Job job,
             string expectedTargetArmatureName,
             Report report)
         {
+            var prefabPath = job.prefabAssetPath;
             EnsureAssetFolder(Path.GetDirectoryName(prefabPath)?.Replace('\\', '/'));
             var instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
             if (instance == null)
@@ -728,6 +730,7 @@ namespace Image2Outfit.Editor
             try
             {
                 instance.name = Path.GetFileNameWithoutExtension(prefabPath);
+                OutfitSetupConfigurator.Configure(instance, job.id, report.errors);
                 ConfigureOutfitPrefab(instance, expectedTargetArmatureName, report);
                 var saved = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
                 if (saved == null)
@@ -803,7 +806,7 @@ namespace Image2Outfit.Editor
             {
                 referencePath = $"{targetArmatureName}/{targetBoneName}"
             };
-            settings.Bounds = renderer.localBounds;
+            settings.Bounds = GeneratedOutfitPrefabConfigurator.AvatarSpaceBounds(renderer);
         }
 
         private static void ConfigureIntegratedMergeArmature(

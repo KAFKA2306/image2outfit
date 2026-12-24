@@ -22,6 +22,7 @@ import method_selection  # noqa: E402
 import runtime_paths  # noqa: E402
 import avatar_workflow  # noqa: E402
 import batch_execution  # noqa: E402
+import technical_candidate  # noqa: E402
 
 AUDITS = {
     "toolchain": "audit_toolchain.py",
@@ -76,6 +77,19 @@ def _product(command: str, product_id: str) -> int:
         "--job",
         str(job_path),
     )
+
+
+def _play_check(product_id: str) -> int:
+    try:
+        job_path = method_selection.resolve_job(product_id, ROOT)
+        job = method_selection.read_json(job_path)
+        reports = runtime_paths.for_job(ROOT, job).reports
+        result = technical_candidate.run_play_check(job_path, reports)
+    except (OSError, ValueError, json.JSONDecodeError, RuntimeError) as exc:
+        print(f"image2outfit play-check: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["passed"] else 2
 
 
 def _audit(name: str) -> int:
@@ -373,7 +387,7 @@ def _experiment_aggregate(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("candidate", "release", "explain"):
+    for name in ("candidate", "release", "explain", "play-check"):
         command = commands.add_parser(name)
         command.add_argument("--product", required=True)
 
@@ -486,6 +500,8 @@ def main() -> int:
     options = build_parser().parse_args()
     if options.command in {"candidate", "release", "explain"}:
         return _product(options.command, options.product)
+    if options.command == "play-check":
+        return _play_check(options.product)
     if options.command == "booth-audit":
         try:
             return booth_quality_audit.run(

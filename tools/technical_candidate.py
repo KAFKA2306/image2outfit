@@ -65,6 +65,45 @@ def run_command(
     return process.returncode
 
 
+def find_unity() -> str:
+    return find_executable(
+        "UNITY_EXE",
+        ("Unity", "unity-editor", "unity"),
+        (
+            r"%ProgramFiles%\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe",
+            r"%ProgramFiles%\Unity Hub\Editor\2022.3.22f1\Editor\Unity.exe",
+        ),
+    )
+
+
+def run_play_check(job_path: Path, reports: Path) -> dict[str, Any]:
+    """Play the integrated avatar through fixed poses, photograph it and check the bake."""
+    output = reports / "play-check"
+    exit_code = run_command(
+        [
+            find_unity(),
+            "-batchmode",
+            "-projectPath",
+            str(ROOT),
+            "-executeMethod",
+            "Image2Outfit.Editor.OutfitPlayModeCheck.Run",
+            "-image2outfitJob",
+            str(job_path),
+            "-logFile",
+            str(output / "unity.log"),
+        ],
+        output / "unity-process.log",
+    )
+    report = candidate_contract.read(output / "play-check.json")
+    return {
+        "passed": exit_code == 0 and report.get("passed") is True,
+        "exitCode": exit_code,
+        "errors": report.get("errors", []),
+        "performance": report.get("performance"),
+        "visualAcceptance": "UNVERIFIED",
+    }
+
+
 def sewn_mesh_exchange(job: dict[str, Any]) -> tuple[Path, str, int]:
     """Resolve the current checkpoint-bound sewn mesh for a candidate build."""
     pipeline = job.get("garmentPipeline")
@@ -692,14 +731,7 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
         stages["blenderStructure"] = {"passed": False, "error": "not run"}
 
     if stages["blenderStructure"]["passed"]:
-        unity = find_executable(
-            "UNITY_EXE",
-            ("Unity", "unity-editor", "unity"),
-            (
-                r"%ProgramFiles%\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe",
-                r"%ProgramFiles%\Unity Hub\Editor\2022.3.22f1\Editor\Unity.exe",
-            ),
-        )
+        unity = find_unity()
         unity_exit = run_command(
             [
                 unity,
@@ -729,6 +761,10 @@ def run_candidate(job_path: Path, job: dict[str, Any], policy: dict[str, Any]) -
         }
     else:
         stages["unityStatic"] = {"passed": False, "error": "not run"}
+
+    unity_setup = ROOT / "config" / "products" / str(job["id"]) / "unity-setup.json"
+    if stages["unityStatic"]["passed"] and unity_setup.is_file():
+        stages["unityPlayMode"] = run_play_check(job_path, artifact)
 
     unity_ready_report: dict[str, Any] = {}
     if stages["unityStatic"]["passed"] and isinstance(job.get("unityReady"), dict):
