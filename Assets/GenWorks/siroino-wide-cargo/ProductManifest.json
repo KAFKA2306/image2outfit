@@ -53,7 +53,7 @@
     "boundaryEdges": 112
   },
   "technicalGates": {
-    "blender": "PASS",
+    "blender": "UNVERIFIED",
     "uvMapping": "PASS",
     "exactBodyPoseRenders": "PASS",
     "latestGeometryRender": "PASS",
@@ -214,6 +214,12 @@
   },
   "clothSimulation": "Assets/GenWorks/siroino-wide-cargo/Evidence/Build/cloth-simulation.json",
   "gateEvidenceCorrections": {
+    "technicalGates.blender": {
+      "previousValue": "PASS",
+      "value": "UNVERIFIED",
+      "reason": "technicalGates.blender was recorded as PASS (since 2026-08-02, 8b03ff5) for Source/Blender/SiroinoWideCargo.blend. That file was replaced on 2026-09-19 (a66560c, 727285 -> 193559 bytes) and its blob sha256 453ca18b... does not match the hash recorded in SOURCE_HASHES.txt (3424a8cb...), which no committed blob matches. No outputs.blend is declared, so the PASS is not backed by evidence for the current file; it is downgraded to match completionGates.blender until the blend is re-verified and its evidence is declared.",
+      "correctedOn": "2026-12-25"
+    },
     "completionGates.blender": {
       "previousValue": "PASS",
       "value": "UNVERIFIED",
