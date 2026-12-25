@@ -130,3 +130,57 @@ models:
 
   - name: manufacturing_status
     description: Product and current manifest gate counts derived from the star schema.
+
+  - name: stg_iterations__metrics
+    description: One row per shiroino trial-iteration metrics file under config/products (read in place).
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: iteration_name
+        data_tests: [not_null]
+      - name: metrics_schema_version
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [5]
+      - name: haori_vertex_count
+        data_tests: [not_null]
+      - name: haori_face_count
+        data_tests: [not_null]
+      - name: unbound_vertex_count
+        data_tests: [not_null]
+      - name: penetration_by_pose
+        data_tests: [not_null]
+
+  - name: int_iterations__pose_penetration
+    description: One row per iteration and measured pose, unpacked from penetration_by_pose.
+    columns:
+      - name: pose_name
+        data_tests: [not_null]
+      - name: vertex_count
+        data_tests: [not_null]
+      - name: penetrating_over_6mm_count
+        data_tests: [not_null]
+
+  - name: fct_iteration_pose_penetration
+    description: Grain is one product, shiroino iteration, and measured pose.
+    columns:
+      - name: iteration_pose_id
+        data_tests: [not_null, unique]
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: iteration_name
+        data_tests: [not_null]
+      - name: pose_name
+        data_tests: [not_null]

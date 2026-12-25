@@ -182,6 +182,10 @@ def _dbt(action: str) -> int:
             "runs_path": Path(paths["runs"]).resolve().as_posix(),
             "gates_path": Path(paths["gates"]).resolve().as_posix(),
             "attempts_path": Path(paths["attempts"]).resolve().as_posix(),
+            "iteration_metrics_glob": (
+                (ROOT / "config" / "products").resolve().as_posix()
+                + "/*/*/metrics_*.json"
+            ),
         },
         separators=(",", ":"),
     )

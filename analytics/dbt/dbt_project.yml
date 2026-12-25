@@ -10,5 +10,10 @@ models:
   image2outfit_evidence:
     staging:
       +materialized: view
+    # DuckDB rejects views that reference a ref()-qualified relation when the
+    # database and schema share a name (image2outfit.image2outfit), so
+    # intermediate models are materialized as tables.
+    intermediate:
+      +materialized: table
     marts:
       +materialized: table
