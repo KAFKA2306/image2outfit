@@ -22,8 +22,8 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
-- The working R31 mesh uses a smoothed, 8 mm capped correction field measured from the R17 Unity poses. Its local correction input is hash-pinned in the job and must be present to rebuild.
-- Unity triangle intersection checks measured 737 outer-panel triangles in neutral and 780 in crouch, compared with 776 and 912 in R17. These counts do not establish visual acceptance. Raised-arm stretch remains unresolved.
+- The working R33 mesh applies a second, 4 mm capped correction to the R31 field. Both local correction inputs are hash-pinned in the job and must be present to rebuild.
+- Unity triangle intersection checks measured 658 outer-panel triangles in neutral and 752 in crouch, compared with 737 and 780 in R31. Raised-arm edges above double fell from 2374 to 2320, while the maximum rose from 14.00 to 14.11. These diagnostics do not establish visual acceptance.
 - The generated mesh showcase records the local source hash and its UV and topology image hashes. UV quality remains unverified.
 
 - The current build uses continuous hip and upper-leg weights for the lower haori. The tassels retain their PhysBones.

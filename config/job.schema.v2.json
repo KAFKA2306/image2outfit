@@ -64,7 +64,20 @@
       "properties": {
         "path": {"type": "string", "minLength": 1},
         "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "sourceFbxSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "sourceFbxSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "refinements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "sourceFbxSha256"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "sourceFbxSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          }
+        }
       }
     },
     "renderLoopRevision": {

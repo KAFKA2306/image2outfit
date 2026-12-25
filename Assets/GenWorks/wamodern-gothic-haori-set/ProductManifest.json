@@ -3,7 +3,7 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Working candidate multipose-drape-r31-smoothed-clearance. Raised-arm edges above double relative to neutral: 2374 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
+  "statusNote": "Working candidate multipose-drape-r33-residual-clearance. Raised-arm edges above double relative to neutral: 2320 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
@@ -25,19 +25,19 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-25T05:16:49.225401+00:00"
+    "generatedAt": "2026-12-25T07:02:58.639379+00:00"
   },
   "poseDeformation": {
-    "buildRevision": "multipose-drape-r31-smoothed-clearance",
+    "buildRevision": "multipose-drape-r33-residual-clearance",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
-    "outfitFbxSha256": "d625bb3e04cab52844b31a924c6e49c4ad88821da2594a4c67bed15e7c9092aa",
-    "candidateManifestSha256": "325f4a8ad523a287348b6399377eb1c76604717434a64ffb48f4d8347b7d245d",
-    "reportSha256": "9ccc6a058b975397f6468d9ffd83e1699ca33c76bfc5f2dd2a4949eae176a418",
+    "outfitFbxSha256": "56dfa1f0ed1b459533d29f4370b6edbc74c4d8182e3980fcc2448d2b6022fe2c",
+    "candidateManifestSha256": "b533628d9665a58076bd40e27ca730e3771dc938d4e8c3f3724b36dabc49f151",
+    "reportSha256": "8cae05d21102bbf1ba64a97a9e68230b94b3377c0ed82afadf0f9087363a4878",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
     "worstArmsUpEdgeMm": {
-      "neutral": 1.8922795057296753,
-      "posed": 26.48880958557129
+      "neutral": 1.8764435052871704,
+      "posed": 26.48369598388672
     },
     "edgeSamplesPerPose": 99336,
     "poses": {
@@ -47,54 +47,54 @@
         "edgesAboveDouble": 0
       },
       "arms-up": {
-        "percentile95": 1.4578341245651245,
-        "maximum": 13.998359680175781,
-        "edgesAboveDouble": 2374
+        "percentile95": 1.4684278964996338,
+        "maximum": 14.11377239227295,
+        "edgesAboveDouble": 2320
       },
       "step": {
-        "percentile95": 1.020460605621338,
-        "maximum": 1.2455556392669678,
+        "percentile95": 1.0207924842834473,
+        "maximum": 1.3666282892227173,
         "edgesAboveDouble": 0
       },
       "one-arm": {
-        "percentile95": 1.1658766269683838,
-        "maximum": 10.663835525512695,
-        "edgesAboveDouble": 1256
+        "percentile95": 1.1684075593948364,
+        "maximum": 11.225581169128418,
+        "edgesAboveDouble": 1228
       },
       "arm-cross": {
-        "percentile95": 1.1566625833511353,
-        "maximum": 4.027966499328613,
-        "edgesAboveDouble": 130
+        "percentile95": 1.1511037349700928,
+        "maximum": 4.383364677429199,
+        "edgesAboveDouble": 134
       },
       "arms-forward": {
-        "percentile95": 1.186413049697876,
-        "maximum": 7.151483535766602,
-        "edgesAboveDouble": 620
+        "percentile95": 1.183687448501587,
+        "maximum": 7.228601932525635,
+        "edgesAboveDouble": 630
       },
       "arms-back": {
-        "percentile95": 1.0894184112548828,
-        "maximum": 4.399021625518799,
-        "edgesAboveDouble": 142
+        "percentile95": 1.0919382572174072,
+        "maximum": 4.410103797912598,
+        "edgesAboveDouble": 132
       },
       "arms-back-bent": {
-        "percentile95": 1.112404704093933,
-        "maximum": 4.399021625518799,
-        "edgesAboveDouble": 142
+        "percentile95": 1.1131150722503662,
+        "maximum": 4.410116195678711,
+        "edgesAboveDouble": 132
       },
       "sit": {
-        "percentile95": 1.1576007604599,
+        "percentile95": 1.1545016765594482,
         "maximum": 2.014641284942627,
-        "edgesAboveDouble": 6
+        "edgesAboveDouble": 8
       },
       "crouch": {
-        "percentile95": 1.1972736120224,
-        "maximum": 2.0581562519073486,
-        "edgesAboveDouble": 48
+        "percentile95": 1.1932158470153809,
+        "maximum": 2.091437578201294,
+        "edgesAboveDouble": 58
       },
       "prone": {
-        "percentile95": 1.290922999382019,
-        "maximum": 9.366308212280273,
-        "edgesAboveDouble": 1352
+        "percentile95": 1.2915339469909668,
+        "maximum": 9.44385814666748,
+        "edgesAboveDouble": 1306
       }
     },
     "halfArmMotion": [
@@ -279,34 +279,34 @@
       "method": "Unity baked garment triangles intersecting baked body triangles; diagnostic only",
       "poses": {
         "neutral": {
-          "outer": 737,
-          "collar": 28,
-          "lining": 711
+          "outer": 658,
+          "collar": 30,
+          "lining": 747
         },
         "arms-up": {
           "outer": 0,
           "collar": 0,
-          "lining": 0
+          "lining": 8
         },
         "step": {
-          "outer": 735,
-          "collar": 45,
-          "lining": 759
+          "outer": 695,
+          "collar": 29,
+          "lining": 780
         },
         "one-arm": {
-          "outer": 375,
+          "outer": 345,
           "collar": 10,
-          "lining": 361
+          "lining": 400
         },
         "arm-cross": {
-          "outer": 699,
-          "collar": 163,
-          "lining": 669
+          "outer": 674,
+          "collar": 161,
+          "lining": 663
         },
         "arms-forward": {
-          "outer": 219,
-          "collar": 26,
-          "lining": 260
+          "outer": 225,
+          "collar": 21,
+          "lining": 309
         },
         "arms-back": {
           "outer": 0,
@@ -314,24 +314,24 @@
           "lining": 47
         },
         "arms-back-bent": {
-          "outer": 138,
-          "collar": 82,
-          "lining": 178
+          "outer": 118,
+          "collar": 88,
+          "lining": 163
         },
         "sit": {
-          "outer": 628,
-          "collar": 58,
-          "lining": 627
+          "outer": 601,
+          "collar": 67,
+          "lining": 640
         },
         "crouch": {
-          "outer": 780,
-          "collar": 90,
-          "lining": 779
+          "outer": 752,
+          "collar": 76,
+          "lining": 800
         },
         "prone": {
           "outer": 0,
           "collar": 0,
-          "lining": 0
+          "lining": 4
         }
       }
     }

@@ -6,7 +6,7 @@ import json
 import numpy as np
 
 
-def apply_clearance(mesh, path, expected_hash, source_fbx_hash, edges):
+def apply_clearance(mesh, path, expected_hash, source_fbx_hash, edges, max_move=0.008):
     data = open(path, "rb").read()
     if hashlib.sha256(data).hexdigest() != expected_hash:
         raise ValueError("Clearance evidence hash mismatch")
@@ -82,7 +82,7 @@ def apply_clearance(mesh, path, expected_hash, source_fbx_hash, edges):
         np.add.at(neighbours, edges[:, 1], delta[edges[:, 0]])
         delta = 0.5 * delta + 0.5 * neighbours / degree[:, None]
     length = np.linalg.norm(delta, axis=1)
-    delta *= np.minimum(1, 0.008 / np.maximum(length, 1e-12))[:, None]
+    delta *= np.minimum(1, max_move / np.maximum(length, 1e-12))[:, None]
     coords = np.array([v.co for v in mesh.vertices]) + delta
     mesh.vertices.foreach_set("co", coords.ravel())
     mesh.update()

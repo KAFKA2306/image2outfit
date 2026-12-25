@@ -80,6 +80,11 @@ def main() -> None:
             "--surface-sha256", clearance["sha256"],
             "--surface-source-fbx", clearance["sourceFbxSha256"],
         ]
+        for refinement in clearance.get("refinements", []):
+            clearance_args.extend([
+                "--surface-refinement", str(ROOT / refinement["path"]),
+                refinement["sha256"], refinement["sourceFbxSha256"],
+            ])
     sys.argv = [
         "blender_build.py", "--", "--fbx", str(BODY_FBX), "--fit", str(fit), "--pattern", str(pattern),
         "--texture", str(tex), "--out", str(out), "--tag", "review",
