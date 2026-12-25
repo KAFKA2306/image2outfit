@@ -147,6 +147,7 @@ namespace Image2Outfit.Editor
             public string candidateManifestSha256;
             public string outfitFbxSha256;
             public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
+            public List<OverlapRecord> projectedOverlap = new List<OverlapRecord>();
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
         }
@@ -192,6 +193,16 @@ namespace Image2Outfit.Editor
         {
             public string path;
             public string sha256;
+        }
+
+        [Serializable]
+        private sealed class OverlapRecord
+        {
+            public string pose;
+            public string view;
+            public string image;
+            public int garmentPixels;
+            public int bodyOverGarmentPixels;
         }
 
         private static string FileHash(string path)
@@ -585,7 +596,10 @@ namespace Image2Outfit.Editor
                 throw new InvalidOperationException("Unlit/Color is required for pose inspection");
             var bodyMaterial = new Material(shader) { color = Color.red };
             var otherMaterial = new Material(shader) { color = Color.black };
+            var silhouetteMaterial = new Material(shader) { color = Color.white };
             var originals = renderers.Select(r => r.sharedMaterials).ToArray();
+            var enabled = renderers.Select(r => r.enabled).ToArray();
+            var background = camera.backgroundColor;
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try
             {
@@ -601,14 +615,52 @@ namespace Image2Outfit.Editor
                 File.WriteAllBytes(path, image.EncodeToPNG());
                 Result.inspectionImages.Add(name);
                 Result.inspectionImageHashes.Add(new InspectionRecord { path = name, sha256 = FileHash(path) });
+
+                // Screen-space overlap is a review aid, not a penetration test.
+                var bodyPixels = image.GetPixels32();
+                if (renderers.Count(r => r.name == "Haori") != 1)
+                    throw new InvalidOperationException("Overlap inspection requires one Haori renderer");
+                for (var i = 0; i < renderers.Length; i++)
+                {
+                    renderers[i].enabled = renderers[i].name == "Haori";
+                    renderers[i].sharedMaterials = Enumerable.Repeat(silhouetteMaterial, originals[i].Length).ToArray();
+                }
+                camera.backgroundColor = Color.black;
+                camera.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                image.Apply();
+                var silhouette = image.GetPixels32();
+                var overlap = new OverlapRecord { pose = pose, view = view, image = $"{pose}_{view}_overlap-mask.png" };
+                for (var i = 0; i < silhouette.Length; i++)
+                {
+                    var covered = silhouette[i].r > 220;
+                    var bodyVisible = bodyPixels[i].r > 220 && bodyPixels[i].g < 40 && bodyPixels[i].b < 40;
+                    if (covered) overlap.garmentPixels++;
+                    if (covered && bodyVisible) overlap.bodyOverGarmentPixels++;
+                    silhouette[i] = covered && bodyVisible ? new Color32(255, 0, 0, 255)
+                        : covered ? new Color32(110, 110, 110, 255) : new Color32(0, 0, 0, 255);
+                }
+                image.SetPixels32(silhouette);
+                image.Apply();
+                var overlapPath = Path.Combine(output, overlap.image);
+                File.WriteAllBytes(overlapPath, image.EncodeToPNG());
+                Result.projectedOverlap.Add(overlap);
+                Result.inspectionImages.Add(overlap.image);
+                Result.inspectionImageHashes.Add(new InspectionRecord { path = overlap.image, sha256 = FileHash(overlapPath) });
             }
             finally
             {
                 for (var i = 0; i < renderers.Length; i++)
+                {
                     renderers[i].sharedMaterials = originals[i];
+                    renderers[i].enabled = enabled[i];
+                }
+                camera.backgroundColor = background;
                 UnityEngine.Object.Destroy(image);
                 UnityEngine.Object.Destroy(bodyMaterial);
                 UnityEngine.Object.Destroy(otherMaterial);
+                UnityEngine.Object.Destroy(silhouetteMaterial);
             }
         }
     }

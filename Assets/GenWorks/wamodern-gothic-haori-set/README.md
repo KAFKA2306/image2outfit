@@ -28,6 +28,7 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 - The candidate remains WORKING. Owner appearance approval, complete penetration review, VRChat runtime verification and release are outstanding.
 - The baked half-arm helper turns approximately 73° for a 145° upper-arm rotation in the raised-arm pose. The pose check records both sides and the angle error for each pose. This measurement does not establish motion or appearance acceptance.
 - The Unity edge probe rebakes the worst edge with both endpoints using the first endpoint's weights. In the raised-arm pose, changing the second endpoint's weights moves it 15.42 mm. The cloned baseline bake matches within 0.001 mm. Both endpoints use the lining swatch UV. The probe is diagnostic and does not establish release acceptance.
-- Next action: refit the right shoulder lining weights against the actual neutral and raised-arm bakes, preserving the outer surface and body clearance. Review the underarm fold and crouch overlap directly after rebuilding.
+- The Unity pose check now records projected body overlap with the isolated haori silhouette from four views. Red pixels identify visible body within the silhouette, including intentional openings and foreground occlusion. These images do not establish physical penetration.
+- Next action: inspect the projected overlap images alongside the posed renders, then localize the right shoulder lining refit to the underarm fold. Preserve the outer surface and recheck body clearance and crouch overlap after rebuilding.
 - Earlier candidates that failed: `config/products/wamodern-gothic-haori-set/shiroino-v8` to `shiroino-v11`.
 - Rights: `config/products/wamodern-gothic-haori-set/license.json` (Shiroino body, CC0).
