@@ -148,8 +148,42 @@ namespace Image2Outfit.Editor
             public string outfitFbxSha256;
             public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
             public List<OverlapRecord> projectedOverlap = new List<OverlapRecord>();
+            public List<SurfaceDistanceRecord> surfaceDistances = new List<SurfaceDistanceRecord>();
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
+        }
+
+        [Serializable]
+        private sealed class SurfaceDistanceRecord
+        {
+            public string pose;
+            public int garmentVertices;
+            public int within30Mm;
+            public int behindSurface1Mm;
+            public int behindSurface3Mm;
+            public float minimumSignedMm;
+            public int minimumVertexIndex;
+            public Vector3 minimumWorldPosition;
+            public float nearestAbsoluteMm;
+            public Vector3 bodyWorldCentre;
+            public Vector3 bodyWorldSize;
+            public Vector3 garmentWorldCentre;
+            public Vector3 garmentWorldSize;
+            public List<SurfaceRegionRecord> regions = new List<SurfaceRegionRecord>();
+        }
+
+        [Serializable]
+        private sealed class SurfaceRegionRecord
+        {
+            public string region;
+            public int vertices;
+            public int within30Mm;
+            public int behindSurface1Mm;
+            public int behindSurface3Mm;
+            public float minimumSignedMm;
+            public int minimumVertexIndex = -1;
+            public Vector2 minimumUv;
+            public Vector3 minimumWorldPosition;
         }
 
         [Serializable]
@@ -399,7 +433,10 @@ namespace Image2Outfit.Editor
                     Result.errors.Add($"{pose}: {renderer.name} has {outside} vertices outside its culling bounds");
                 UnityEngine.Object.Destroy(mesh);
                 if (!string.IsNullOrEmpty(inspectionBody) && renderer.name == "Haori")
+                {
                     MeasureStretch(renderer, pose);
+                    MeasureBodySurface(renderer, pose);
+                }
             }
         }
 
@@ -433,6 +470,229 @@ namespace Image2Outfit.Editor
                     }
                 }
                 Result.halfArmMotion.Add(record);
+            }
+        }
+
+        // Nearest oriented body triangles provide a local clearance diagnostic.
+        // Open boundaries and nearby body parts can make the sign ambiguous.
+        private sealed class SurfaceTree
+        {
+            private struct Triangle
+            {
+                public Vector3 a, b, c, normal, centre;
+                public Bounds bounds;
+            }
+
+            private sealed class Node
+            {
+                public Bounds bounds;
+                public Node left, right;
+                public int start, count;
+            }
+
+            private readonly Triangle[] triangles;
+            private readonly Node root;
+
+            public SurfaceTree(Vector3[] vertices, Vector3[] normals, int[] indices)
+            {
+                var items = new List<Triangle>();
+                for (var i = 0; i < indices.Length; i += 3)
+                {
+                    var a = vertices[indices[i]];
+                    var b = vertices[indices[i + 1]];
+                    var c = vertices[indices[i + 2]];
+                    if (Vector3.Cross(b - a, c - a).sqrMagnitude < 1e-18f) continue;
+                    var bounds = new Bounds(a, Vector3.zero);
+                    bounds.Encapsulate(b);
+                    bounds.Encapsulate(c);
+                    items.Add(new Triangle {
+                        a = a, b = b, c = c, bounds = bounds, centre = (a + b + c) / 3f,
+                        normal = (normals[indices[i]] + normals[indices[i + 1]] + normals[indices[i + 2]]).normalized
+                    });
+                }
+                triangles = items.ToArray();
+                if (triangles.Length == 0) throw new InvalidOperationException("Empty body surface");
+                root = Build(0, triangles.Length);
+            }
+
+            private Node Build(int start, int count)
+            {
+                var bounds = triangles[start].bounds;
+                for (var i = start + 1; i < start + count; i++) bounds.Encapsulate(triangles[i].bounds);
+                var node = new Node { bounds = bounds, start = start, count = count };
+                if (count <= 8) return node;
+                var size = bounds.size;
+                var axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+                Array.Sort(triangles, start, count, Comparer<Triangle>.Create(
+                    (a, b) => a.centre[axis].CompareTo(b.centre[axis])));
+                var half = count / 2;
+                node.left = Build(start, half);
+                node.right = Build(start + half, count - half);
+                return node;
+            }
+
+            private static Vector3 SegmentPoint(Vector3 p, Vector3 a, Vector3 b)
+            {
+                var ab = b - a;
+                var t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-20f));
+                return a + t * ab;
+            }
+
+            private static Vector3 Closest(Vector3 p, Triangle t)
+            {
+                var ab = t.b - t.a;
+                var ac = t.c - t.a;
+                var ap = p - t.a;
+                var aa = Vector3.Dot(ab, ab);
+                var bb = Vector3.Dot(ab, ac);
+                var cc = Vector3.Dot(ac, ac);
+                var d = aa * cc - bb * bb;
+                if (d > 1e-18f)
+                {
+                    var u = (cc * Vector3.Dot(ap, ab) - bb * Vector3.Dot(ap, ac)) / d;
+                    var v = (aa * Vector3.Dot(ap, ac) - bb * Vector3.Dot(ap, ab)) / d;
+                    if (u >= 0 && v >= 0 && u + v <= 1) return t.a + u * ab + v * ac;
+                }
+                var x = SegmentPoint(p, t.a, t.b);
+                var y = SegmentPoint(p, t.b, t.c);
+                var z = SegmentPoint(p, t.c, t.a);
+                if ((p - y).sqrMagnitude < (p - x).sqrMagnitude) x = y;
+                return (p - z).sqrMagnitude < (p - x).sqrMagnitude ? z : x;
+            }
+
+            private void Search(Node node, Vector3 p, ref float best, ref float sign)
+            {
+                if (node.bounds.SqrDistance(p) >= best) return;
+                if (node.left == null)
+                {
+                    for (var i = node.start; i < node.start + node.count; i++)
+                    {
+                        var delta = p - Closest(p, triangles[i]);
+                        var dist = delta.sqrMagnitude;
+                        if (dist >= best) continue;
+                        best = dist;
+                        sign = Vector3.Dot(delta, triangles[i].normal) < 0 ? -1f : 1f;
+                    }
+                    return;
+                }
+                var first = node.left;
+                var second = node.right;
+                if (second.bounds.SqrDistance(p) < first.bounds.SqrDistance(p))
+                {
+                    first = node.right;
+                    second = node.left;
+                }
+                Search(first, p, ref best, ref sign);
+                Search(second, p, ref best, ref sign);
+            }
+
+            public float SignedDistance(Vector3 p)
+            {
+                var best = float.PositiveInfinity;
+                var sign = 1f;
+                Search(root, p, ref best, ref sign);
+                return sign * Mathf.Sqrt(best);
+            }
+        }
+
+        private static void MeasureBodySurface(SkinnedMeshRenderer garment, string pose)
+        {
+            if (pose == "neutral")
+            {
+                // Exercise both signs and the tree traversal on a known surface.
+                var points = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var indices = new List<int>();
+                for (var i = 0; i < 12; i++)
+                {
+                    var x = i * 2f;
+                    var start = points.Count;
+                    points.AddRange(new[] { new Vector3(x, 0, 0), new Vector3(x + 1, 0, 0), new Vector3(x, 1, 0) });
+                    normals.AddRange(new[] { Vector3.forward, Vector3.forward, Vector3.forward });
+                    indices.AddRange(new[] { start, start + 1, start + 2 });
+                }
+                var test = new SurfaceTree(points.ToArray(), normals.ToArray(), indices.ToArray());
+                if (Mathf.Abs(test.SignedDistance(new Vector3(8.2f, 0.2f, 0.01f)) - 0.01f) > 1e-5f ||
+                    Mathf.Abs(test.SignedDistance(new Vector3(8.2f, 0.2f, -0.01f)) + 0.01f) > 1e-5f)
+                    throw new InvalidOperationException("Surface distance self-check failed");
+            }
+            var body = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Single(r => r.name == inspectionBody);
+            var bodyMesh = new Mesh();
+            var clothMesh = new Mesh();
+            try
+            {
+                // Use the scaled bake with the renderer's full world transform.
+                // Imported outfit renderers can have a different FBX scale from the body.
+                body.BakeMesh(bodyMesh, true);
+                garment.BakeMesh(clothMesh, true);
+                var bodyMatrix = body.transform.localToWorldMatrix;
+                var normalMatrix = bodyMatrix.inverse.transpose;
+                var bodyVertices = bodyMesh.vertices.Select(bodyMatrix.MultiplyPoint3x4).ToArray();
+                var bodyNormals = bodyMesh.normals.Select(n => normalMatrix.MultiplyVector(n).normalized).ToArray();
+                if (bodyNormals.Length != bodyVertices.Length)
+                    throw new InvalidOperationException("Body surface normals are required");
+                var tree = new SurfaceTree(bodyVertices, bodyNormals, bodyMesh.triangles);
+                var clothMatrix = garment.transform.localToWorldMatrix;
+                var vertices = clothMesh.vertices;
+                var bodyBounds = new Bounds(bodyVertices[0], Vector3.zero);
+                foreach (var v in bodyVertices) bodyBounds.Encapsulate(v);
+                var clothBounds = new Bounds(clothMatrix.MultiplyPoint3x4(vertices[0]), Vector3.zero);
+                foreach (var v in vertices) clothBounds.Encapsulate(clothMatrix.MultiplyPoint3x4(v));
+                var sizeRatio = clothBounds.size.magnitude / bodyBounds.size.magnitude;
+                if (sizeRatio < 0.1f || sizeRatio > 10f)
+                    throw new InvalidOperationException("Body and garment bake scales disagree: " + sizeRatio);
+                var record = new SurfaceDistanceRecord {
+                    pose = pose, garmentVertices = vertices.Length, minimumSignedMm = float.PositiveInfinity,
+                    minimumVertexIndex = -1, nearestAbsoluteMm = float.PositiveInfinity,
+                    bodyWorldCentre = bodyBounds.center, bodyWorldSize = bodyBounds.size,
+                    garmentWorldCentre = clothBounds.center, garmentWorldSize = clothBounds.size
+                };
+                var uv = garment.sharedMesh.uv;
+                if (uv.Length != vertices.Length)
+                    throw new InvalidOperationException("Garment UVs are required for surface regions");
+                foreach (var region in new[] { "outer-panel", "collar", "lining", "cord", "other" })
+                    record.regions.Add(new SurfaceRegionRecord { region = region, minimumSignedMm = float.PositiveInfinity });
+                for (var i = 0; i < vertices.Length; i++)
+                {
+                    var world = clothMatrix.MultiplyPoint3x4(vertices[i]);
+                    var mm = tree.SignedDistance(world) * 1000f;
+                    record.nearestAbsoluteMm = Mathf.Min(record.nearestAbsoluteMm, Mathf.Abs(mm));
+                    // Match the actual atlas regions assigned by the haori builder.
+                    var regionIndex = uv[i].y >= 0.5f ? 0 : uv[i].x < 0.25f ? 1
+                        : uv[i].x < 0.5f ? 2 : uv[i].x < 0.75f ? 3 : 4;
+                    var region = record.regions[regionIndex];
+                    region.vertices++;
+                    if (Mathf.Abs(mm) >= 30f) continue;
+                    record.within30Mm++;
+                    region.within30Mm++;
+                    if (mm < -1f) record.behindSurface1Mm++;
+                    if (mm < -3f) record.behindSurface3Mm++;
+                    if (mm < -1f) region.behindSurface1Mm++;
+                    if (mm < -3f) region.behindSurface3Mm++;
+                    if (mm < region.minimumSignedMm)
+                    {
+                        region.minimumSignedMm = mm;
+                        region.minimumVertexIndex = i;
+                        region.minimumUv = uv[i];
+                        region.minimumWorldPosition = world;
+                    }
+                    if (mm < record.minimumSignedMm)
+                    {
+                        record.minimumSignedMm = mm;
+                        record.minimumVertexIndex = i;
+                        record.minimumWorldPosition = world;
+                    }
+                }
+                if (record.minimumVertexIndex < 0) record.minimumSignedMm = 0f;
+                foreach (var region in record.regions)
+                    if (region.minimumVertexIndex < 0) region.minimumSignedMm = 0f;
+                Result.surfaceDistances.Add(record);
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(bodyMesh);
+                UnityEngine.Object.Destroy(clothMesh);
             }
         }
 
