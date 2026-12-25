@@ -3,7 +3,7 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Working candidate multipose-drape-r17-raised-clearance. Raised-arm edges above double relative to neutral: 2382 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
+  "statusNote": "Working candidate multipose-drape-r31-smoothed-clearance. Raised-arm edges above double relative to neutral: 2374 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
@@ -25,19 +25,19 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-25T02:58:38.615474+00:00"
+    "generatedAt": "2026-12-25T05:16:49.225401+00:00"
   },
   "poseDeformation": {
-    "buildRevision": "multipose-drape-r17-raised-clearance",
+    "buildRevision": "multipose-drape-r31-smoothed-clearance",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
-    "outfitFbxSha256": "6ff5ce0f11cfff8ff5482726bb5306aade08401805c9a51c1f82361ebec81196",
-    "candidateManifestSha256": "4abf5a4f8c5f1bd4c44e43e6355a68601f2dfc74e37c491ae66914c26dd61e00",
-    "reportSha256": "b3c05c9432f76db785509e2d66ec907bbac0122b5789aefcd88eb5c2e3b16405",
+    "outfitFbxSha256": "d625bb3e04cab52844b31a924c6e49c4ad88821da2594a4c67bed15e7c9092aa",
+    "candidateManifestSha256": "325f4a8ad523a287348b6399377eb1c76604717434a64ffb48f4d8347b7d245d",
+    "reportSha256": "9ccc6a058b975397f6468d9ffd83e1699ca33c76bfc5f2dd2a4949eae176a418",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
     "worstArmsUpEdgeMm": {
-      "neutral": 1.8309037685394287,
-      "posed": 26.606889724731445
+      "neutral": 1.8922795057296753,
+      "posed": 26.48880958557129
     },
     "edgeSamplesPerPose": 99336,
     "poses": {
@@ -47,54 +47,54 @@
         "edgesAboveDouble": 0
       },
       "arms-up": {
-        "percentile95": 1.4386231899261475,
-        "maximum": 14.532106399536133,
-        "edgesAboveDouble": 2382
+        "percentile95": 1.4578341245651245,
+        "maximum": 13.998359680175781,
+        "edgesAboveDouble": 2374
       },
       "step": {
-        "percentile95": 1.0207130908966064,
+        "percentile95": 1.020460605621338,
         "maximum": 1.2455556392669678,
         "edgesAboveDouble": 0
       },
       "one-arm": {
-        "percentile95": 1.1609729528427124,
-        "maximum": 10.901966094970703,
-        "edgesAboveDouble": 1226
+        "percentile95": 1.1658766269683838,
+        "maximum": 10.663835525512695,
+        "edgesAboveDouble": 1256
       },
       "arm-cross": {
-        "percentile95": 1.1546095609664917,
-        "maximum": 5.585348129272461,
-        "edgesAboveDouble": 160
+        "percentile95": 1.1566625833511353,
+        "maximum": 4.027966499328613,
+        "edgesAboveDouble": 130
       },
       "arms-forward": {
-        "percentile95": 1.1887832880020142,
-        "maximum": 7.41400671005249,
-        "edgesAboveDouble": 642
+        "percentile95": 1.186413049697876,
+        "maximum": 7.151483535766602,
+        "edgesAboveDouble": 620
       },
       "arms-back": {
-        "percentile95": 1.0917500257492065,
-        "maximum": 6.056983470916748,
-        "edgesAboveDouble": 144
+        "percentile95": 1.0894184112548828,
+        "maximum": 4.399021625518799,
+        "edgesAboveDouble": 142
       },
       "arms-back-bent": {
-        "percentile95": 1.1146756410598755,
-        "maximum": 6.0570149421691895,
-        "edgesAboveDouble": 144
+        "percentile95": 1.112404704093933,
+        "maximum": 4.399021625518799,
+        "edgesAboveDouble": 142
       },
       "sit": {
-        "percentile95": 1.1558572053909302,
-        "maximum": 2.014641761779785,
+        "percentile95": 1.1576007604599,
+        "maximum": 2.014641284942627,
         "edgesAboveDouble": 6
       },
       "crouch": {
-        "percentile95": 1.199048399925232,
-        "maximum": 2.058156728744507,
+        "percentile95": 1.1972736120224,
+        "maximum": 2.0581562519073486,
         "edgesAboveDouble": 48
       },
       "prone": {
-        "percentile95": 1.2860159873962402,
-        "maximum": 9.75586223602295,
-        "edgesAboveDouble": 1408
+        "percentile95": 1.290922999382019,
+        "maximum": 9.366308212280273,
+        "edgesAboveDouble": 1352
       }
     },
     "halfArmMotion": [
@@ -274,7 +274,67 @@
         "helperAngleDegrees": 52.903236389160156,
         "expectedHalfAngleErrorDegrees": 0.4032440185546875
       }
-    ]
+    ],
+    "surfaceIntersections": {
+      "method": "Unity baked garment triangles intersecting baked body triangles; diagnostic only",
+      "poses": {
+        "neutral": {
+          "outer": 737,
+          "collar": 28,
+          "lining": 711
+        },
+        "arms-up": {
+          "outer": 0,
+          "collar": 0,
+          "lining": 0
+        },
+        "step": {
+          "outer": 735,
+          "collar": 45,
+          "lining": 759
+        },
+        "one-arm": {
+          "outer": 375,
+          "collar": 10,
+          "lining": 361
+        },
+        "arm-cross": {
+          "outer": 699,
+          "collar": 163,
+          "lining": 669
+        },
+        "arms-forward": {
+          "outer": 219,
+          "collar": 26,
+          "lining": 260
+        },
+        "arms-back": {
+          "outer": 0,
+          "collar": 0,
+          "lining": 47
+        },
+        "arms-back-bent": {
+          "outer": 138,
+          "collar": 82,
+          "lining": 178
+        },
+        "sit": {
+          "outer": 628,
+          "collar": 58,
+          "lining": 627
+        },
+        "crouch": {
+          "outer": 780,
+          "collar": 90,
+          "lining": 779
+        },
+        "prone": {
+          "outer": 0,
+          "collar": 0,
+          "lining": 0
+        }
+      }
+    }
   },
   "blockers": [
     "Inspect the remaining shoulder stretch and underarm folds during motion.",

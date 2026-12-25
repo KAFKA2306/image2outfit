@@ -24,6 +24,9 @@ ap.add_argument("--fbx-out", required=True)
 ap.add_argument("--blend-out", required=True)
 ap.add_argument("--texture-out", required=True)
 ap.add_argument("--previews", required=True)
+ap.add_argument("--surface-corrections")
+ap.add_argument("--surface-sha256")
+ap.add_argument("--surface-source-fbx")
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 F = np.load(A.fit)
 P = json.load(open(A.pattern, encoding="utf-8"))
@@ -232,6 +235,14 @@ haori = bpy.data.objects.new("Haori", me)
 sc.collection.objects.link(haori)
 me.materials.append(m_haori)
 me.materials.append(material("LiningTmp", (1, 1, 1)))
+clearance_adjustment = None
+if A.surface_corrections:
+    sys.path.insert(0, os.path.dirname(__file__))
+    from clearance import apply_clearance
+
+    clearance_adjustment = apply_clearance(
+        me, A.surface_corrections, A.surface_sha256, A.surface_source_fbx, edges
+    )
 bind(haori, weights)
 bpy.ops.object.select_all(action="DESELECT")
 haori.select_set(True)
@@ -514,6 +525,8 @@ def inside(ob, eps):
 
 
 metrics = {"tris": {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OUT}, "poses": {}}
+if clearance_adjustment is not None:
+    metrics["surfaceClearanceAdjustment"] = clearance_adjustment
 for a in (-72, -55, -30, 0, 30, 60, 100):
     set_pose(a)
     metrics["poses"][a] = {"haori": inside(haori, 0.001), "himo": inside(himo, 0.001)}

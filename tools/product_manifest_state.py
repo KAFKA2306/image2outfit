@@ -73,6 +73,19 @@ def record_pose_deformation(
         "poses": poses,
         "halfArmMotion": report.get("halfArmMotion", []),
     }
+    distances = report.get("surfaceDistances", [])
+    if distances and all("intersectingOuterTriangles" in p for p in distances):
+        updated["poseDeformation"]["surfaceIntersections"] = {
+            "method": "Unity baked garment triangles intersecting baked body triangles; diagnostic only",
+            "poses": {
+                p["pose"]: {
+                    "outer": p["intersectingOuterTriangles"],
+                    "collar": p["intersectingCollarTriangles"],
+                    "lining": p["intersectingLiningTriangles"],
+                }
+                for p in distances
+            },
+        }
     if promote_from_revision is not None:
         updated["statusNote"] = (
             f"Working candidate {job['buildRevision']}. Raised-arm edges above double "

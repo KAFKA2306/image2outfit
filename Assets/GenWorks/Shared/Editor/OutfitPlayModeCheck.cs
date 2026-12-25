@@ -149,6 +149,7 @@ namespace Image2Outfit.Editor
             public List<InspectionRecord> inspectionImageHashes = new List<InspectionRecord>();
             public List<OverlapRecord> projectedOverlap = new List<OverlapRecord>();
             public List<SurfaceDistanceRecord> surfaceDistances = new List<SurfaceDistanceRecord>();
+            public string surfaceCorrectionSha256;
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
         }
@@ -170,7 +171,41 @@ namespace Image2Outfit.Editor
             public Vector3 garmentWorldCentre;
             public Vector3 garmentWorldSize;
             public List<SurfaceRegionRecord> regions = new List<SurfaceRegionRecord>();
+            public int intersectingGarmentTriangles;
+            public int intersectingOuterTriangles;
+            public int intersectingCollarTriangles;
+            public int intersectingLiningTriangles;
+            public List<Vector2> intersectionOuterUvs = new List<Vector2>();
+            public List<IntersectionUvBin> intersectionOuterUvBins = new List<IntersectionUvBin>();
+            public float skinReconstructionP95Mm;
+            public float skinReconstructionMaximumMm;
         }
+
+        [Serializable]
+        private sealed class IntersectionUvBin
+        {
+            public Vector2 minimum;
+            public Vector2 maximum;
+            public int triangles;
+        }
+
+        [Serializable]
+        private sealed class SurfaceCorrection
+        {
+            public Vector3 rest;
+            public Vector2 uv;
+            public Vector3 delta;
+            public float requestedWorldMm;
+        }
+
+        [Serializable]
+        private sealed class SurfaceCorrections
+        {
+            public string outfitFbxSha256;
+            public List<SurfaceCorrection> vertices = new List<SurfaceCorrection>();
+        }
+
+        private static SurfaceCorrections corrections;
 
         [Serializable]
         private sealed class SurfaceRegionRecord
@@ -365,6 +400,13 @@ namespace Image2Outfit.Editor
             EditorApplication.update -= Tick;
             SessionState.SetBool(Key, false);
             Result.passed = Result.errors.Count == 0;
+            if (Result.passed && corrections != null)
+            {
+                corrections.outfitFbxSha256 = Result.outfitFbxSha256;
+                var path = Path.Combine(output, "surface-corrections.json");
+                File.WriteAllText(path, JsonUtility.ToJson(corrections));
+                Result.surfaceCorrectionSha256 = FileHash(path);
+            }
             if (output != null)
                 File.WriteAllText(Path.Combine(output, "play-check.json"), JsonUtility.ToJson(Result, true));
             foreach (var error in Result.errors)
@@ -560,7 +602,7 @@ namespace Image2Outfit.Editor
                 return (p - z).sqrMagnitude < (p - x).sqrMagnitude ? z : x;
             }
 
-            private void Search(Node node, Vector3 p, ref float best, ref float sign)
+            private void Search(Node node, Vector3 p, ref float best, ref float sign, ref Vector3 normal)
             {
                 if (node.bounds.SqrDistance(p) >= best) return;
                 if (node.left == null)
@@ -571,6 +613,7 @@ namespace Image2Outfit.Editor
                         var dist = delta.sqrMagnitude;
                         if (dist >= best) continue;
                         best = dist;
+                        normal = triangles[i].normal;
                         sign = Vector3.Dot(delta, triangles[i].normal) < 0 ? -1f : 1f;
                     }
                     return;
@@ -582,16 +625,70 @@ namespace Image2Outfit.Editor
                     first = node.right;
                     second = node.left;
                 }
-                Search(first, p, ref best, ref sign);
-                Search(second, p, ref best, ref sign);
+                Search(first, p, ref best, ref sign, ref normal);
+                Search(second, p, ref best, ref sign, ref normal);
             }
 
             public float SignedDistance(Vector3 p)
             {
                 var best = float.PositiveInfinity;
                 var sign = 1f;
-                Search(root, p, ref best, ref sign);
+                var normal = Vector3.zero;
+                Search(root, p, ref best, ref sign, ref normal);
                 return sign * Mathf.Sqrt(best);
+            }
+
+            public Vector3 ClearanceRequest(Vector3 p, float gap, float radius)
+            {
+                var best = float.PositiveInfinity;
+                var sign = 1f;
+                var normal = Vector3.zero;
+                Search(root, p, ref best, ref sign, ref normal);
+                if (best >= radius * radius || sign > 0) return Vector3.zero;
+                return normal * (gap + Mathf.Sqrt(best));
+            }
+
+            private static bool SegmentTriangle(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
+            {
+                var direction = q - p;
+                var e1 = b - a;
+                var e2 = c - a;
+                var h = Vector3.Cross(direction, e2);
+                var determinant = Vector3.Dot(e1, h);
+                if (Mathf.Abs(determinant) < 1e-12f) return false;
+                var inverse = 1f / determinant;
+                var s = p - a;
+                var u = inverse * Vector3.Dot(s, h);
+                if (u < 0 || u > 1) return false;
+                var r = Vector3.Cross(s, e1);
+                var v = inverse * Vector3.Dot(direction, r);
+                if (v < 0 || u + v > 1) return false;
+                var t = inverse * Vector3.Dot(e2, r);
+                return t >= 0 && t <= 1;
+            }
+
+            private bool Intersects(Node node, Bounds bounds, Vector3 a, Vector3 b, Vector3 c)
+            {
+                if (!node.bounds.Intersects(bounds)) return false;
+                if (node.left != null)
+                    return Intersects(node.left, bounds, a, b, c) || Intersects(node.right, bounds, a, b, c);
+                for (var i = node.start; i < node.start + node.count; i++)
+                {
+                    var t = triangles[i];
+                    if (!t.bounds.Intersects(bounds)) continue;
+                    if (SegmentTriangle(a, b, t.a, t.b, t.c) || SegmentTriangle(b, c, t.a, t.b, t.c) ||
+                        SegmentTriangle(c, a, t.a, t.b, t.c) || SegmentTriangle(t.a, t.b, a, b, c) ||
+                        SegmentTriangle(t.b, t.c, a, b, c) || SegmentTriangle(t.c, t.a, a, b, c)) return true;
+                }
+                return false;
+            }
+
+            public bool IntersectsTriangle(Vector3 a, Vector3 b, Vector3 c)
+            {
+                var bounds = new Bounds(a, Vector3.zero);
+                bounds.Encapsulate(b);
+                bounds.Encapsulate(c);
+                return Intersects(root, bounds, a, b, c);
             }
         }
 
@@ -613,7 +710,11 @@ namespace Image2Outfit.Editor
                 }
                 var test = new SurfaceTree(points.ToArray(), normals.ToArray(), indices.ToArray());
                 if (Mathf.Abs(test.SignedDistance(new Vector3(8.2f, 0.2f, 0.01f)) - 0.01f) > 1e-5f ||
-                    Mathf.Abs(test.SignedDistance(new Vector3(8.2f, 0.2f, -0.01f)) + 0.01f) > 1e-5f)
+                    Mathf.Abs(test.SignedDistance(new Vector3(8.2f, 0.2f, -0.01f)) + 0.01f) > 1e-5f ||
+                    !test.IntersectsTriangle(new Vector3(8.2f, 0.2f, -0.01f),
+                        new Vector3(8.2f, 0.2f, 0.01f), new Vector3(8.4f, 0.2f, 0.01f)) ||
+                    test.IntersectsTriangle(new Vector3(8.2f, 0.2f, 0.01f),
+                        new Vector3(8.3f, 0.2f, 0.01f), new Vector3(8.2f, 0.3f, 0.01f)))
                     throw new InvalidOperationException("Surface distance self-check failed");
             }
             var body = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
@@ -651,6 +752,61 @@ namespace Image2Outfit.Editor
                 var uv = garment.sharedMesh.uv;
                 if (uv.Length != vertices.Length)
                     throw new InvalidOperationException("Garment UVs are required for surface regions");
+                // Check whether the exported bind poses reproduce Unity's actual
+                // bake before using bone transforms to map corrections to rest space.
+                var source = garment.sharedMesh;
+                var restVertices = source.vertices;
+                var weights = source.boneWeights;
+                var bindPoses = source.bindposes;
+                var bones = garment.bones;
+                if (restVertices.Length != vertices.Length || weights.Length != vertices.Length ||
+                    bindPoses.Length != bones.Length)
+                    throw new InvalidOperationException("Garment skin reconstruction inputs disagree");
+                var skinMatrices = bones.Select((bone, i) => bone.localToWorldMatrix * bindPoses[i]).ToArray();
+                if (pose == "neutral")
+                {
+                    corrections = new SurfaceCorrections();
+                    for (var i = 0; i < vertices.Length; i++)
+                        corrections.vertices.Add(new SurfaceCorrection { rest = restVertices[i], uv = uv[i] });
+                }
+                if (corrections == null || corrections.vertices.Count != vertices.Length)
+                    throw new InvalidOperationException("Neutral correction correspondence is required");
+                var residuals = new float[vertices.Length];
+                for (var i = 0; i < vertices.Length; i++)
+                {
+                    if ((corrections.vertices[i].rest - restVertices[i]).sqrMagnitude > 1e-10f ||
+                        (corrections.vertices[i].uv - uv[i]).sqrMagnitude > 1e-10f)
+                        throw new InvalidOperationException("Garment rest correspondence changed between poses");
+                    var w = weights[i];
+                    var p = restVertices[i];
+                    var reconstructed = skinMatrices[w.boneIndex0].MultiplyPoint3x4(p) * w.weight0
+                        + skinMatrices[w.boneIndex1].MultiplyPoint3x4(p) * w.weight1
+                        + skinMatrices[w.boneIndex2].MultiplyPoint3x4(p) * w.weight2
+                        + skinMatrices[w.boneIndex3].MultiplyPoint3x4(p) * w.weight3;
+                    residuals[i] = Vector3.Distance(reconstructed, clothMatrix.MultiplyPoint3x4(vertices[i])) * 1000f;
+                    if (uv[i].y < 0.5f) continue;
+                    var request = tree.ClearanceRequest(clothMatrix.MultiplyPoint3x4(vertices[i]), 0.0048f, 0.03f);
+                    var mm = request.magnitude * 1000f;
+                    var entry = corrections.vertices[i];
+                    if (mm <= entry.requestedWorldMm) continue;
+                    var linear = Matrix4x4.identity;
+                    for (var axis = 0; axis < 3; axis++)
+                    {
+                        var basis = axis == 0 ? Vector3.right : axis == 1 ? Vector3.up : Vector3.forward;
+                        var column = skinMatrices[w.boneIndex0].MultiplyVector(basis) * w.weight0
+                            + skinMatrices[w.boneIndex1].MultiplyVector(basis) * w.weight1
+                            + skinMatrices[w.boneIndex2].MultiplyVector(basis) * w.weight2
+                            + skinMatrices[w.boneIndex3].MultiplyVector(basis) * w.weight3;
+                        linear.SetColumn(axis, new Vector4(column.x, column.y, column.z, 0));
+                    }
+                    if (Mathf.Abs(linear.determinant) < 1e-12f)
+                        throw new InvalidOperationException("Singular garment skin transform");
+                    entry.delta = linear.inverse.MultiplyVector(Vector3.ClampMagnitude(request, 0.012f));
+                    entry.requestedWorldMm = mm;
+                }
+                Array.Sort(residuals);
+                record.skinReconstructionP95Mm = residuals[Mathf.CeilToInt(residuals.Length * 0.95f) - 1];
+                record.skinReconstructionMaximumMm = residuals[residuals.Length - 1];
                 foreach (var region in new[] { "outer-panel", "collar", "lining", "cord", "other" })
                     record.regions.Add(new SurfaceRegionRecord { region = region, minimumSignedMm = float.PositiveInfinity });
                 for (var i = 0; i < vertices.Length; i++)
@@ -687,6 +843,38 @@ namespace Image2Outfit.Editor
                 if (record.minimumVertexIndex < 0) record.minimumSignedMm = 0f;
                 foreach (var region in record.regions)
                     if (region.minimumVertexIndex < 0) region.minimumSignedMm = 0f;
+                // Count actual triangle crossings separately from the signed
+                // nearest-surface heuristic, which is ambiguous at open edges.
+                var triangles = garment.sharedMesh.triangles;
+                var bins = new Dictionary<(int x, int y), int>();
+                for (var i = 0; i < triangles.Length; i += 3)
+                {
+                    var a = triangles[i];
+                    var b = triangles[i + 1];
+                    var c = triangles[i + 2];
+                    if (!tree.IntersectsTriangle(clothMatrix.MultiplyPoint3x4(vertices[a]),
+                        clothMatrix.MultiplyPoint3x4(vertices[b]), clothMatrix.MultiplyPoint3x4(vertices[c]))) continue;
+                    record.intersectingGarmentTriangles++;
+                    var centreUv = (uv[a] + uv[b] + uv[c]) / 3f;
+                    if (centreUv.y >= 0.5f)
+                    {
+                        record.intersectingOuterTriangles++;
+                        if (record.intersectionOuterUvs.Count < 16) record.intersectionOuterUvs.Add(centreUv);
+                        var key = (Mathf.Clamp(Mathf.FloorToInt(centreUv.x * 16), 0, 15),
+                            Mathf.Clamp(Mathf.FloorToInt(centreUv.y * 16), 0, 15));
+                        bins.TryGetValue(key, out var count);
+                        bins[key] = count + 1;
+                    }
+                    else if (centreUv.x < 0.25f) record.intersectingCollarTriangles++;
+                    else if (centreUv.x < 0.5f) record.intersectingLiningTriangles++;
+                }
+                foreach (var bin in bins.OrderByDescending(x => x.Value).ThenBy(x => x.Key.x).ThenBy(x => x.Key.y))
+                {
+                    var min = new Vector2(bin.Key.x / 16f, bin.Key.y / 16f);
+                    record.intersectionOuterUvBins.Add(new IntersectionUvBin {
+                        minimum = min, maximum = min + Vector2.one / 16f, triangles = bin.Value
+                    });
+                }
                 Result.surfaceDistances.Add(record);
             }
             finally

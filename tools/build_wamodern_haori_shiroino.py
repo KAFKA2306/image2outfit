@@ -72,12 +72,21 @@ def main() -> None:
     stage(py, STAGES / "texture.py", pattern, tex)
 
     product = ROOT / job["productRoot"]
+    clearance_args = []
+    if "surfaceClearance" in job:
+        clearance = job["surfaceClearance"]
+        clearance_args = [
+            "--surface-corrections", ROOT / clearance["path"],
+            "--surface-sha256", clearance["sha256"],
+            "--surface-source-fbx", clearance["sourceFbxSha256"],
+        ]
     sys.argv = [
         "blender_build.py", "--", "--fbx", str(BODY_FBX), "--fit", str(fit), "--pattern", str(pattern),
         "--texture", str(tex), "--out", str(out), "--tag", "review",
         "--fbx-out", str(ROOT / job["fbxAssetPath"]), "--blend-out", str(ROOT / job["blendPath"]),
         "--texture-out", str(product / "Textures" / "Haori_BaseColor.png"),
         "--previews", str(product / "Previews"),
+        *map(str, clearance_args),
     ]
     runpy.run_path(str(STAGES / "blender_build.py"), run_name="__main__")
     evidence = product / "Evidence"
