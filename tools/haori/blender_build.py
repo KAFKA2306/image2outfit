@@ -27,7 +27,7 @@ ap.add_argument("--previews", required=True)
 ap.add_argument("--surface-corrections")
 ap.add_argument("--surface-sha256")
 ap.add_argument("--surface-source-fbx")
-ap.add_argument("--surface-refinement", nargs=3, action="append", default=[])
+ap.add_argument("--surface-refinement", nargs=4, action="append", default=[])
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 F = np.load(A.fit)
 P = json.load(open(A.pattern, encoding="utf-8"))
@@ -245,8 +245,8 @@ if A.surface_corrections:
         me, A.surface_corrections, A.surface_sha256, A.surface_source_fbx, edges
     )
     clearance_adjustment["refinements"] = [
-        apply_clearance(me, path, digest, source, edges, max_move=0.004)
-        for path, digest, source in A.surface_refinement
+        apply_clearance(me, path, digest, source, edges, max_move=float(mm) / 1000)
+        for path, digest, source, mm in A.surface_refinement
     ]
 elif A.surface_refinement:
     raise ValueError("Surface refinements require the original clearance field")

@@ -84,6 +84,7 @@ def main() -> None:
             clearance_args.extend([
                 "--surface-refinement", str(ROOT / refinement["path"]),
                 refinement["sha256"], refinement["sourceFbxSha256"],
+                str(refinement.get("maxMoveMm", 4)),
             ])
     sys.argv = [
         "blender_build.py", "--", "--fbx", str(BODY_FBX), "--fit", str(fit), "--pattern", str(pattern),

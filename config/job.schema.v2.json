@@ -74,7 +74,8 @@
             "properties": {
               "path": {"type": "string", "minLength": 1},
               "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-              "sourceFbxSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              "sourceFbxSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "maxMoveMm": {"type": "number", "exclusiveMinimum": 0, "maximum": 8}
             }
           }
         }

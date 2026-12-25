@@ -206,6 +206,12 @@ namespace Image2Outfit.Editor
         }
 
         private static SurfaceCorrections corrections;
+        private struct ClearancePlane
+        {
+            public Vector3 gradient;
+            public float minimum;
+        }
+        private static List<ClearancePlane>[] clearancePlanes;
 
         [Serializable]
         private sealed class SurfaceRegionRecord
@@ -314,6 +320,8 @@ namespace Image2Outfit.Editor
 
         public static void Run()
         {
+            corrections = null;
+            clearancePlanes = null;
             var job = ReadJob();
             Directory.CreateDirectory(Work);
             AssetDatabase.Refresh();
@@ -402,6 +410,7 @@ namespace Image2Outfit.Editor
             Result.passed = Result.errors.Count == 0;
             if (Result.passed && corrections != null)
             {
+                SolveClearancePlanes();
                 corrections.outfitFbxSha256 = Result.outfitFbxSha256;
                 var path = Path.Combine(output, "surface-corrections.json");
                 File.WriteAllText(path, JsonUtility.ToJson(corrections));
@@ -638,14 +647,14 @@ namespace Image2Outfit.Editor
                 return sign * Mathf.Sqrt(best);
             }
 
-            public Vector3 ClearanceRequest(Vector3 p, float gap, float radius)
+            public bool ClearancePlaneAt(Vector3 p, float radius, out Vector3 normal, out float distance)
             {
                 var best = float.PositiveInfinity;
                 var sign = 1f;
-                var normal = Vector3.zero;
+                normal = Vector3.zero;
                 Search(root, p, ref best, ref sign, ref normal);
-                if (best >= radius * radius || sign > 0) return Vector3.zero;
-                return normal * (gap + Mathf.Sqrt(best));
+                distance = sign * Mathf.Sqrt(best);
+                return best < radius * radius && normal.sqrMagnitude > 0.5f;
             }
 
             private static bool SegmentTriangle(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
@@ -689,6 +698,31 @@ namespace Image2Outfit.Editor
                 bounds.Encapsulate(b);
                 bounds.Encapsulate(c);
                 return Intersects(root, bounds, a, b, c);
+            }
+        }
+
+        private static void SolveClearancePlanes()
+        {
+            if (clearancePlanes == null) return;
+            for (var i = 0; i < clearancePlanes.Length; i++)
+            {
+                var planes = clearancePlanes[i];
+                if (planes == null || !planes.Any(p => p.minimum > 0)) continue;
+                var displacement = Vector3.zero;
+                // Minimize squared clearance violations with a displacement
+                // penalty. Conflicting poses contribute together.
+                for (var iteration = 0; iteration < 80; iteration++)
+                {
+                    var step = -0.02f * displacement;
+                    foreach (var plane in planes)
+                    {
+                        var violation = plane.minimum - Vector3.Dot(plane.gradient, displacement);
+                        if (violation > 0) step += plane.gradient * (violation / planes.Count);
+                    }
+                    displacement = Vector3.ClampMagnitude(displacement + 0.8f * step, 0.012f);
+                }
+                corrections.vertices[i].delta = displacement;
+                corrections.vertices[i].requestedWorldMm = displacement.magnitude * 1000f;
             }
         }
 
@@ -766,6 +800,7 @@ namespace Image2Outfit.Editor
                 if (pose == "neutral")
                 {
                     corrections = new SurfaceCorrections();
+                    clearancePlanes = new List<ClearancePlane>[vertices.Length];
                     for (var i = 0; i < vertices.Length; i++)
                         corrections.vertices.Add(new SurfaceCorrection { rest = restVertices[i], uv = uv[i] });
                 }
@@ -785,10 +820,8 @@ namespace Image2Outfit.Editor
                         + skinMatrices[w.boneIndex3].MultiplyPoint3x4(p) * w.weight3;
                     residuals[i] = Vector3.Distance(reconstructed, clothMatrix.MultiplyPoint3x4(vertices[i])) * 1000f;
                     if (uv[i].y < 0.5f) continue;
-                    var request = tree.ClearanceRequest(clothMatrix.MultiplyPoint3x4(vertices[i]), 0.0048f, 0.03f);
-                    var mm = request.magnitude * 1000f;
-                    var entry = corrections.vertices[i];
-                    if (mm <= entry.requestedWorldMm) continue;
+                    if (!tree.ClearancePlaneAt(clothMatrix.MultiplyPoint3x4(vertices[i]), 0.03f,
+                        out var normal, out var distance)) continue;
                     var linear = Matrix4x4.identity;
                     for (var axis = 0; axis < 3; axis++)
                     {
@@ -799,10 +832,11 @@ namespace Image2Outfit.Editor
                             + skinMatrices[w.boneIndex3].MultiplyVector(basis) * w.weight3;
                         linear.SetColumn(axis, new Vector4(column.x, column.y, column.z, 0));
                     }
-                    if (Mathf.Abs(linear.determinant) < 1e-12f)
-                        throw new InvalidOperationException("Singular garment skin transform");
-                    entry.delta = linear.inverse.MultiplyVector(Vector3.ClampMagnitude(request, 0.012f));
-                    entry.requestedWorldMm = mm;
+                    var gradient = new Vector3(Vector3.Dot(normal, linear.GetColumn(0)),
+                        Vector3.Dot(normal, linear.GetColumn(1)), Vector3.Dot(normal, linear.GetColumn(2)));
+                    if (gradient.sqrMagnitude < 1e-8f) continue;
+                    if (clearancePlanes[i] == null) clearancePlanes[i] = new List<ClearancePlane>();
+                    clearancePlanes[i].Add(new ClearancePlane { gradient = gradient, minimum = 0.0048f - distance });
                 }
                 Array.Sort(residuals);
                 record.skinReconstructionP95Mm = residuals[Mathf.CeilToInt(residuals.Length * 0.95f) - 1];
