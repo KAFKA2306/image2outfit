@@ -6,6 +6,22 @@ SiroinoSotai_PC 向け衣装を Blender で制作し、編集可能ソース、F
 
 GitHub Pages は `tools/review_console.py` が各製品の `ProductManifest.json` と現在の証拠から生成します。別の手書き製品台帳は使いません。
 
+## よく使う場面
+
+まず次の表から、やりたいことに近い行を選んでください。
+
+| やりたいこと | 開く場所・打つコマンド | 出る成果 |
+| --- | --- | --- |
+| 製品の契約と必要な証拠を確認する | `config/products/<slug>/job.json`、`task explain PRODUCT=<slug>` | 採用する構築方法と必要な証拠 |
+| 製品の candidate を作る | `task candidate PRODUCT=<slug>` | `.image2outfit/products/<slug>/` 内の candidate |
+| 既存の不具合を直して再評価する | `task improve PRODUCT=<slug>` | 診断・実験・再評価の記録 |
+| レビュー済み candidate をリリースする | `task release PRODUCT=<slug>` | release validator の結果 |
+| 製品の完成状態を見る | `Assets/GenWorks/<slug>/ProductManifest.json` | `WORKING` / `COMPLETE` / `REJECTED` と gate 状態 |
+| 製品・試作・gate の表を分析する | `task dbt:build` → `.image2outfit/dbt/image2outfit.duckdb` | dbt の製品・run・gate・試作イテレーション表 |
+| 作業の前後に全体を検査する | `task audit:all`、`task check:python`、`task check:dbt` | 各検査の終了コード |
+
+表の行以外の操作は、必要になったときに下の節を参照してください。仕組みや履歴は末尾の「Documentation policy」から辿れます。
+
 ## 正本
 
 Markdown は入口と設計説明に限定します。変更され得る要件は、次の機械可読ファイルと実装を正本とします。
