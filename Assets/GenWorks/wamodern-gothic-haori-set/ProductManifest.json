@@ -3,7 +3,7 @@
   "productId": "wamodern-gothic-haori-set",
   "productRoot": "Assets/GenWorks/wamodern-gothic-haori-set",
   "status": "WORKING",
-  "statusNote": "Working candidate multipose-drape-r43-white-wrap. Raised-arm edges above double relative to neutral: 2324 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
+  "statusNote": "Working candidate multipose-drape-r44-hem-ease. Raised-arm edges above double relative to neutral: 2324 of 99336. Visual acceptance, penetration review, VRChat runtime and release remain unverified.",
   "handoff": {
     "resumable": true,
     "canonicalWorkspace": "Assets/GenWorks/wamodern-gothic-haori-set",
@@ -25,14 +25,14 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-26T07:14:27.631828+00:00"
+    "generatedAt": "2026-12-26T09:18:48.513272+00:00"
   },
   "poseDeformation": {
-    "buildRevision": "multipose-drape-r43-white-wrap",
+    "buildRevision": "multipose-drape-r44-hem-ease",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
-    "outfitFbxSha256": "827857a14709a83f8f6386fb8af10dd641d163e598ee2a439d5fbec2990cc9a0",
-    "candidateManifestSha256": "7207cb26e84041925b1efefb2ded664d3a9972f3090d8eea51909c6d56bec656",
-    "reportSha256": "47c0362fec83bcd1806d4cc2b9cf4e15bf453383ba0fc48e44c1de2e192e7597",
+    "outfitFbxSha256": "fbec280f71e5057aea12064814d4beb75446c262f5f4309c309468b663ced4eb",
+    "candidateManifestSha256": "9ad97573aa38d91b0935bb150fabff012cda25b56af059a473a180de5c2ef8f6",
+    "reportSha256": "6889262e26096c60323375e8923e792dbc04db219e8d9ea128bfc7677b43ec63",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
     "worstArmsUpEdgeMm": {
@@ -273,6 +273,15 @@
         "sourceAngleDegrees": 104.99998474121094,
         "helperAngleDegrees": 52.903236389160156,
         "expectedHalfAngleErrorDegrees": 0.4032440185546875
+      }
+    ],
+    "fitShapeKeys": [
+      {
+        "renderer": "Haori",
+        "name": "Fit_Hem_Ease",
+        "maximumDisplacementMm": 17.909019470214844,
+        "movedVertices": 7671,
+        "restoredWeight": 0.0
       }
     ],
     "surfaceIntersections": {

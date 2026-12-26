@@ -55,6 +55,14 @@ def record_pose_deformation(
     } for p in stretches}
     if not {"neutral", "arms-up", "crouch", "sit"} <= poses.keys():
         raise ValueError("pose diagnostic is incomplete")
+    required_keys = job.get("requiredFitShapeKeys", [])
+    fit_keys = report.get("fitShapeKeys", [])
+    for name in required_keys:
+        matches = [key for key in fit_keys if key.get("name") == name]
+        if (len(matches) != 1 or matches[0].get("maximumDisplacementMm", 0) < 1
+                or matches[0].get("movedVertices", 0) < 1
+                or abs(matches[0].get("restoredWeight", float("inf"))) > 1e-4):
+            raise ValueError(f"fit shape key measurement is missing or invalid: {name}")
     arms_up = next(p for p in stretches if p["pose"] == "arms-up")
     updated = copy.deepcopy(current)
     updated["poseDeformation"] = {
@@ -73,6 +81,8 @@ def record_pose_deformation(
         "poses": poses,
         "halfArmMotion": report.get("halfArmMotion", []),
     }
+    if required_keys:
+        updated["poseDeformation"]["fitShapeKeys"] = fit_keys
     distances = report.get("surfaceDistances", [])
     if distances and all("intersectingOuterTriangles" in p for p in distances):
         updated["poseDeformation"]["surfaceIntersections"] = {

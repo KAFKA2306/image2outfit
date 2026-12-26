@@ -22,6 +22,7 @@ class ProductManifestStateTest(unittest.TestCase):
             root = Path(temporary)
             manifest_path, job, _ = self._fixture(root)
             job["fbxAssetPath"] = "outfit.fbx"
+            job["requiredFitShapeKeys"] = ["Fit_Hem_Ease"]
             (root / "outfit.fbx").write_bytes(b"garment")
             job_path = root / "config/products/demo/job.json"
             job_path.write_text(json.dumps(job), encoding="utf-8")
@@ -54,6 +55,17 @@ class ProductManifestStateTest(unittest.TestCase):
             self.assertEqual(manifest_path.read_bytes(), before)
             evidence["candidateManifestSha256"] = state.digest(candidate)
             report.write_text(json.dumps(evidence), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fit shape key measurement"):
+                state.record_pose_deformation(
+                    manifest_path, job, report, candidate, job_path,
+                    state.digest(manifest_path), root=root, promote_from_revision="r6",
+                )
+            self.assertEqual(manifest_path.read_bytes(), before)
+            evidence["fitShapeKeys"] = [{
+                "name": "Fit_Hem_Ease", "maximumDisplacementMm": 17.9,
+                "movedVertices": 100, "restoredWeight": 0.0,
+            }]
+            report.write_text(json.dumps(evidence), encoding="utf-8")
             with patch.object(state, "_validate_workflow_handoff", return_value=[]):
                 result = state.record_pose_deformation(
                     manifest_path, job, report, candidate, job_path,
@@ -62,6 +74,7 @@ class ProductManifestStateTest(unittest.TestCase):
             self.assertEqual(result["technicalGates"], manifest["technicalGates"])
             self.assertEqual(result["poseDeformation"]["buildRevision"], "r7")
             self.assertEqual(result["poseDeformation"]["reportSha256"], state.digest(report))
+            self.assertEqual(result["poseDeformation"]["fitShapeKeys"], evidence["fitShapeKeys"])
 
     def _fixture(self, root: Path) -> tuple[Path, dict, dict]:
         job = {

@@ -132,6 +132,7 @@ namespace Image2Outfit.Editor
             public string productRoot;
             public string poseInspectionBodyRenderer;
             public string fbxAssetPath;
+            public string[] requiredFitShapeKeys;
         }
 
         [Serializable]
@@ -152,6 +153,17 @@ namespace Image2Outfit.Editor
             public string surfaceCorrectionSha256;
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
+            public List<FitShapeKeyRecord> fitShapeKeys = new List<FitShapeKeyRecord>();
+        }
+
+        [Serializable]
+        private sealed class FitShapeKeyRecord
+        {
+            public string renderer;
+            public string name;
+            public float maximumDisplacementMm;
+            public int movedVertices;
+            public float restoredWeight;
         }
 
         [Serializable]
@@ -470,6 +482,7 @@ namespace Image2Outfit.Editor
         /// <summary>Vertices outside the culling bounds make the garment vanish at some camera angles.</summary>
         private static void CheckBounds(string pose)
         {
+            if (pose == "neutral") CheckFitShapeKeys();
             if (!string.IsNullOrEmpty(inspectionBody))
                 MeasureHalfArmMotion(pose);
             foreach (var renderer in Outfit())
@@ -487,6 +500,55 @@ namespace Image2Outfit.Editor
                 {
                     MeasureStretch(renderer, pose);
                     MeasureBodySurface(renderer, pose);
+                }
+            }
+        }
+
+        private static void CheckFitShapeKeys()
+        {
+            var required = ReadJob().requiredFitShapeKeys;
+            if (required == null || required.Length == 0) return;
+            foreach (var name in required)
+            {
+                var matches = Outfit().SelectMany(r => Enumerable.Range(0, r.sharedMesh.blendShapeCount)
+                    .Where(i => r.sharedMesh.GetBlendShapeName(i) == name ||
+                                r.sharedMesh.GetBlendShapeName(i).EndsWith("_" + name, StringComparison.Ordinal))
+                    .Select(i => (renderer: r, index: i))).ToArray();
+                if (matches.Length != 1)
+                    throw new InvalidOperationException("Expected one imported fit shape key: " + name);
+                var (renderer, index) = matches[0];
+                var original = renderer.GetBlendShapeWeight(index);
+                var baseline = new Mesh();
+                var changed = new Mesh();
+                try
+                {
+                    renderer.SetBlendShapeWeight(index, 0f);
+                    renderer.BakeMesh(baseline);
+                    renderer.SetBlendShapeWeight(index, 100f);
+                    renderer.BakeMesh(changed);
+                    var a = baseline.vertices;
+                    var b = changed.vertices;
+                    var record = new FitShapeKeyRecord { renderer = renderer.name, name = name };
+                    for (var i = 0; i < a.Length; i++)
+                    {
+                        // BakeMesh without useScale returns the same coordinates
+                        // used by MeasureStretch. Applying the FBX transform
+                        // again would count its import scale twice.
+                        var mm = Vector3.Distance(b[i], a[i]) * 1000f;
+                        record.maximumDisplacementMm = Mathf.Max(record.maximumDisplacementMm, mm);
+                        if (mm > 0.01f) record.movedVertices++;
+                    }
+                    renderer.SetBlendShapeWeight(index, original);
+                    record.restoredWeight = renderer.GetBlendShapeWeight(index);
+                    if (record.maximumDisplacementMm < 1f || record.movedVertices == 0)
+                        throw new InvalidOperationException("Fit shape key has insufficient baked displacement: " + name);
+                    Result.fitShapeKeys.Add(record);
+                }
+                finally
+                {
+                    renderer.SetBlendShapeWeight(index, original);
+                    UnityEngine.Object.Destroy(baseline);
+                    UnityEngine.Object.Destroy(changed);
                 }
             }
         }

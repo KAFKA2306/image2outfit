@@ -2,7 +2,12 @@
   "schemaVersion": 1,
   "productId": "wamodern-gothic-haori-set",
   "profile": "panel-sewn",
-  "designRevision": "multipose-drape-r43-white-wrap",
+  "designRevision": "multipose-drape-r44-hem-ease",
+  "shapeKeyPostprocess": {
+    "provider": "maxwilso-smooth-shape-keys",
+    "applicability": "NOT_REQUIRED",
+    "reason": "The hem ease key is generated analytically from a continuous radial field; vendor smoothing is unnecessary. Its imported deformation is measured in Unity."
+  },
   "panels": [
     "haori_back",
     "haori_front_L",

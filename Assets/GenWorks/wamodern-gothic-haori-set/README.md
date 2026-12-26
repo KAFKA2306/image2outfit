@@ -22,6 +22,7 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
+- The working R44 mesh includes a `Fit_Hem_Ease` shape key. Unity BakeMesh measured 17.91 mm maximum displacement at 100%, and restored the default weight to zero. This measurement does not establish appearance or release acceptance.
 - The working R43 mesh adds skinned, overlapping white inner lapels with narrow lining-colour edges. The underlying haori uses the 2 mm capped correction solved across the R33 pose constraints. Local correction inputs are hash-pinned in the job and must be present to rebuild.
 - Unity triangle checks measured 640 outer-panel intersections in neutral and 758 in crouch, compared with 658 and 752 in R33. The maximum raised-arm edge ratio fell from 14.11 to 12.76. These diagnostics do not establish visual acceptance.
 - The generated mesh showcase records the local source hash and its UV and topology image hashes. UV quality remains unverified.

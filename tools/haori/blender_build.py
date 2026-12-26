@@ -268,6 +268,17 @@ for f in me.polygons:
         f.material_index = 0
 me.materials.pop(index=1)
 
+# A user-adjustable fit option for stride and seated poses. The waist and
+# cord attachment stay fixed, while the lower panels gain room.
+haori.shape_key_add(name="Basis")
+hem_ease = haori.shape_key_add(name="Fit_Hem_Ease")
+for vertex, key_vertex in zip(me.vertices, hem_ease.data):
+    p = vertex.co
+    t = float(np.clip((0.80 - p.z) / 0.28, 0, 1))
+    ease = t * t * (3 - 2 * t)
+    key_vertex.co = (p.x * (1 + 0.10 * ease), p.y * (1 + 0.12 * ease), p.z)
+hem_ease.value = 0.0
+
 # ---------------------------------------------------------------- cord and tassels (standing layout)
 kb = bmesh.new()
 kuv = kb.loops.layers.uv.verify()
@@ -513,7 +524,8 @@ for garment in OUT:
 bpy.ops.object.select_all(action="DESELECT")
 for o in [*OUT, arm]:
     o.select_set(True)
-bpy.ops.export_scene.fbx(filepath=A.fbx_out, use_selection=True, add_leaf_bones=False, bake_anim=False)
+bpy.ops.export_scene.fbx(filepath=A.fbx_out, use_selection=True, add_leaf_bones=False,
+                         bake_anim=False, use_mesh_modifiers=False)
 
 
 # ---------------------------------------------------------------- fold shading
