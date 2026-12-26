@@ -25,14 +25,14 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2026-12-26T09:18:48.513272+00:00"
+    "generatedAt": "2026-12-26T15:14:26.121930+00:00"
   },
   "poseDeformation": {
     "buildRevision": "multipose-drape-r44-hem-ease",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
     "outfitFbxSha256": "fbec280f71e5057aea12064814d4beb75446c262f5f4309c309468b663ced4eb",
     "candidateManifestSha256": "9ad97573aa38d91b0935bb150fabff012cda25b56af059a473a180de5c2ef8f6",
-    "reportSha256": "6889262e26096c60323375e8923e792dbc04db219e8d9ea128bfc7677b43ec63",
+    "reportSha256": "bb7eacffd3dff78c2750d68adbc4b0eb5e3423b5d94f2e9c5bdc1cfb0aa52c3d",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
     "worstArmsUpEdgeMm": {
@@ -282,6 +282,32 @@
         "maximumDisplacementMm": 17.909019470214844,
         "movedVertices": 7671,
         "restoredWeight": 0.0
+      }
+    ],
+    "fitPoseComparisons": [
+      {
+        "pose": "step",
+        "key": "Fit_Hem_Ease",
+        "baselineOuter": 689,
+        "adjustedOuter": 663,
+        "baselineLining": 690,
+        "adjustedLining": 661
+      },
+      {
+        "pose": "sit",
+        "key": "Fit_Hem_Ease",
+        "baselineOuter": 596,
+        "adjustedOuter": 590,
+        "baselineLining": 617,
+        "adjustedLining": 611
+      },
+      {
+        "pose": "crouch",
+        "key": "Fit_Hem_Ease",
+        "baselineOuter": 758,
+        "adjustedOuter": 729,
+        "baselineLining": 779,
+        "adjustedLining": 748
       }
     ],
     "surfaceIntersections": {

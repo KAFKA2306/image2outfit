@@ -154,6 +154,18 @@ namespace Image2Outfit.Editor
             public List<StretchRecord> garmentStretch = new List<StretchRecord>();
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
             public List<FitShapeKeyRecord> fitShapeKeys = new List<FitShapeKeyRecord>();
+            public List<FitPoseRecord> fitPoseComparisons = new List<FitPoseRecord>();
+        }
+
+        [Serializable]
+        private sealed class FitPoseRecord
+        {
+            public string pose;
+            public string key;
+            public int baselineOuter;
+            public int adjustedOuter;
+            public int baselineLining;
+            public int adjustedLining;
         }
 
         [Serializable]
@@ -970,6 +982,44 @@ namespace Image2Outfit.Editor
                     record.intersectionOuterUvBins.Add(new IntersectionUvBin {
                         minimum = min, maximum = min + Vector2.one / 16f, triangles = bin.Value
                     });
+                }
+                if (pose == "step" || pose == "sit" || pose == "crouch")
+                {
+                    var required = ReadJob().requiredFitShapeKeys;
+                    if (required != null && required.Contains("Fit_Hem_Ease"))
+                    {
+                        var key = Enumerable.Range(0, garment.sharedMesh.blendShapeCount).Single(i =>
+                            garment.sharedMesh.GetBlendShapeName(i) == "Fit_Hem_Ease" ||
+                            garment.sharedMesh.GetBlendShapeName(i).EndsWith("_Fit_Hem_Ease", StringComparison.Ordinal));
+                        var original = garment.GetBlendShapeWeight(key);
+                        var adjusted = new Mesh();
+                        try
+                        {
+                            garment.SetBlendShapeWeight(key, 100f);
+                            garment.BakeMesh(adjusted, true);
+                            var moved = adjusted.vertices;
+                            var comparison = new FitPoseRecord {
+                                pose = pose, key = "Fit_Hem_Ease", baselineOuter = record.intersectingOuterTriangles,
+                                baselineLining = record.intersectingLiningTriangles
+                            };
+                            for (var i = 0; i < triangles.Length; i += 3)
+                            {
+                                var a = triangles[i]; var b = triangles[i + 1]; var c = triangles[i + 2];
+                                var centre = (uv[a] + uv[b] + uv[c]) / 3f;
+                                if (centre.y < 0.5f && (centre.x < 0.25f || centre.x >= 0.5f)) continue;
+                                if (!tree.IntersectsTriangle(clothMatrix.MultiplyPoint3x4(moved[a]),
+                                    clothMatrix.MultiplyPoint3x4(moved[b]), clothMatrix.MultiplyPoint3x4(moved[c]))) continue;
+                                if (centre.y >= 0.5f) comparison.adjustedOuter++;
+                                else comparison.adjustedLining++;
+                            }
+                            Result.fitPoseComparisons.Add(comparison);
+                        }
+                        finally
+                        {
+                            garment.SetBlendShapeWeight(key, original);
+                            UnityEngine.Object.Destroy(adjusted);
+                        }
+                    }
                 }
                 Result.surfaceDistances.Add(record);
             }

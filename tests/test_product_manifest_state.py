@@ -66,6 +66,17 @@ class ProductManifestStateTest(unittest.TestCase):
                 "movedVertices": 100, "restoredWeight": 0.0,
             }]
             report.write_text(json.dumps(evidence), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fit pose comparison"):
+                state.record_pose_deformation(
+                    manifest_path, job, report, candidate, job_path,
+                    state.digest(manifest_path), root=root, promote_from_revision="r6",
+                )
+            self.assertEqual(manifest_path.read_bytes(), before)
+            evidence["fitPoseComparisons"] = [{
+                "pose": pose, "key": "Fit_Hem_Ease", "baselineOuter": 100,
+                "adjustedOuter": 95, "baselineLining": 80, "adjustedLining": 78,
+            } for pose in ("step", "sit", "crouch")]
+            report.write_text(json.dumps(evidence), encoding="utf-8")
             with patch.object(state, "_validate_workflow_handoff", return_value=[]):
                 result = state.record_pose_deformation(
                     manifest_path, job, report, candidate, job_path,
@@ -75,6 +86,7 @@ class ProductManifestStateTest(unittest.TestCase):
             self.assertEqual(result["poseDeformation"]["buildRevision"], "r7")
             self.assertEqual(result["poseDeformation"]["reportSha256"], state.digest(report))
             self.assertEqual(result["poseDeformation"]["fitShapeKeys"], evidence["fitShapeKeys"])
+            self.assertEqual(result["poseDeformation"]["fitPoseComparisons"], evidence["fitPoseComparisons"])
 
     def _fixture(self, root: Path) -> tuple[Path, dict, dict]:
         job = {

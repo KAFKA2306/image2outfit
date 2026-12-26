@@ -83,6 +83,16 @@ def record_pose_deformation(
     }
     if required_keys:
         updated["poseDeformation"]["fitShapeKeys"] = fit_keys
+        if "Fit_Hem_Ease" in required_keys:
+            comparisons = report.get("fitPoseComparisons", [])
+            by_pose = {item.get("pose"): item for item in comparisons}
+            if (len(comparisons) != 3 or set(by_pose) != {"step", "sit", "crouch"}
+                    or any(item.get("key") != "Fit_Hem_Ease" or any(
+                        not isinstance(item.get(field), int) or item[field] < 0
+                        for field in ("baselineOuter", "adjustedOuter", "baselineLining", "adjustedLining")
+                    ) for item in comparisons)):
+                raise ValueError("fit pose comparison is missing or invalid")
+            updated["poseDeformation"]["fitPoseComparisons"] = comparisons
     distances = report.get("surfaceDistances", [])
     if distances and all("intersectingOuterTriangles" in p for p in distances):
         updated["poseDeformation"]["surfaceIntersections"] = {
