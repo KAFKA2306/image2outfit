@@ -462,6 +462,18 @@ def from_skin(name, cuts, off, colour, relax):
 top = from_skin("Inner_Top", [((0, 0, 0.735), (0, 0, -1)), ((0, 0, 1.063), (0, 0, 1)), ((0.088, 0, 1.0), (1, 0, 0)), ((-0.088, 0, 1.0), (-1, 0, 0))], 0.0014, "white", 60)
 shorts = from_skin("Inner_Shorts", [((0, 0, 0.50), (0, 0, -1)), ((0, 0, 0.765), (0, 0, 1)), ((0.16, 0, 0.7), (1, 0, 0)), ((-0.16, 0, 0.7), (-1, 0, 0))], 0.0030, "eri", 12)
 
+# A raised waistband covers the transition from the white wrap to the shorts.
+# Its narrow upper piping follows the same skinned waist surface.
+waistband = from_skin("Shorts_Waistband", [((0, 0, 0.754), (0, 0, -1)),
+                                           ((0, 0, 0.803), (0, 0, 1))], 0.0042, "eri", 12)
+piping = from_skin("Shorts_Waist_Piping", [((0, 0, 0.798), (0, 0, -1)),
+                                         ((0, 0, 0.801), (0, 0, 1))], 0.0048, "lining", 0)
+bpy.ops.object.select_all(action="DESELECT")
+for ob in (shorts, waistband, piping):
+    ob.select_set(True)
+bpy.context.view_layer.objects.active = shorts
+bpy.ops.object.join()
+
 
 def wrap_lapel(start_x, end_x, bottom, lift, label, width=0.010, shift=0.0, colour="white"):
     """Cut a skinned overlapping lapel from the fitted inner-top surface."""
