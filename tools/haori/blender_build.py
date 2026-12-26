@@ -451,6 +451,59 @@ def from_skin(name, cuts, off, colour, relax):
 top = from_skin("Inner_Top", [((0, 0, 0.735), (0, 0, -1)), ((0, 0, 1.063), (0, 0, 1)), ((0.088, 0, 1.0), (1, 0, 0)), ((-0.088, 0, 1.0), (-1, 0, 0))], 0.0014, "white", 60)
 shorts = from_skin("Inner_Shorts", [((0, 0, 0.50), (0, 0, -1)), ((0, 0, 0.765), (0, 0, 1)), ((0.16, 0, 0.7), (1, 0, 0)), ((-0.16, 0, 0.7), (-1, 0, 0))], 0.0030, "eri", 12)
 
+
+def wrap_lapel(start_x, end_x, bottom, lift, label, width=0.010, shift=0.0, colour="white"):
+    """Cut a skinned overlapping lapel from the fitted inner-top surface."""
+    ob = top.copy()
+    ob.data = top.data.copy()
+    ob.name = label
+    sc.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    world = ob.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    slope = (start_x - end_x) / (1.058 - bottom)
+    # The ribbon follows x = end_x + slope * (z - bottom).
+    def trim(point, normal):
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=world.inverted() @ Vector(point),
+                               plane_no=(world.to_3x3().transposed() @ Vector(normal)).normalized(), clear_outer=True)
+
+    trim((0, 0, 0), (0, 1, 0))  # front of the avatar faces -Y
+    trim((0, 0, bottom), (0, 0, -1))
+    trim((0, 0, 1.058), (0, 0, 1))
+    trim((end_x + shift + width, 0, bottom), (1, 0, -slope))
+    trim((end_x + shift - width, 0, bottom), (-1, 0, slope))
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * lift
+    uv_layer = bm.loops.layers.uv.active
+    for face in bm.faces:
+        for loop in face.loops:
+            loop[uv_layer].uv = swatch(colour)
+    # Plane cuts can leave collinear corners in the exported n-gons.
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    degenerate = [face for face in bm.faces if face.calc_area() <= 1e-10]
+    if degenerate:
+        bmesh.ops.delete(bm, geom=degenerate, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    if not ob.data.polygons:
+        raise RuntimeError("Inner lapel cut produced no faces")
+    return ob
+
+
+# Wearer's right overlaps the left. Both pieces inherit the top's skin weights.
+under_lapel = wrap_lapel(0.058, 0.0, 0.93, 0.0008, "Inner_Lapel_Under")
+over_lapel = wrap_lapel(-0.058, 0.045, 0.79, 0.0016, "Inner_Lapel_Over")
+under_edge = wrap_lapel(0.058, 0.0, 0.93, 0.0011, "Inner_Lapel_Under_Edge", 0.0008, -0.009, "lining")
+over_edge = wrap_lapel(-0.058, 0.045, 0.79, 0.0019, "Inner_Lapel_Over_Edge", 0.0008, 0.009, "lining")
+bpy.ops.object.select_all(action="DESELECT")
+for ob in (top, under_lapel, over_lapel, under_edge, over_edge):
+    ob.select_set(True)
+bpy.context.view_layer.objects.active = top
+bpy.ops.object.join()
+
 for q in (A.out, A.previews, *map(os.path.dirname, (A.fbx_out, A.blend_out, A.texture_out))):
     os.makedirs(q, exist_ok=True)
 set_pose(0)
