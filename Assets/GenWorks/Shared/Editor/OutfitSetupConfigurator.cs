@@ -3,8 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using nadena.dev.modular_avatar.core;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
+using VRC.SDK3.Avatars.Components;
+using VRC.SDK3.Avatars.ScriptableObjects;
 using VRC.Dynamics;
 using VRC.SDK3.Dynamics.Constraint.Components;
 using VRC.SDK3.Dynamics.PhysBone.Components;
@@ -25,6 +29,15 @@ namespace Image2Outfit.Editor
             public HalfRotation[] halfRotations;
             public ColliderSpec[] colliders;
             public PhysBoneSpec[] physBones;
+            public ToggleSpec toggle;
+        }
+
+        [Serializable]
+        private sealed class ToggleSpec
+        {
+            public string label;
+            public string parameter;
+            public string[] renderers;
         }
 
         [Serializable]
@@ -163,6 +176,8 @@ namespace Image2Outfit.Editor
                 return;
 
             ConfigureBounds(outfit, spec.boundsExtent);
+            if (spec.toggle != null)
+                ConfigureToggle(outfit, spec.toggle, errors);
             var bones = outfit.GetComponentsInChildren<Transform>(true)
                 .GroupBy(bone => bone.name)
                 .ToDictionary(group => group.Key, group => group.First());
@@ -239,6 +254,114 @@ namespace Image2Outfit.Editor
                 if (item.useColliders)
                     chain.colliders = colliders.ToList();
             }
+        }
+
+        private static void ConfigureToggle(GameObject outfit, ToggleSpec spec, List<string> errors)
+        {
+            if (string.IsNullOrWhiteSpace(spec.label) || string.IsNullOrWhiteSpace(spec.parameter) ||
+                spec.renderers == null || spec.renderers.Length == 0)
+            {
+                errors.Add("Outfit toggle requires a label, parameter and renderers");
+                return;
+            }
+            var renderers = outfit.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var targets = new List<ToggledObject>();
+            foreach (var name in spec.renderers)
+            {
+                var matches = renderers.Where(r => r.name == name).ToArray();
+                if (matches.Length != 1)
+                {
+                    errors.Add($"Outfit toggle expected one renderer named {name}, found {matches.Length}");
+                    return;
+                }
+                // The outfit is authored before it has an avatar descriptor. Store the path it
+                // will have when installed directly under the avatar root.
+                var relative = AnimationUtility.CalculateTransformPath(matches[0].transform, outfit.transform);
+                targets.Add(new ToggledObject {
+                    Object = new AvatarObjectReference { referencePath = outfit.name + "/" + relative }, Active = false
+                });
+            }
+            var installer = new GameObject("Outfit Menu");
+            installer.transform.SetParent(outfit.transform, false);
+            installer.AddComponent<ModularAvatarMenuInstaller>();
+            installer.AddComponent<ModularAvatarMenuGroup>();
+            var itemObject = new GameObject(spec.label);
+            itemObject.transform.SetParent(installer.transform, false);
+            var item = itemObject.AddComponent<ModularAvatarMenuItem>();
+            item.label = spec.label;
+            item.Control = new VRCExpressionsMenu.Control {
+                type = VRCExpressionsMenu.Control.ControlType.Toggle, value = 1f,
+                parameter = new VRCExpressionsMenu.Control.Parameter { name = spec.parameter }
+            };
+            item.automaticValue = false;
+            item.isDefault = true;
+            var toggle = itemObject.AddComponent<ModularAvatarObjectToggle>();
+            toggle.Objects = targets;
+            toggle.Inverted = true;
+        }
+
+        internal static void ValidateBakedToggle(GameObject avatar, string productId, List<string> errors)
+        {
+            var spec = Load(productId)?.toggle;
+            if (spec == null) return;
+            var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
+            var seen = new HashSet<VRCExpressionsMenu>();
+            bool FindControl(VRCExpressionsMenu menu)
+            {
+                if (menu == null || !seen.Add(menu)) return false;
+                return menu.controls.Any(control =>
+                    (control.type == VRCExpressionsMenu.Control.ControlType.Toggle &&
+                     control.parameter?.name == spec.parameter && control.value == 1f) ||
+                    (control.type == VRCExpressionsMenu.Control.ControlType.SubMenu && FindControl(control.subMenu)));
+            }
+            if (descriptor == null || !FindControl(descriptor.expressionsMenu))
+                errors.Add($"Baked avatar menu is missing toggle {spec.parameter}");
+            if (descriptor == null) return;
+            var fx = descriptor.baseAnimationLayers.FirstOrDefault(layer =>
+                layer.type == VRCAvatarDescriptor.AnimLayerType.FX).animatorController;
+            if (fx == null)
+            {
+                errors.Add("Baked avatar FX controller is missing");
+                return;
+            }
+            var controller = fx as AnimatorController;
+            var parameter = controller?.parameters.FirstOrDefault(p => p.name == spec.parameter);
+            var animator = avatar.GetComponent<Animator>();
+            if (parameter == null || animator == null)
+            {
+                errors.Add($"Baked FX parameter or avatar Animator missing: {spec.parameter}");
+                return;
+            }
+            var targets = spec.renderers.Select(name => avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Where(renderer => renderer.name == name).ToArray()).ToArray();
+            if (targets.Any(matches => matches.Length != 1))
+            {
+                errors.Add("Baked toggle renderer names are missing or ambiguous");
+                return;
+            }
+            animator.runtimeAnimatorController = fx;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.Rebind();
+            void SetToggle(bool enabled)
+            {
+                if (parameter.type == AnimatorControllerParameterType.Bool)
+                    animator.SetBool(spec.parameter, enabled);
+                else if (parameter.type == AnimatorControllerParameterType.Float)
+                    animator.SetFloat(spec.parameter, enabled ? 1f : 0f);
+                else if (parameter.type == AnimatorControllerParameterType.Int)
+                    animator.SetInteger(spec.parameter, enabled ? 1 : 0);
+                else
+                    throw new InvalidOperationException($"Unsupported toggle parameter type: {parameter.type}");
+                animator.Update(0.1f);
+                animator.Update(0.1f);
+            }
+            SetToggle(false);
+            var off = targets.Select(matches => matches[0].gameObject.activeSelf).ToArray();
+            SetToggle(true);
+            var on = targets.Select(matches => matches[0].gameObject.activeSelf).ToArray();
+            for (var i = 0; i < targets.Length; i++)
+                if (off[i] || !on[i])
+                    errors.Add($"Baked FX did not switch {spec.renderers[i]}: off={off[i]}, on={on[i]}");
         }
     }
 }

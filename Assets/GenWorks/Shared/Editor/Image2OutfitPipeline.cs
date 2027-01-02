@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using nadena.dev.modular_avatar.core;
 using nadena.dev.ndmf;
+using nadena.dev.ndmf.platform;
 using UnityEditor;
 using UnityEngine;
 using VRC.SDK3.Avatars.Components;
@@ -360,6 +361,7 @@ namespace Image2Outfit.Editor
                 ValidateModularAvatarBake(
                     integrated,
                     Path.GetFileNameWithoutExtension(job.prefabAssetPath),
+                    job.id,
                     report
                 );
 
@@ -884,7 +886,7 @@ namespace Image2Outfit.Editor
                     report.errors.Add("could not save integrated avatar prefab");
                     return;
                 }
-                ValidateModularAvatarBake(saved, outfitName, report);
+                ValidateModularAvatarBake(saved, outfitName, job.id, report);
             }
             finally
             {
@@ -895,7 +897,7 @@ namespace Image2Outfit.Editor
             }
         }
 
-        private static void ValidateModularAvatarBake(GameObject integratedPrefab, string outfitName, Report report)
+        private static void ValidateModularAvatarBake(GameObject integratedPrefab, string outfitName, string productId, Report report)
         {
             var instance = PrefabUtility.InstantiatePrefab(integratedPrefab) as GameObject;
             if (instance == null)
@@ -938,6 +940,10 @@ namespace Image2Outfit.Editor
                     report.errors.Add("Merge Armature must avoid unique-bone name collisions");
                 if (outfit.GetComponent<ModularAvatarMeshSettings>() == null)
                     report.errors.Add("outfit Mesh Settings component is missing");
+                foreach (var toggle in outfit.GetComponentsInChildren<ModularAvatarObjectToggle>(true))
+                    foreach (var target in toggle.Objects)
+                        if (target.Object?.Get(toggle) == null)
+                            report.errors.Add($"Outfit toggle target cannot resolve: {target.Object?.referencePath}");
                 if (!AvatarProcessor.CanProcessObject(instance))
                     report.errors.Add("NDMF cannot process the integrated avatar");
                 if (report.errors.Count != startingErrors)
@@ -946,7 +952,9 @@ namespace Image2Outfit.Editor
                 var beforeRenderers = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length;
                 var beforeInvalid = InvalidSkinnedRenderers(instance);
                 var beforeMissingScripts = MissingScriptCount(instance);
-                AvatarProcessor.ProcessAvatar(instance);
+                var vrchat = PlatformRegistry.PlatformProviders[WellKnownPlatforms.VRChatAvatar30];
+                AvatarProcessor.ProcessAvatar(instance, vrchat);
+                OutfitSetupConfigurator.ValidateBakedToggle(instance, productId, report.errors);
                 var afterRenderers = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length;
                 var afterInvalid = InvalidSkinnedRenderers(instance);
                 var afterMissingScripts = MissingScriptCount(instance);
