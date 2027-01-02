@@ -75,6 +75,15 @@ def plane(p, front):
     mix(np.maximum(wave, wave_s) * 0.92, WHITE)
     mix(((d_hem < 0.012) & ~sleeve).astype(float), NAVY)
     mix(((cuff < 0.011) & sleeve).astype(float), NAVY)
+    # Short running stitches sit inside the dark binding. Their spacing is
+    # measured along each cut edge, so the cuff stitches turn with the sleeve.
+    hem_stitch = (1 - smooth(np.abs(d_hem - 0.006) / 0.0015)) * ~sleeve
+    cuff_stitch = (1 - smooth(np.abs(cuff - 0.0055) / 0.0015)) * sleeve
+    def stitch_repeat(distance):
+        phase = np.abs((distance / 0.008 + 0.5) % 1.0 - 0.5)
+        return 1 - smooth((phase - 0.23) / 0.12)
+
+    mix(np.maximum(hem_stitch * stitch_repeat(x), cuff_stitch * stitch_repeat(z)) * 0.48, BLUE)
     seam = (np.abs(ax - p["sideHalf"]) < 0.0007) & (z > p["zUnderarm"])
     if not front:
         seam |= ax < 0.0006

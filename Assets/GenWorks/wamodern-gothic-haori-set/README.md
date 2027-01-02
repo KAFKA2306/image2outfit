@@ -22,6 +22,7 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
+- R55 adds running stitches to the dark hem and cuff bindings. Unity pose checks passed. Appearance and penetration approval and VRChat runtime remain unverified.
 - The R54 haori adds a subtle diamond weave above the wave borders. Its Unity pose check passed. The mesh retains the hem-ease control and patterned lining. Appearance approval and VRChat runtime verification remain outstanding.
 - The Unity surface check identifies outer-panel intersections with forearm and hand triangles using body skin weights. R49 measured 247 in neutral, 127 in step, 76 in sit and 73 in crouch. These are diagnostic counts, with visual acceptance and VRChat runtime still unverified.
 
