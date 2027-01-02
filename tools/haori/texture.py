@@ -54,6 +54,19 @@ def plane(p, front):
     def smooth(t):
         return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
+    # A quiet woven diamond repeat follows the same flat-cut coordinates on
+    # both sides of the shoulder seam. Keep it clear of the wave borders.
+    pitch, width, opacity = 0.044, 0.0012, 0.16
+    if not (0 < width < pitch / 4 and 0 < opacity <= 1):
+        raise ValueError("Invalid woven lattice dimensions or opacity")
+    def thread(coordinate):
+        distance = np.abs((coordinate / pitch + 0.5) % 1.0 - 0.5) * pitch
+        return 1 - smooth(distance / width)
+
+    weave = np.maximum(thread(ax + z), thread(ax - z))
+    weave *= np.where(sleeve, smooth((cuff - 0.075) / 0.025),
+                      smooth((d_hem - 0.19) / 0.035))
+    mix(weave * opacity, NAVY)
     mix(np.where(sleeve, 0, smooth((0.21 - d_hem) / 0.19)), BLUE)
     mix(np.where(sleeve, smooth((0.085 - cuff) / 0.075), 0), BLUE)
     wave = seigaiha(x, d_hem - 0.012) * smooth((0.115 - d_hem) / 0.03) * ~sleeve
