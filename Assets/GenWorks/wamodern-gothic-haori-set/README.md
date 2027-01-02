@@ -22,7 +22,7 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
-- The working R46 prefab adds a Haori menu toggle for the outer coat and cord. Unity's baked FX check switches both objects off and on. VRChat runtime and visual acceptance remain unverified.
+- The working R47 mesh maps a muted wave pattern onto the inner lining using the panel coordinates. The Haori menu toggle switches the outer coat and cord in Unity's baked FX check. VRChat runtime and visual acceptance remain unverified.
 
 - The working R45 mesh adds a raised navy waistband and light piping over the inner wrap-to-shorts transition. Unity pose checks passed; visual and VRChat acceptance remain unverified.
 - The working R44 mesh includes a `Fit_Hem_Ease` shape key. Unity BakeMesh measured 17.91 mm maximum displacement at 100%, and restored the default weight to zero. This measurement does not establish appearance or release acceptance.

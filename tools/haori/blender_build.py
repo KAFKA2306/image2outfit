@@ -264,7 +264,13 @@ for f in me.polygons:
     if f.material_index == 1:
         eri = f.index - nq < nq and panel[f.index - nq] == 4
         for li in f.loop_indices:
-            ul[li].uv = swatch("eri" if eri else "lining")
+            if eri:
+                ul[li].uv = swatch("eri")
+            else:
+                # Reuse the panel coordinates in the padded lining atlas tile.
+                u, v = ul[li].uv
+                ul[li].uv = (0.255 + 0.24 * float(np.clip(u, 0, 1)),
+                             0.01 + 0.96 * float(np.clip(v - 0.5, 0, 0.5)))
         f.material_index = 0
 me.materials.pop(index=1)
 

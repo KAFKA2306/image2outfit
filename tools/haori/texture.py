@@ -76,6 +76,13 @@ def main(pattern, out):
     a.paste(plane(p, False), (N // 2, 0))
     for i, c in enumerate((NAVY, LINING, CYAN, WHITE)):
         a.paste(tuple(int(v) for v in c), (i * N // 4, N // 2, (i + 1) * N // 4, N))
+    # The inside follows the same front/back coordinates as the outer panels.
+    # Keep its wave motif quiet and leave the other accessory swatches intact.
+    lining_size = (N // 4, N // 2)
+    panels = a.crop((0, 0, N, N // 2)).resize(lining_size, Image.LANCZOS)
+    lining = Image.new("RGB", lining_size, tuple(int(v) for v in LINING))
+    lining = Image.blend(lining, panels, 0.30)
+    a.paste(lining, (N // 4, N // 2))
     # Fine weave so the cloth does not read as plastic.
     rng = np.random.default_rng(7)
     noise = Image.fromarray((rng.normal(0, 26, (N, N)) + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
