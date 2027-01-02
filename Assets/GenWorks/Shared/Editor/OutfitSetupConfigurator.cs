@@ -30,6 +30,7 @@ namespace Image2Outfit.Editor
             public ColliderSpec[] colliders;
             public PhysBoneSpec[] physBones;
             public ToggleSpec toggle;
+            public ShapeToggleSpec shapeToggle;
         }
 
         [Serializable]
@@ -38,6 +39,15 @@ namespace Image2Outfit.Editor
             public string label;
             public string parameter;
             public string[] renderers;
+        }
+
+        [Serializable]
+        private sealed class ShapeToggleSpec
+        {
+            public string label;
+            public string parameter;
+            public string renderer;
+            public string shape;
         }
 
         [Serializable]
@@ -178,6 +188,8 @@ namespace Image2Outfit.Editor
             ConfigureBounds(outfit, spec.boundsExtent);
             if (spec.toggle != null)
                 ConfigureToggle(outfit, spec.toggle, errors);
+            if (spec.shapeToggle != null)
+                ConfigureShapeToggle(outfit, spec.shapeToggle, errors);
             var bones = outfit.GetComponentsInChildren<Transform>(true)
                 .GroupBy(bone => bone.name)
                 .ToDictionary(group => group.Key, group => group.First());
@@ -300,21 +312,59 @@ namespace Image2Outfit.Editor
             toggle.Inverted = true;
         }
 
+        private static void ConfigureShapeToggle(GameObject outfit, ShapeToggleSpec spec, List<string> errors)
+        {
+            var menu = outfit.transform.Find("Outfit Menu");
+            var renderers = outfit.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Where(renderer => renderer.name == spec.renderer).ToArray();
+            if (menu == null || renderers.Length != 1 || renderers[0].sharedMesh == null ||
+                string.IsNullOrWhiteSpace(spec.label) || string.IsNullOrWhiteSpace(spec.parameter))
+            {
+                errors.Add("Shape toggle requires an outfit menu, one renderer, a label and a parameter");
+                return;
+            }
+            var mesh = renderers[0].sharedMesh;
+            var shapes = Enumerable.Range(0, mesh.blendShapeCount).Select(mesh.GetBlendShapeName)
+                .Where(name => name == spec.shape || name.EndsWith("_" + spec.shape, StringComparison.Ordinal)).ToArray();
+            if (shapes.Length != 1)
+            {
+                errors.Add($"Shape toggle expected one {spec.shape}, found {shapes.Length}");
+                return;
+            }
+            var itemObject = new GameObject(spec.label);
+            itemObject.transform.SetParent(menu, false);
+            var item = itemObject.AddComponent<ModularAvatarMenuItem>();
+            item.label = spec.label;
+            item.Control = new VRCExpressionsMenu.Control {
+                type = VRCExpressionsMenu.Control.ControlType.Toggle, value = 1f,
+                parameter = new VRCExpressionsMenu.Control.Parameter { name = spec.parameter }
+            };
+            item.automaticValue = false;
+            item.isDefault = false;
+            var relative = AnimationUtility.CalculateTransformPath(renderers[0].transform, outfit.transform);
+            itemObject.AddComponent<ModularAvatarShapeChanger>().Shapes = new List<ChangedShape> {
+                new ChangedShape {
+                    Object = new AvatarObjectReference { referencePath = outfit.name + "/" + relative },
+                    ShapeName = shapes[0], ChangeType = ShapeChangeType.Set, Value = 100f
+                }
+            };
+        }
+
         internal static void ValidateBakedToggle(GameObject avatar, string productId, List<string> errors)
         {
             var spec = Load(productId)?.toggle;
             if (spec == null) return;
             var descriptor = avatar.GetComponent<VRCAvatarDescriptor>();
             var seen = new HashSet<VRCExpressionsMenu>();
-            bool FindControl(VRCExpressionsMenu menu)
+            bool FindControl(VRCExpressionsMenu menu, string name)
             {
                 if (menu == null || !seen.Add(menu)) return false;
                 return menu.controls.Any(control =>
                     (control.type == VRCExpressionsMenu.Control.ControlType.Toggle &&
-                     control.parameter?.name == spec.parameter && control.value == 1f) ||
-                    (control.type == VRCExpressionsMenu.Control.ControlType.SubMenu && FindControl(control.subMenu)));
+                     control.parameter?.name == name && control.value == 1f) ||
+                    (control.type == VRCExpressionsMenu.Control.ControlType.SubMenu && FindControl(control.subMenu, name)));
             }
-            if (descriptor == null || !FindControl(descriptor.expressionsMenu))
+            if (descriptor == null || !FindControl(descriptor.expressionsMenu, spec.parameter))
                 errors.Add($"Baked avatar menu is missing toggle {spec.parameter}");
             if (descriptor == null) return;
             var fx = descriptor.baseAnimationLayers.FirstOrDefault(layer =>
@@ -342,26 +392,49 @@ namespace Image2Outfit.Editor
             animator.runtimeAnimatorController = fx;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.Rebind();
-            void SetToggle(bool enabled)
+            void SetToggle(AnimatorControllerParameter selected, bool enabled)
             {
-                if (parameter.type == AnimatorControllerParameterType.Bool)
-                    animator.SetBool(spec.parameter, enabled);
-                else if (parameter.type == AnimatorControllerParameterType.Float)
-                    animator.SetFloat(spec.parameter, enabled ? 1f : 0f);
-                else if (parameter.type == AnimatorControllerParameterType.Int)
-                    animator.SetInteger(spec.parameter, enabled ? 1 : 0);
+                if (selected.type == AnimatorControllerParameterType.Bool)
+                    animator.SetBool(selected.name, enabled);
+                else if (selected.type == AnimatorControllerParameterType.Float)
+                    animator.SetFloat(selected.name, enabled ? 1f : 0f);
+                else if (selected.type == AnimatorControllerParameterType.Int)
+                    animator.SetInteger(selected.name, enabled ? 1 : 0);
                 else
-                    throw new InvalidOperationException($"Unsupported toggle parameter type: {parameter.type}");
+                    throw new InvalidOperationException($"Unsupported toggle parameter type: {selected.type}");
                 animator.Update(0.1f);
                 animator.Update(0.1f);
             }
-            SetToggle(false);
+            SetToggle(parameter, false);
             var off = targets.Select(matches => matches[0].gameObject.activeSelf).ToArray();
-            SetToggle(true);
+            SetToggle(parameter, true);
             var on = targets.Select(matches => matches[0].gameObject.activeSelf).ToArray();
             for (var i = 0; i < targets.Length; i++)
                 if (off[i] || !on[i])
                     errors.Add($"Baked FX did not switch {spec.renderers[i]}: off={off[i]}, on={on[i]}");
+            var shapeSpec = Load(productId)?.shapeToggle;
+            if (shapeSpec == null) return;
+            seen.Clear();
+            if (!FindControl(descriptor.expressionsMenu, shapeSpec.parameter))
+                errors.Add($"Baked avatar menu is missing toggle {shapeSpec.parameter}");
+            var shapeParameter = controller.parameters.FirstOrDefault(p => p.name == shapeSpec.parameter);
+            var shapeRenderer = avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .SingleOrDefault(r => r.name == shapeSpec.renderer);
+            if (shapeParameter == null || shapeRenderer?.sharedMesh == null)
+            {
+                errors.Add($"Baked shape parameter or renderer missing: {shapeSpec.parameter}");
+                return;
+            }
+            var shapeIndex = Enumerable.Range(0, shapeRenderer.sharedMesh.blendShapeCount).Single(i => {
+                var name = shapeRenderer.sharedMesh.GetBlendShapeName(i);
+                return name == shapeSpec.shape || name.EndsWith("_" + shapeSpec.shape, StringComparison.Ordinal);
+            });
+            SetToggle(shapeParameter, false);
+            var shapeOff = shapeRenderer.GetBlendShapeWeight(shapeIndex);
+            SetToggle(shapeParameter, true);
+            var shapeOn = shapeRenderer.GetBlendShapeWeight(shapeIndex);
+            if (Mathf.Abs(shapeOff) > 0.1f || Mathf.Abs(shapeOn - 100f) > 0.1f)
+                errors.Add($"Baked FX did not switch {shapeSpec.shape}: off={shapeOff}, on={shapeOn}");
         }
     }
 }

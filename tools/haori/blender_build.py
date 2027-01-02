@@ -282,7 +282,11 @@ for vertex, key_vertex in zip(me.vertices, hem_ease.data):
     p = vertex.co
     t = float(np.clip((0.80 - p.z) / 0.28, 0, 1))
     ease = t * t * (3 - 2 * t)
-    key_vertex.co = (p.x * (1 + 0.10 * ease), p.y * (1 + 0.12 * ease), p.z)
+    front = float(np.clip((hip.y - p.y + 0.03) / 0.18, 0, 1))
+    front = front * front * (3 - 2 * front)
+    # Add room around the lower panels while keeping a small front hem lift.
+    key_vertex.co = (p.x * (1 + 0.18 * ease), p.y * (1 + 0.20 * ease),
+                     p.z + 0.010 * ease * front)
 hem_ease.value = 0.0
 
 # ---------------------------------------------------------------- cord and tassels (standing layout)
