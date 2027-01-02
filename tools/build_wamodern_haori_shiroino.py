@@ -86,6 +86,12 @@ def main() -> None:
                 refinement["sha256"], refinement["sourceFbxSha256"],
                 str(refinement.get("maxMoveMm", 4)),
             ])
+    if "forearmFit" in job:
+        fit_field = job["forearmFit"]
+        clearance_args.extend([
+            "--forearm-fit", str(ROOT / fit_field["path"]),
+            fit_field["sha256"], fit_field["sourceFbxSha256"],
+        ])
     sys.argv = [
         "blender_build.py", "--", "--fbx", str(BODY_FBX), "--fit", str(fit), "--pattern", str(pattern),
         "--texture", str(tex), "--out", str(out), "--tag", "review",

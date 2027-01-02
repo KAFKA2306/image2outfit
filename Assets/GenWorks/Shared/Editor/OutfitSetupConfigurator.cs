@@ -31,6 +31,7 @@ namespace Image2Outfit.Editor
             public PhysBoneSpec[] physBones;
             public ToggleSpec toggle;
             public ShapeToggleSpec shapeToggle;
+            public ShapeToggleSpec[] shapeToggles;
         }
 
         [Serializable]
@@ -190,6 +191,8 @@ namespace Image2Outfit.Editor
                 ConfigureToggle(outfit, spec.toggle, errors);
             if (spec.shapeToggle != null)
                 ConfigureShapeToggle(outfit, spec.shapeToggle, errors);
+            foreach (var shape in spec.shapeToggles ?? Array.Empty<ShapeToggleSpec>())
+                ConfigureShapeToggle(outfit, shape, errors);
             var bones = outfit.GetComponentsInChildren<Transform>(true)
                 .GroupBy(bone => bone.name)
                 .ToDictionary(group => group.Key, group => group.First());
@@ -412,8 +415,11 @@ namespace Image2Outfit.Editor
             for (var i = 0; i < targets.Length; i++)
                 if (off[i] || !on[i])
                     errors.Add($"Baked FX did not switch {spec.renderers[i]}: off={off[i]}, on={on[i]}");
-            var shapeSpec = Load(productId)?.shapeToggle;
-            if (shapeSpec == null) return;
+            var shapeConfig = Load(productId);
+            var shapeSpecs = (shapeConfig?.shapeToggles ?? Array.Empty<ShapeToggleSpec>()).ToList();
+            if (shapeConfig?.shapeToggle != null) shapeSpecs.Insert(0, shapeConfig.shapeToggle);
+            foreach (var shapeSpec in shapeSpecs)
+            {
             seen.Clear();
             if (!FindControl(descriptor.expressionsMenu, shapeSpec.parameter))
                 errors.Add($"Baked avatar menu is missing toggle {shapeSpec.parameter}");
@@ -423,7 +429,7 @@ namespace Image2Outfit.Editor
             if (shapeParameter == null || shapeRenderer?.sharedMesh == null)
             {
                 errors.Add($"Baked shape parameter or renderer missing: {shapeSpec.parameter}");
-                return;
+                continue;
             }
             var shapeIndex = Enumerable.Range(0, shapeRenderer.sharedMesh.blendShapeCount).Single(i => {
                 var name = shapeRenderer.sharedMesh.GetBlendShapeName(i);
@@ -435,6 +441,7 @@ namespace Image2Outfit.Editor
             var shapeOn = shapeRenderer.GetBlendShapeWeight(shapeIndex);
             if (Mathf.Abs(shapeOff) > 0.1f || Mathf.Abs(shapeOn - 100f) > 0.1f)
                 errors.Add($"Baked FX did not switch {shapeSpec.shape}: off={shapeOff}, on={shapeOn}");
+            }
         }
     }
 }

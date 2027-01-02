@@ -25,14 +25,14 @@
     "status": "PASS",
     "stage": "preserve",
     "detail": "wamodern-gothic-haori-set: build skipped (explicit-current-preview-reuse); preserved 15 current-preview images",
-    "generatedAt": "2027-01-02T10:48:38.371629+00:00"
+    "generatedAt": "2027-01-02T12:48:11.052655+00:00"
   },
   "poseDeformation": {
     "buildRevision": "multipose-drape-r49-hem-menu",
     "method": "Unity BakeMesh edge length relative to neutral; diagnostic only",
-    "outfitFbxSha256": "79ca275537f8fc7eb09ba8f2f80f7a81e9db4b1784c822b3c05f07ddd38dce61",
-    "candidateManifestSha256": "94ab26ce135ab486b72a721d3b633969ef728f835f386dccdceb2b3ac2845ff6",
-    "reportSha256": "8d198e0055b086632b8ba3fc9bef86f23c92d28bd1a7873153127a34652dd3b4",
+    "outfitFbxSha256": "48318361baec0056b07e712617dd1d45267d95d971739911230c712a2225f414",
+    "candidateManifestSha256": "9f20f6fd3f242ff7f755300ac614eed45ada68f3a6fcfdf4e80f5fbe28da5b6c",
+    "reportSha256": "4c51657afca9faf58916b988ca4d6389bb7e149801d6c84701ecbfba90b8e0e3",
     "renderer": "Haori",
     "runtimeMeshOrigin": "NDMF generated avatar",
     "worstArmsUpEdgeMm": {
@@ -275,6 +275,280 @@
         "expectedHalfAngleErrorDegrees": 0.4032440185546875
       }
     ],
+    "rejectedFitCandidate": {
+      "buildRevision": "multipose-drape-r53-forearm-fit",
+      "decision": "REJECTED",
+      "reason": "Forearm improvement increased outer or lining intersections across the pose sweep.",
+      "reportSha256": "fec071c1525daa79deef4c4b2d93b8657ddfbd811eddd9c27324bff0db6a7565",
+      "candidateManifestSha256": "c08914244fff6ac3a32586809fb5d8d4ec3efb4e0145708fb0166afff7df5ce2",
+      "outfitFbxSha256": "ed16045a24dccf83b1483c94bdc91174e622936edcbcd0aff0f015d386b46527",
+      "comparisons": [
+        {
+          "pose": "neutral",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 640,
+          "adjustedOuter": 641,
+          "baselineLining": 711,
+          "adjustedLining": 784,
+          "baselineForearmHand": 247,
+          "adjustedForearmHand": 238
+        },
+        {
+          "pose": "neutral",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 640,
+          "adjustedOuter": 690,
+          "baselineLining": 711,
+          "adjustedLining": 769,
+          "baselineForearmHand": 247,
+          "adjustedForearmHand": 232
+        },
+        {
+          "pose": "neutral",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 640,
+          "adjustedOuter": 670,
+          "baselineLining": 711,
+          "adjustedLining": 774,
+          "baselineForearmHand": 247,
+          "adjustedForearmHand": 196
+        },
+        {
+          "pose": "neutral",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 640,
+          "adjustedOuter": 686,
+          "baselineLining": 711,
+          "adjustedLining": 749,
+          "baselineForearmHand": 247,
+          "adjustedForearmHand": 195
+        },
+        {
+          "pose": "step",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 689,
+          "adjustedOuter": 692,
+          "baselineLining": 690,
+          "adjustedLining": 737,
+          "baselineForearmHand": 127,
+          "adjustedForearmHand": 129
+        },
+        {
+          "pose": "step",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 689,
+          "adjustedOuter": 733,
+          "baselineLining": 690,
+          "adjustedLining": 744,
+          "baselineForearmHand": 127,
+          "adjustedForearmHand": 129
+        },
+        {
+          "pose": "step",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 689,
+          "adjustedOuter": 728,
+          "baselineLining": 690,
+          "adjustedLining": 749,
+          "baselineForearmHand": 127,
+          "adjustedForearmHand": 115
+        },
+        {
+          "pose": "step",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 689,
+          "adjustedOuter": 737,
+          "baselineLining": 690,
+          "adjustedLining": 756,
+          "baselineForearmHand": 127,
+          "adjustedForearmHand": 105
+        },
+        {
+          "pose": "one-arm",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 331,
+          "adjustedOuter": 331,
+          "baselineLining": 380,
+          "adjustedLining": 431,
+          "baselineForearmHand": 129,
+          "adjustedForearmHand": 119
+        },
+        {
+          "pose": "one-arm",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 331,
+          "adjustedOuter": 378,
+          "baselineLining": 380,
+          "adjustedLining": 441,
+          "baselineForearmHand": 129,
+          "adjustedForearmHand": 118
+        },
+        {
+          "pose": "one-arm",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 331,
+          "adjustedOuter": 375,
+          "baselineLining": 380,
+          "adjustedLining": 462,
+          "baselineForearmHand": 129,
+          "adjustedForearmHand": 97
+        },
+        {
+          "pose": "one-arm",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 331,
+          "adjustedOuter": 396,
+          "baselineLining": 380,
+          "adjustedLining": 469,
+          "baselineForearmHand": 129,
+          "adjustedForearmHand": 102
+        },
+        {
+          "pose": "arm-cross",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 670,
+          "adjustedOuter": 673,
+          "baselineLining": 639,
+          "adjustedLining": 697,
+          "baselineForearmHand": 230,
+          "adjustedForearmHand": 224
+        },
+        {
+          "pose": "arm-cross",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 670,
+          "adjustedOuter": 709,
+          "baselineLining": 639,
+          "adjustedLining": 753,
+          "baselineForearmHand": 230,
+          "adjustedForearmHand": 231
+        },
+        {
+          "pose": "arm-cross",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 670,
+          "adjustedOuter": 770,
+          "baselineLining": 639,
+          "adjustedLining": 788,
+          "baselineForearmHand": 230,
+          "adjustedForearmHand": 248
+        },
+        {
+          "pose": "arm-cross",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 670,
+          "adjustedOuter": 808,
+          "baselineLining": 639,
+          "adjustedLining": 810,
+          "baselineForearmHand": 230,
+          "adjustedForearmHand": 254
+        },
+        {
+          "pose": "sit",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 596,
+          "adjustedOuter": 608,
+          "baselineLining": 617,
+          "adjustedLining": 658,
+          "baselineForearmHand": 76,
+          "adjustedForearmHand": 75
+        },
+        {
+          "pose": "sit",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 596,
+          "adjustedOuter": 658,
+          "baselineLining": 617,
+          "adjustedLining": 656,
+          "baselineForearmHand": 76,
+          "adjustedForearmHand": 80
+        },
+        {
+          "pose": "sit",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 596,
+          "adjustedOuter": 668,
+          "baselineLining": 617,
+          "adjustedLining": 657,
+          "baselineForearmHand": 76,
+          "adjustedForearmHand": 78
+        },
+        {
+          "pose": "sit",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 596,
+          "adjustedOuter": 703,
+          "baselineLining": 617,
+          "adjustedLining": 682,
+          "baselineForearmHand": 76,
+          "adjustedForearmHand": 77
+        },
+        {
+          "pose": "crouch",
+          "key": "Fit_Forearm_Ease",
+          "weight": 25.0,
+          "baselineOuter": 758,
+          "adjustedOuter": 762,
+          "baselineLining": 779,
+          "adjustedLining": 809,
+          "baselineForearmHand": 73,
+          "adjustedForearmHand": 76
+        },
+        {
+          "pose": "crouch",
+          "key": "Fit_Forearm_Ease",
+          "weight": 50.0,
+          "baselineOuter": 758,
+          "adjustedOuter": 808,
+          "baselineLining": 779,
+          "adjustedLining": 797,
+          "baselineForearmHand": 73,
+          "adjustedForearmHand": 81
+        },
+        {
+          "pose": "crouch",
+          "key": "Fit_Forearm_Ease",
+          "weight": 75.0,
+          "baselineOuter": 758,
+          "adjustedOuter": 811,
+          "baselineLining": 779,
+          "adjustedLining": 808,
+          "baselineForearmHand": 73,
+          "adjustedForearmHand": 81
+        },
+        {
+          "pose": "crouch",
+          "key": "Fit_Forearm_Ease",
+          "weight": 100.0,
+          "baselineOuter": 758,
+          "adjustedOuter": 852,
+          "baselineLining": 779,
+          "adjustedLining": 827,
+          "baselineForearmHand": 73,
+          "adjustedForearmHand": 80
+        }
+      ]
+    },
     "fitShapeKeys": [
       {
         "renderer": "Haori",
@@ -288,26 +562,35 @@
       {
         "pose": "step",
         "key": "Fit_Hem_Ease",
+        "weight": 100.0,
         "baselineOuter": 689,
         "adjustedOuter": 619,
         "baselineLining": 690,
-        "adjustedLining": 652
+        "adjustedLining": 652,
+        "baselineForearmHand": 127,
+        "adjustedForearmHand": 127
       },
       {
         "pose": "sit",
         "key": "Fit_Hem_Ease",
+        "weight": 100.0,
         "baselineOuter": 596,
         "adjustedOuter": 587,
         "baselineLining": 617,
-        "adjustedLining": 605
+        "adjustedLining": 605,
+        "baselineForearmHand": 76,
+        "adjustedForearmHand": 76
       },
       {
         "pose": "crouch",
         "key": "Fit_Hem_Ease",
+        "weight": 100.0,
         "baselineOuter": 758,
         "adjustedOuter": 719,
         "baselineLining": 779,
-        "adjustedLining": 729
+        "adjustedLining": 729,
+        "baselineForearmHand": 73,
+        "adjustedForearmHand": 73
       }
     ],
     "surfaceIntersections": {

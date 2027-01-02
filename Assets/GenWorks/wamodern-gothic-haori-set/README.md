@@ -22,6 +22,7 @@ Change numbers in `haori_flat_pattern.json`, not the code. For the wide-sleeve v
 
 ## State
 
+- The forearm fit candidate was rejected. At 25% it reduced neutral forearm/hand intersections from 247 to 238, while lining intersections rose from 711 to 784. At 100% arm-cross outer intersections rose from 670 to 808. R49 remains the working mesh. The pose checkpoint records the candidate and weight sweep.
 - The Unity surface check identifies outer-panel intersections with forearm and hand triangles using body skin weights. R49 measured 247 in neutral, 127 in step, 76 in sit and 73 in crouch. These are diagnostic counts, with visual acceptance and VRChat runtime still unverified.
 
 - The working R49 mesh has a patterned lining and a wider, slightly lifted front hem at 100% Fit_Hem_Ease. The Hem Ease menu toggle drives the shape key in Unity's baked FX check. At 100%, outer-panel body intersections fall from 689 to 619 in step, 596 to 587 in sit, and 758 to 719 in crouch. These counts are diagnostic. VRChat runtime and visual acceptance remain unverified.

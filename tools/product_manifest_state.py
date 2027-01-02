@@ -20,6 +20,7 @@ def record_pose_deformation(
     manifest_path: Path, job: dict[str, Any], report_path: Path,
     candidate_path: Path, job_path: Path, expected_manifest_sha256: str, *,
     root: Path = ROOT, promote_from_revision: str | None = None,
+    rejected_fit: tuple[Path, Path, Path] | None = None,
 ) -> dict[str, Any]:
     """Record measured pose diagnostics without changing any quality or release gate."""
     root = root.resolve()
@@ -81,6 +82,43 @@ def record_pose_deformation(
         "poses": poses,
         "halfArmMotion": report.get("halfArmMotion", []),
     }
+    if prior.get("buildRevision") == job.get("buildRevision") and "rejectedFitCandidate" in prior:
+        updated["poseDeformation"]["rejectedFitCandidate"] = prior["rejectedFitCandidate"]
+    if rejected_fit is not None:
+        rejected_report_path, rejected_candidate_path, rejected_job_path = rejected_fit
+        rejected_report = read_json(rejected_report_path)
+        rejected_candidate = read_json(rejected_candidate_path)
+        rejected_job = read_json(rejected_job_path)
+        comparisons = rejected_report.get("forearmFitComparisons", [])
+        expected = {(pose, weight) for pose in
+                    ("neutral", "one-arm", "arm-cross", "step", "sit", "crouch")
+                    for weight in (25, 50, 75, 100)}
+        fields = ("baselineOuter", "adjustedOuter", "baselineLining", "adjustedLining",
+                  "baselineForearmHand", "adjustedForearmHand")
+        if (rejected_report.get("passed") is not True
+                or rejected_candidate.get("jobId") != job["id"]
+                or rejected_job.get("id") != job["id"]
+                or rejected_job.get("buildRevision") == job["buildRevision"]
+                or rejected_candidate.get("inputHashes", {}).get("job") != digest(rejected_job_path)
+                or rejected_report.get("candidateManifestSha256") != digest(rejected_candidate_path)
+                or not any(f.get("sha256") == rejected_report.get("outfitFbxSha256")
+                           and f.get("path", "").endswith(".fbx") for f in rejected_candidate.get("files", []))
+                or len(comparisons) != len(expected)
+                or {(c.get("pose"), c.get("weight")) for c in comparisons} != expected
+                or any(c.get("key") != "Fit_Forearm_Ease" or any(
+                    not isinstance(c.get(k), int) or c[k] < 0 for k in fields) for c in comparisons)
+                or not any(c["adjustedOuter"] > c["baselineOuter"] or
+                           c["adjustedLining"] > c["baselineLining"] for c in comparisons)):
+            raise ValueError("rejected fit evidence identity or comparison mismatch")
+        updated["poseDeformation"]["rejectedFitCandidate"] = {
+            "buildRevision": rejected_job["buildRevision"],
+            "decision": "REJECTED",
+            "reason": "Forearm improvement increased outer or lining intersections across the pose sweep.",
+            "reportSha256": digest(rejected_report_path),
+            "candidateManifestSha256": digest(rejected_candidate_path),
+            "outfitFbxSha256": rejected_report["outfitFbxSha256"],
+            "comparisons": comparisons,
+        }
     if required_keys:
         updated["poseDeformation"]["fitShapeKeys"] = fit_keys
         if "Fit_Hem_Ease" in required_keys:
@@ -93,6 +131,20 @@ def record_pose_deformation(
                     ) for item in comparisons)):
                 raise ValueError("fit pose comparison is missing or invalid")
             updated["poseDeformation"]["fitPoseComparisons"] = comparisons
+        if "Fit_Forearm_Ease" in required_keys:
+            comparisons = report.get("forearmFitComparisons", [])
+            expected = {(pose, weight) for pose in
+                        ("neutral", "one-arm", "arm-cross", "step", "sit", "crouch")
+                        for weight in (25, 50, 75, 100)}
+            if (len(comparisons) != len(expected) or
+                    {(item.get("pose"), item.get("weight")) for item in comparisons} != expected or
+                    any(item.get("key") != "Fit_Forearm_Ease" or any(
+                        not isinstance(item.get(field), int) or item[field] < 0
+                        for field in ("baselineOuter", "adjustedOuter", "baselineLining",
+                                      "adjustedLining", "baselineForearmHand", "adjustedForearmHand")
+                    ) for item in comparisons)):
+                raise ValueError("forearm fit pose comparison is missing or invalid")
+            updated["poseDeformation"]["forearmFitComparisons"] = comparisons
     distances = report.get("surfaceDistances", [])
     if distances and all("intersectingOuterTriangles" in p for p in distances):
         updated["poseDeformation"]["surfaceIntersections"] = {

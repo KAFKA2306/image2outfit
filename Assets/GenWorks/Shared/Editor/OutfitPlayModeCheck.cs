@@ -133,6 +133,7 @@ namespace Image2Outfit.Editor
             public string poseInspectionBodyRenderer;
             public string fbxAssetPath;
             public string[] requiredFitShapeKeys;
+            public bool forearmClearancePlanes;
         }
 
         [Serializable]
@@ -155,6 +156,7 @@ namespace Image2Outfit.Editor
             public List<HalfArmMotionRecord> halfArmMotion = new List<HalfArmMotionRecord>();
             public List<FitShapeKeyRecord> fitShapeKeys = new List<FitShapeKeyRecord>();
             public List<FitPoseRecord> fitPoseComparisons = new List<FitPoseRecord>();
+            public List<FitPoseRecord> forearmFitComparisons = new List<FitPoseRecord>();
         }
 
         [Serializable]
@@ -162,10 +164,13 @@ namespace Image2Outfit.Editor
         {
             public string pose;
             public string key;
+            public float weight;
             public int baselineOuter;
             public int adjustedOuter;
             public int baselineLining;
             public int adjustedLining;
+            public int baselineForearmHand;
+            public int adjustedForearmHand;
         }
 
         [Serializable]
@@ -237,6 +242,8 @@ namespace Image2Outfit.Editor
             public float minimum;
         }
         private static List<ClearancePlane>[] clearancePlanes;
+        private static bool forearmClearancePlanes;
+        private static bool[] forearmAffected;
 
         [Serializable]
         private sealed class SurfaceRegionRecord
@@ -453,6 +460,7 @@ namespace Image2Outfit.Editor
             var job = ReadJob();
             output = Path.GetFullPath($".image2outfit/products/{job.id}/reports/play-check");
             inspectionBody = job.poseInspectionBodyRenderer;
+            forearmClearancePlanes = job.forearmClearancePlanes;
             if (!string.IsNullOrEmpty(inspectionBody))
             {
                 // The candidate is created only after the technical checks. A later
@@ -798,6 +806,11 @@ namespace Image2Outfit.Editor
                 }
                 corrections.vertices[i].delta = displacement;
                 corrections.vertices[i].requestedWorldMm = displacement.magnitude * 1000f;
+                if (forearmClearancePlanes && !forearmAffected[i])
+                {
+                    corrections.vertices[i].delta = Vector3.zero;
+                    corrections.vertices[i].requestedWorldMm = 0f;
+                }
             }
         }
 
@@ -897,6 +910,7 @@ namespace Image2Outfit.Editor
                 {
                     corrections = new SurfaceCorrections();
                     clearancePlanes = new List<ClearancePlane>[vertices.Length];
+                    forearmAffected = new bool[vertices.Length];
                     for (var i = 0; i < vertices.Length; i++)
                         corrections.vertices.Add(new SurfaceCorrection { rest = restVertices[i], uv = uv[i] });
                 }
@@ -933,6 +947,19 @@ namespace Image2Outfit.Editor
                     if (gradient.sqrMagnitude < 1e-8f) continue;
                     if (clearancePlanes[i] == null) clearancePlanes[i] = new List<ClearancePlane>();
                     clearancePlanes[i].Add(new ClearancePlane { gradient = gradient, minimum = 0.0048f - distance });
+                    // The nearest full-body surface can be the torso even when a
+                    // forearm is also crossing the panel. Retain both constraints.
+                    if (forearmClearancePlanes && armTree.ClearancePlaneAt(
+                        clothMatrix.MultiplyPoint3x4(vertices[i]), 0.012f, out var armNormal, out var armDistance))
+                    {
+                        if (armDistance < 0.0048f) forearmAffected[i] = true;
+                        var armGradient = new Vector3(Vector3.Dot(armNormal, linear.GetColumn(0)),
+                            Vector3.Dot(armNormal, linear.GetColumn(1)), Vector3.Dot(armNormal, linear.GetColumn(2)));
+                        if (armGradient.sqrMagnitude >= 1e-8f)
+                            clearancePlanes[i].Add(new ClearancePlane {
+                                gradient = armGradient, minimum = 0.0048f - armDistance
+                            });
+                    }
                 }
                 Array.Sort(residuals);
                 record.skinReconstructionP95Mm = residuals[Mathf.CeilToInt(residuals.Length * 0.95f) - 1];
@@ -1008,24 +1035,28 @@ namespace Image2Outfit.Editor
                         minimum = min, maximum = min + Vector2.one / 16f, triangles = bin.Value
                     });
                 }
-                if (pose == "step" || pose == "sit" || pose == "crouch")
+                var requiredFit = ReadJob().requiredFitShapeKeys ?? Array.Empty<string>();
+                foreach (var fitName in requiredFit.Where(name =>
+                    (name == "Fit_Hem_Ease" && (pose == "step" || pose == "sit" || pose == "crouch")) ||
+                    (name == "Fit_Forearm_Ease" && (pose == "neutral" || pose == "one-arm" ||
+                        pose == "arm-cross" || pose == "step" || pose == "sit" || pose == "crouch"))))
                 {
-                    var required = ReadJob().requiredFitShapeKeys;
-                    if (required != null && required.Contains("Fit_Hem_Ease"))
+                    foreach (var weight in fitName == "Fit_Forearm_Ease" ? new[] { 25f, 50f, 75f, 100f } : new[] { 100f })
                     {
                         var key = Enumerable.Range(0, garment.sharedMesh.blendShapeCount).Single(i =>
-                            garment.sharedMesh.GetBlendShapeName(i) == "Fit_Hem_Ease" ||
-                            garment.sharedMesh.GetBlendShapeName(i).EndsWith("_Fit_Hem_Ease", StringComparison.Ordinal));
+                            garment.sharedMesh.GetBlendShapeName(i) == fitName ||
+                            garment.sharedMesh.GetBlendShapeName(i).EndsWith("_" + fitName, StringComparison.Ordinal));
                         var original = garment.GetBlendShapeWeight(key);
                         var adjusted = new Mesh();
                         try
                         {
-                            garment.SetBlendShapeWeight(key, 100f);
+                            garment.SetBlendShapeWeight(key, weight);
                             garment.BakeMesh(adjusted, true);
                             var moved = adjusted.vertices;
                             var comparison = new FitPoseRecord {
-                                pose = pose, key = "Fit_Hem_Ease", baselineOuter = record.intersectingOuterTriangles,
-                                baselineLining = record.intersectingLiningTriangles
+                                pose = pose, key = fitName, weight = weight, baselineOuter = record.intersectingOuterTriangles,
+                                baselineLining = record.intersectingLiningTriangles,
+                                baselineForearmHand = record.intersectingOuterForearmHandTriangles
                             };
                             for (var i = 0; i < triangles.Length; i += 3)
                             {
@@ -1034,10 +1065,17 @@ namespace Image2Outfit.Editor
                                 if (centre.y < 0.5f && (centre.x < 0.25f || centre.x >= 0.5f)) continue;
                                 if (!tree.IntersectsTriangle(clothMatrix.MultiplyPoint3x4(moved[a]),
                                     clothMatrix.MultiplyPoint3x4(moved[b]), clothMatrix.MultiplyPoint3x4(moved[c]))) continue;
-                                if (centre.y >= 0.5f) comparison.adjustedOuter++;
+                                if (centre.y >= 0.5f)
+                                {
+                                    comparison.adjustedOuter++;
+                                    if (armTree.IntersectsTriangle(clothMatrix.MultiplyPoint3x4(moved[a]),
+                                        clothMatrix.MultiplyPoint3x4(moved[b]), clothMatrix.MultiplyPoint3x4(moved[c])))
+                                        comparison.adjustedForearmHand++;
+                                }
                                 else comparison.adjustedLining++;
                             }
-                            Result.fitPoseComparisons.Add(comparison);
+                            if (fitName == "Fit_Hem_Ease") Result.fitPoseComparisons.Add(comparison);
+                            else Result.forearmFitComparisons.Add(comparison);
                         }
                         finally
                         {

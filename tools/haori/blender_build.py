@@ -28,6 +28,7 @@ ap.add_argument("--surface-corrections")
 ap.add_argument("--surface-sha256")
 ap.add_argument("--surface-source-fbx")
 ap.add_argument("--surface-refinement", nargs=4, action="append", default=[])
+ap.add_argument("--forearm-fit", nargs=3)
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 F = np.load(A.fit)
 P = json.load(open(A.pattern, encoding="utf-8"))
@@ -250,6 +251,21 @@ if A.surface_corrections:
     ]
 elif A.surface_refinement:
     raise ValueError("Surface refinements require the original clearance field")
+forearm_offsets = None
+forearm_coordinates = None
+if A.forearm_fit:
+    from mathutils.kdtree import KDTree
+
+    original = np.array([v.co for v in me.vertices])
+    path, digest, source = A.forearm_fit
+    apply_clearance(me, path, digest, source, edges, max_move=0.008)
+    forearm_offsets = np.array([v.co for v in me.vertices]) - original
+    me.vertices.foreach_set("co", original.ravel())
+    me.update()
+    forearm_coordinates = KDTree(len(original))
+    for index, point in enumerate(original):
+        forearm_coordinates.insert(Vector(point), index)
+    forearm_coordinates.balance()
 bind(haori, weights)
 bpy.ops.object.select_all(action="DESELECT")
 haori.select_set(True)
@@ -288,6 +304,14 @@ for vertex, key_vertex in zip(me.vertices, hem_ease.data):
     key_vertex.co = (p.x * (1 + 0.18 * ease), p.y * (1 + 0.20 * ease),
                      p.z + 0.010 * ease * front)
 hem_ease.value = 0.0
+if forearm_offsets is not None:
+    forearm_ease = haori.shape_key_add(name="Fit_Forearm_Ease")
+    for vertex, key_vertex in zip(me.vertices, forearm_ease.data):
+        _, index, distance = forearm_coordinates.find(vertex.co)
+        if distance > 0.0021:
+            raise ValueError("Solidified vertex has no forearm fit correspondence")
+        key_vertex.co = vertex.co + Vector(forearm_offsets[index])
+    forearm_ease.value = 0.0
 
 # ---------------------------------------------------------------- cord and tassels (standing layout)
 kb = bmesh.new()
