@@ -197,6 +197,7 @@ namespace Image2Outfit.Editor
             public List<SurfaceRegionRecord> regions = new List<SurfaceRegionRecord>();
             public int intersectingGarmentTriangles;
             public int intersectingOuterTriangles;
+            public int intersectingOuterForearmHandTriangles;
             public int intersectingCollarTriangles;
             public int intersectingLiningTriangles;
             public List<Vector2> intersectionOuterUvs = new List<Vector2>();
@@ -842,6 +843,27 @@ namespace Image2Outfit.Editor
                 if (bodyNormals.Length != bodyVertices.Length)
                     throw new InvalidOperationException("Body surface normals are required");
                 var tree = new SurfaceTree(bodyVertices, bodyNormals, bodyMesh.triangles);
+                var bodyWeights = body.sharedMesh.boneWeights;
+                var bodyBones = body.bones;
+                if (bodyWeights.Length != bodyVertices.Length || bodyBones.Length == 0)
+                    throw new InvalidOperationException("Body skin weights are required for forearm contact measurement");
+                var armNames = new[] { "lowerarm", "forearm", "hand", "thumb", "index", "middle", "ring", "little" };
+                var armBones = bodyBones.Select(b => b != null && armNames.Any(n =>
+                    b.name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)).ToArray();
+                float ArmWeight(BoneWeight w) =>
+                    (armBones[w.boneIndex0] ? w.weight0 : 0f) + (armBones[w.boneIndex1] ? w.weight1 : 0f) +
+                    (armBones[w.boneIndex2] ? w.weight2 : 0f) + (armBones[w.boneIndex3] ? w.weight3 : 0f);
+                var bodyTriangles = bodyMesh.triangles;
+                var armTriangles = new List<int>();
+                for (var t = 0; t < bodyTriangles.Length; t += 3)
+                {
+                    var a = bodyTriangles[t]; var b = bodyTriangles[t + 1]; var c = bodyTriangles[t + 2];
+                    if (ArmWeight(bodyWeights[a]) + ArmWeight(bodyWeights[b]) + ArmWeight(bodyWeights[c]) < 1.5f) continue;
+                    armTriangles.Add(a); armTriangles.Add(b); armTriangles.Add(c);
+                }
+                if (armTriangles.Count == 0)
+                    throw new InvalidOperationException("No forearm or hand body triangles identified");
+                var armTree = new SurfaceTree(bodyVertices, bodyNormals, armTriangles.ToArray());
                 var clothMatrix = garment.transform.localToWorldMatrix;
                 var vertices = clothMesh.vertices;
                 var bodyBounds = new Bounds(bodyVertices[0], Vector3.zero);
@@ -967,6 +989,9 @@ namespace Image2Outfit.Editor
                     if (centreUv.y >= 0.5f)
                     {
                         record.intersectingOuterTriangles++;
+                        if (armTree.IntersectsTriangle(clothMatrix.MultiplyPoint3x4(vertices[a]),
+                            clothMatrix.MultiplyPoint3x4(vertices[b]), clothMatrix.MultiplyPoint3x4(vertices[c])))
+                            record.intersectingOuterForearmHandTriangles++;
                         if (record.intersectionOuterUvs.Count < 16) record.intersectionOuterUvs.Add(centreUv);
                         var key = (Mathf.Clamp(Mathf.FloorToInt(centreUv.x * 16), 0, 15),
                             Mathf.Clamp(Mathf.FloorToInt(centreUv.y * 16), 0, 15));

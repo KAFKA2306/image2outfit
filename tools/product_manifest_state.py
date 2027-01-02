@@ -102,6 +102,8 @@ def record_pose_deformation(
                     "outer": p["intersectingOuterTriangles"],
                     "collar": p["intersectingCollarTriangles"],
                     "lining": p["intersectingLiningTriangles"],
+                    **({"outerForearmHand": p["intersectingOuterForearmHandTriangles"]}
+                       if "intersectingOuterForearmHandTriangles" in p else {}),
                 }
                 for p in distances
             },
